@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Les Veilleurs</title>
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#0b0709" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Veilleurs" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="apple-touch-icon" href="icone-180.png" />
+    <link rel="icon" href="icone-192.png" />
+    <link rel="manifest" href="app.webmanifest" />
+    <link rel="stylesheet" href="jeu.css" />
+  </head>
+  <body data-page="campaign" data-mode="watch">
+    <div class="frame9"><div id="jeu">
+      <main>
+        <section class="field">
+          <canvas width="1440" height="540" aria-label="Combat automatique"></canvas>
+          <div id="lieu"><small></small><strong></strong><p></p></div>
+          <div id="over"></div>
+          <div class="hud9">
+            <button id="leave" aria-label="Quitter le combat"></button>
+            <div class="foe">
+              <small id="stage"></small>
+              <h2 id="enemy"></h2>
+              <div class="bar"><i id="life"></i><b id="enemyHp"></b></div>
+              <span id="clock"></span>
+            </div>
+            <div id="squad" aria-label="Ton équipe"></div>
+            <div id="helm">
+              <button id="pause"></button><button id="speed" hidden></button><button id="self"></button><button id="chain"></button>
+            </div>
+          </div>
+        </section>
+        <header>
+          <button id="me" data-act="go-team" aria-label="Tes héros"></button>
+          <button id="wallet" aria-label="Tes ressources"></button>
+          <button id="sound" aria-label="Activer le son"></button>
+          <button id="help" aria-label="Réglages et aide"></button>
+        </header>
+        <section id="view" aria-label="Contenu du menu"></section>
+        <nav aria-label="Menus du jeu"></nav>
+      </main>
+      <dialog id="modal"></dialog>
+      <div id="toast" role="status"></div>
+    </div></div>
+    <script src="jeu.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,16 @@
+Kenney · Impact Sounds 1.0 et RPG Audio · CC0
+https://kenney.nl/assets/impact-sounds
+https://kenney.nl/assets/rpg-audio
+Copie utilisée pour les sons et les deux licences
+https://github.com/GeorgeQLe/assets-sfx-combat/tree/main/assets/kenney
+Les quatre noms commençant par impact proviennent de Impact Sounds. Les huit autres fichiers proviennent de RPG Audio. Licences dans Kenney.
+
+Poly Haven · textures couleur diffuse 1K · CC0
+https://polyhaven.com/license
+https://polyhaven.com/a/dark_wood
+https://polyhaven.com/a/rusty_metal_04
+https://polyhaven.com/a/rock_face_03
+
+Licence CC0
+https://creativecommons.org/publicdomain/zero/1.0/
+
