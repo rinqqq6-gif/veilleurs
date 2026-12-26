@@ -49,7 +49,7 @@ body:not([data-page="campaign"]) .field { visibility: hidden; }
 body:not([data-page="campaign"]) main { background: linear-gradient(#140a0cb8, #140a0ce0), var(--land) center / cover #1c1113; }
 .field canvas { transition: filter 0.5s; }
 .fallen canvas { filter: grayscale(0.8) brightness(0.6); }
-#lieu { position: absolute; inset: 0 0 12%; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; opacity: 0; pointer-events: none; transition: opacity 0.6s; background: radial-gradient(ellipse 56% 44% at 50% 50%, #0b0509d9, #0b050900); }
+#lieu { position: absolute; inset: 0 0 12%; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; opacity: 0; pointer-events: none; transition: opacity 0.4s; background: radial-gradient(ellipse 56% 44% at 50% 50%, #0b0509d9, #0b050900); }
 #lieu.visible { opacity: 1; }
 #lieu small { font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: #ffcf86; }
 #lieu strong { font: 700 34px/1.2 Title, Georgia, serif; text-shadow: 0 2px 0 #2b0f0a, 0 0 22px #ffb25d80; }
@@ -77,7 +77,7 @@ nav img { width: 34px; height: 34px; }
 nav .on9 { color: #ffe09a; background: linear-gradient(#ffb84a40, #ffb84a00); }
 nav .on9 img { transform: translateY(-3px) scale(1.16); }
 nav [data-act="go-campaign"] img { width: 48px; height: 48px; margin-bottom: -4px; }
-nav .dot9::after { content: ""; position: absolute; top: 4px; left: calc(50% + 14px); width: 12px; height: 12px; border-radius: 9px; background: #e5341f; border: 2px solid #ffe9c4; }
+nav .dot9::after, .rail9 .dot9::after { content: ""; position: absolute; top: 4px; left: calc(50% + 14px); width: 12px; height: 12px; border-radius: 9px; background: #e5341f; border: 2px solid #ffe9c4; }
 #view { position: absolute; inset: 50px 0 56px; }
 body:is([data-page="hero"], [data-page="prepare"]) nav, body[data-page="prepare"] header, body[data-page="hero"] #me { display: none; }
 body[data-page="hero"] header { justify-content: flex-end; }
@@ -176,6 +176,9 @@ progress::-moz-progress-bar { background: #f3b13a; }
 #ult small { font-size: 14px; font-weight: 800; letter-spacing: 0.08em; }
 #ult strong { display: block; font: 700 33px/1.05 Title, Georgia, serif; }
 #ult p { font-size: 16px; font-style: italic; }
+#ult em { display: inline-block; margin-top: 5px; padding: 2px 12px 3px; border-radius: 10px; font: 700 21px/1.2 Title, Georgia, serif; color: #3a1d05; text-shadow: none; background: linear-gradient(#fff0a8, #f7a823); box-shadow: 0 0 18px #ffc64c; animation: combo9 0.3s cubic-bezier(0.2, 1.8, 0.4, 1) 0.12s backwards; }
+#ult em b { margin-left: 7px; font: 800 14px/1 Text; }
+@keyframes combo9 { from { opacity: 0; transform: scale(2.4); } }
 @keyframes ultbar9 { from { transform: scaleY(0.05); opacity: 0; } }
 @keyframes ultrush9 { to { background-position: -370px 0, 0 0; } }
 @keyframes ultface9 { from { transform: translateX(-60%); opacity: 0; } 22% { transform: none; opacity: 1; } to { transform: translateX(4%); } }
@@ -413,6 +416,38 @@ progress::-moz-progress-bar { background: #f3b13a; }
 .cave9 span i { font-style: normal; }
 .cave9 .none9 { background: #8b6f4a; }
 .cave9:disabled { opacity: 0.85; filter: saturate(0.35) brightness(0.8); }
+
+/* --- Arène ------------------------------------------------------------------------------------------------------------- */
+/* L'équipe d'en face, en miroir de la nôtre. */
+.duelist9 img, .duelist9 .live9 { transform: scaleX(-1); }
+.foe9.duelist9 > img { width: 100px; height: 92px; }
+.duelist9 { background: radial-gradient(ellipse 46% 13px at 50% calc(100% - 9px), #ff2a2ab0, #0000); }
+.vs0 { left: 62%; top: 42%; }
+.vs1 { left: 55%; top: 68%; }
+.vs2 { left: 65%; top: 95%; }
+.vs3 { left: 78%; top: 53%; }
+.vs4 { left: 87%; top: 92%; }
+.arena9 { position: absolute; inset: 2px 10px 8px; display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 12px; }
+.arena9 .offer9 { justify-content: center; gap: 5px; padding: 10px 14px; }
+.arena9 .back9 { position: absolute; left: 8px; top: 8px; }
+.arena9 strong { font: 700 44px/1 Title, serif; }
+.arena9 .offer9 > span { align-self: center; }
+.offer9 > span { font-size: 12px; padding: 3px 9px; border-radius: 8px; background: #3e8a35; color: #fff; }
+.offer9 > span i { font-style: normal; }
+.offer9 > .none9 { background: #8b6f4a; }
+.foes9 { display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.rival9 { justify-content: space-between; gap: 10px; padding: 4px 14px; border: 2px solid #7a4d24; border-radius: 12px; background: linear-gradient(#f8edd0, var(--deep)); text-align: left; }
+.rival9 > div:first-child { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: baseline; }
+.rival9 small { color: var(--soft); }
+.rival9 div > b { font: 700 17px/1.2 Title, serif; }
+.rival9 p { grid-column: 1 / -1; display: flex; gap: 4px; margin-top: 3px; }
+.rival9 p img { width: 40px; height: 40px; border-radius: 8px; border: 2px solid #4fa8ec; background: #1a0d0c; object-fit: cover; }
+.rival9 .r2 { border-color: #b06bf0; }
+.rival9 .r3 { border-color: #f0a21c; }
+.rival9 .duel9 { margin: 0; flex-direction: column; gap: 3px; text-shadow: none; }
+.rival9:disabled { filter: saturate(0.35) brightness(0.85); }
+.rail9 .dot9 { position: relative; }
+.rail9 .dot9::after { left: auto; right: -5px; top: -5px; }
 
 /* --- Fenêtres --------------------------------------------------------------------------------------------------------------- */
 #modal { width: min(440px, var(--w) - 24px); max-height: calc(var(--h) - 16px); padding: 14px 16px; overflow: auto; text-align: center; }
