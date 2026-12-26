@@ -318,7 +318,7 @@ progress::-moz-progress-bar { background: #f3b13a; }
 .ground9 { position: absolute; inset: 44px 0 124px; }
 .spot9 { position: absolute; width: 100px; height: 92px; padding: 0; translate: -50% -100%; border: 0; border-radius: 12px; background: radial-gradient(ellipse 46% 13px at 50% calc(100% - 9px), #0009, #0000); box-shadow: none; color: #ffe9c4; font-size: 12px; }
 .spot9:active:enabled { box-shadow: none; transform: scale(0.97); }
-.spot9 > img { width: 100px; height: 92px; object-fit: contain; object-position: bottom; }
+.spot9 > img { width: 134px; height: 92px; margin: 0 -17px; object-fit: contain; object-position: bottom; }
 .spot9 > .live9 { position: absolute; pointer-events: none; }
 .spot9 > span { position: absolute; left: 50%; bottom: -12px; translate: -50% 0; min-width: 26px; padding: 0 6px; border-radius: 8px; background: #2a1712e6; border: 1px solid #d8a45a; text-align: center; font-weight: 800; }
 .empty9.spot9 svg, .spot9.shut9 svg { position: absolute; bottom: 4px; left: 50%; translate: -50% 0; width: 34px; height: 34px; padding: 6px; border-radius: 50%; border: 2px dashed #ffe0a6; background: #2a1712b0; }
@@ -387,7 +387,7 @@ progress::-moz-progress-bar { background: #f3b13a; }
 .show9 { position: relative; height: 100%; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 12px; background: radial-gradient(ellipse 60% 60% at 50% 60%, #ffb43a40, #0000); }
 .star9 { position: relative; width: 33%; margin: 0 -2%; }
 .star9:nth-child(2) { order: 0; }
-.star9 img { width: 100%; height: 170px; object-fit: contain; object-position: bottom; }
+.star9 img { width: 116%; margin: 0 -8%; height: 170px; object-fit: contain; object-position: bottom; }
 .star9:nth-child(2) img { height: 220px; }
 .star9 .live9 { position: absolute; }
 .offer9 { position: relative; z-index: 1; color: var(--ink); background: linear-gradient(#f8edd0, var(--deep)); border: 2px solid #7a4d24; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 9px; text-align: center; box-shadow: inset 0 0 0 2px #fff6dd80, 0 8px 26px #000a; }
