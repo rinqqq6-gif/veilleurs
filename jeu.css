@@ -16,7 +16,6 @@ h3 { font-size: 14px; margin: 10px 0 6px; }
 small { font-size: 12px; }
 em { font-style: normal; }
 img { display: block; }
-:is(.stars9, .camp9) { image-rendering: pixelated; }
 svg { width: 18px; height: 18px; flex: none; }
 
 /* --- Boutons ------------------------------------------------------------------------- */
@@ -171,7 +170,7 @@ progress::-moz-progress-bar { background: #f3b13a; }
 #ult.go { visibility: visible; animation: ultout9 0.16s ease-in calc(var(--span) - 0.16s) forwards; }
 #ult i { position: absolute; inset: 0; clip-path: polygon(0 32%, 100% 14%, 100% 84%, 0 100%); background: repeating-linear-gradient(100deg, #0000 0 26px, #ffffff1c 26px 30px, #0000 30px 74px) 0 0 / 370px 100%, linear-gradient(90deg, var(--glow), color-mix(in srgb, var(--glow) 45%, #12060c) 45%, #12060cf0); animation: ultbar9 0.16s ease-out backwards, ultrush9 0.5s linear infinite; }
 #ult span { position: absolute; inset: 0; clip-path: polygon(0 0, 100% 0, 100% 84%, 0 100%); }
-#ult img { position: absolute; left: 3%; bottom: -2%; height: 104%; image-rendering: pixelated; -webkit-mask: linear-gradient(90deg, #0000, #000 14% 88%, #0000); mask: linear-gradient(90deg, #0000, #000 14% 88%, #0000); animation: ultface9 var(--span) cubic-bezier(0.1, 0.9, 0.3, 1) both; }
+#ult img { position: absolute; left: 3%; bottom: -2%; height: 104%; -webkit-mask: linear-gradient(90deg, #0000, #000 14% 88%, #0000); mask: linear-gradient(90deg, #0000, #000 14% 88%, #0000); animation: ultface9 var(--span) cubic-bezier(0.1, 0.9, 0.3, 1) both; }
 #ult div { position: absolute; left: 50%; right: 3%; top: 33%; color: #fff; text-shadow: 0 2px 0 #1a0708, 0 0 12px #000; animation: ulttext9 0.24s ease-out 0.08s backwards; }
 #ult small { font-size: 14px; font-weight: 800; letter-spacing: 0.08em; }
 #ult strong { display: block; font: 700 33px/1.05 Title, Georgia, serif; }
@@ -218,7 +217,7 @@ progress::-moz-progress-bar { background: #f3b13a; }
 .cell9.uniq9 { box-shadow: 0 0 9px #ff7a2f, inset 0 0 8px #ff7a2f80; }
 .cell9.on9, .cell9[aria-pressed="true"] { outline: 3px solid #fff; }
 .void9 { background: #0f0708a0; border-style: dashed; }
-.void9 img { filter: grayscale(1) brightness(0.55); opacity: 0.6; }
+.void9 img { filter: grayscale(1) brightness(1.15); opacity: 0.5; }
 .grid9 { display: flex; flex-wrap: wrap; gap: 9px; align-content: flex-start; overflow: auto; padding: 7px 6px; }
 
 /* --- Héros ------------------------------------------------------------------------------------------------ */
@@ -298,7 +297,7 @@ progress::-moz-progress-bar { background: #f3b13a; }
 .knot9.pick9, .fork9.pick9 { outline: 3px solid #ffb320; }
 .path9 { list-style: none; padding: 0; display: grid; gap: 5px; }
 .path9 li { display: flex; align-items: center; gap: 9px; padding: 4px 9px; border-radius: 8px; background: #fff8e460; font-size: 12.5px; }
-.path9 b { width: 26px; height: 26px; flex: none; display: grid; place-items: center; font-size: 13px; background: url(etoile-vide.webp) center / 26px; image-rendering: pixelated; }
+.path9 b { width: 28px; height: 28px; flex: none; display: grid; place-items: center; font-size: 14px; color: #fff; text-shadow: 0 0 2px #2a1006, 0 0 2px #2a1006, 0 0 3px #2a1006, 0 0 4px #2a1006; background: url(etoile-vide.webp) center / 28px; }
 .path9 .done9 { background: #d9efb9; }
 .path9 .done9 b { background-image: url(etoile.webp); }
 .path9 .next9 { outline: 2px solid #f0a21c; }
