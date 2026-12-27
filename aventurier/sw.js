@@ -1,4 +1,4 @@
-const key='aventurier-VE'+'bce7b9c45b56'
+const key='aventurier-VE'+'f92b8135abce'
 const root=new URL('./',self.registration.scope).href
 const home=new URL('index.html',root).href
 self.addEventListener('install',e=>e.waitUntil((async()=>{
