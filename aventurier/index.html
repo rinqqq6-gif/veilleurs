@@ -268,16 +268,17 @@ const Gear=(()=>{
 </script><script>// Moteur de l'alpha Aventurier : règles seulement. Ni page, ni stockage, ni horloge : la page donne les secondes écoulées à tick().
 (() => {
   const STEP = 0.05, RETURN = 12 * 3600; // Pas fixe : un long retour et mille petits pas donnent exactement le même résultat.
-  const RATION = 5, HEAL = 30, RANKS = 5, SHARDS = 5, UNLOCK = [0, 3, 7], RECOVER = 0.25, REGEN = 0.04, BREAK = 1, MINE = 3;
+  const RATION = 5, HEAL = 30, RANKS = 5, SHARDS = 5, UNLOCK = [0, 3, 7], RECOVER = 0.25, REGEN = 0.06, BREAK = 0.6, MINE = 3;
   const styles = [
     { attack: 17, interval: 2.4, accuracy: 92, defense: 9 }, // mêlée
     { attack: 11, interval: 1.9, accuracy: 95, defense: 5 }, // distance
-    { attack: 27, interval: 3.2, accuracy: 90, defense: 6 }, // magie
+    { attack: 29, interval: 3.2, accuracy: 90, defense: 7 }, // magie
   ];
+  // top : niveau où l'ennemi n'apprend plus rien. Une nuit fait avancer jusque-là, pas à l'infini.
   const zones = [
-    { name: "Molosse", hp: 60, attack: 9, interval: 2.2, defense: 0, dodge: 0, gold: 4, xp: 35, meat: 0.35 },
-    { name: "Scorpion", hp: 140, attack: 17, interval: 2.4, defense: 4, dodge: 4, gold: 9, xp: 80, shards: 1 },
-    { name: "Gardien des filons", hp: 420, attack: 30, interval: 3, defense: 8, dodge: 8, gold: 30, xp: 260, ore: 3 },
+    { name: "Molosse", hp: 60, attack: 9, interval: 2.2, defense: 0, dodge: 0, gold: 4, xp: 55, top: 10, meat: 0.35 },
+    { name: "Scorpion", hp: 115, attack: 17, interval: 2.4, defense: 4, dodge: 4, gold: 12, xp: 120, top: 20, shards: 1 },
+    { name: "Gardien des filons", hp: 500, attack: 50, interval: 3, defense: 8, dodge: 8, gold: 40, xp: 340, top: 30, ore: 3 },
   ];
   const allies = {
     skarn: { name: "Skarn", faction: 1 },
@@ -314,7 +315,7 @@ const Gear=(()=>{
     s.team = s.team.filter((id) => allies[id] && s.owned.includes(id)).slice(0, 2);
     const w = Gear.stats(s, styles[s.style]), z = zones[s.zone], factions = new Set([s.faction, ...s.team.map((id) => allies[id].faction)]);
     s.defense = w.defense + Math.floor((s.level - 1) / 2) + (factions.has(0) ? 4 : 0);
-    s.attack = w.attack + (s.level - 1) + 4 * s.weapon + (has(s, "skarn") ? Math.round(s.defense * 0.25) : 0);
+    s.attack = w.attack + Math.floor((s.level - 1) * 1.5) + 4 * s.weapon + (has(s, "skarn") ? Math.round(s.defense * 0.25) : 0);
     s.interval = Math.round((w.interval / (factions.has(1) ? 1.1 : 1)) * 100) / 100;
     s.accuracy = Math.min(100, w.accuracy + (has(s, "solene") ? 10 : 0) - z.dodge);
     s.power = factions.has(2) ? 1.1 : 1;
@@ -336,13 +337,14 @@ const Gear=(()=>{
     s.hp += gain;
     return gain;
   }
-  function eat(s) {
-    s.food--;
+  function eat(s, bought) {
+    if (!bought) s.food--;
     if (has(s, "sylve")) proc(s, "sylve");
-    say(s, `Ration mangée : +${heal(s, HEAL)} PV${has(s, "sylve") ? ", Sylve +25 %" : ""}.`);
+    say(s, `Ration ${bought ? `achetée ${RATION} or et ` : ""}mangée : +${heal(s, HEAL)} PV${has(s, "sylve") ? ", Sylve +25 %" : ""}.`);
   }
   function win(s) {
-    const z = zones[s.zone], gain = Math.max(1, Math.round(z.xp / s.level)), loot = [`+${z.gold} or`, `+${gain} XP`];
+    const z = zones[s.zone], gain = s.level < z.top ? Math.round(z.xp / (0.75 + s.level / 4)) : 0, loot = [`+${z.gold} or`];
+    if (gain) loot.push(`+${gain} XP`);
     s.kills++;
     s.bestiaire[s.zone]++;
     s.gold += z.gold;
@@ -353,11 +355,11 @@ const Gear=(()=>{
     say(s, `${z.name} vaincu : ${loot.join(", ")}${s.drained ? `. Varek a rendu ${s.drained} PV` : ""}.`);
     s.xp += gain;
     while (s.xp >= 100) {
-      s.xp -= 100;
       s.level++;
+      s.xp = s.level < z.top ? s.xp - 100 : 0;
       refresh(s);
       s.hp = Math.min(s.maxHp, s.hp + 8);
-      say(s, `Niveau ${s.level} atteint.`);
+      say(s, `Niveau ${s.level} atteint.${s.level === z.top ? ` ${z.name} ne t’apprend plus rien.` : ""}`);
     }
     while (s.unlocked < 2 && s.kills >= UNLOCK[s.unlocked + 1]) say(s, `Nouvelle zone : ${zones[++s.unlocked].name}.`);
     spawn(s);
@@ -391,7 +393,12 @@ const Gear=(()=>{
       s.deaths++;
       return say(s, `${s.name} tombe face à : ${z.name}. Rien n’est perdu, repos en cours.`);
     }
-    while (s.food > 0 && s.hp < s.maxHp && s.hp <= (s.maxHp * s.threshold) / 100) eat(s);
+    // Sac vide : l'or achète la ration tout seul, sinon une nuit d'absence s'arrêtait au bout de quelques minutes.
+    while ((s.food > 0 || s.gold >= RATION) && s.hp < s.maxHp && s.hp <= (s.maxHp * s.threshold) / 100) {
+      const bought = s.food < 1;
+      if (bought) s.gold -= RATION;
+      eat(s, bought);
+    }
   }
   function dig(s) {
     const extra = has(s, "skarn") && ++s.vein >= 10;
@@ -483,10 +490,11 @@ const Gear=(()=>{
       if (!has(s, s.proc)) s.proc = "";
     },
     summon(s) {
+      // Un appel sur deux, le premier compris, amène forcément un nouveau compagnon.
       const fresh = calls.filter((id) => !s.owned.includes(id));
       if (s.scrolls < 1) return "Aucun parchemin.";
       if (!fresh.length) return "Tous ces compagnons sont déjà là : parchemin gardé.";
-      const list = s.calls ? calls : fresh, id = list[Math.floor(random(s) * list.length)];
+      const list = s.calls % 2 ? calls : fresh, id = list[Math.floor(random(s) * list.length)];
       s.scrolls--;
       s.calls++;
       s.lastSummon = id;
@@ -730,9 +738,9 @@ function popup(a,x){
  case 'guide':return modal('Premiers pas',copy('1. Lance la mine. Toutes les 3 secondes, tu reçois de quoi améliorer ton arme.')+copy('2. Lance le combat. Tu frappes automatiquement. Les jauges fines indiquent la prochaine frappe. Après une chute, repose-toi ou mange une ration.')+copy('3. Forge une arme, bats trois molosses et ouvre ta première invocation dans Alliés.')+copy('4. Arrête le combat pour changer de zone, de style ou de duo. Bats cinq scorpions pour recruter Varek, puis affronte le Gardien.')+btn('tab 1','Ouvrir la mine','cta'))
  case 'reset':return modal('Recommencer ?',copy('Tu perdras uniquement la progression de cette alpha sur ce navigateur. Cette action est définitive.')+btn('close','Garder mon aventure','cta')+btn('erase','Effacer cette partie','smallbtn'))
 
- case 'zones':return modal('Terrain de chasse',copy('Chaque victoire compte pour débloquer la zone suivante.')+foe.map((id,i)=>row('zone '+i,'m-'+id,mon[i],s.unlocked<i?[0,3,7][i]+' victoires requises · '+val('kills')+' obtenues':loot[i],s.zone===i?'active':'')).join('')+pauseHint())
+ case 'zones':return modal('Terrain de chasse',copy('Chaque victoire compte pour débloquer la zone suivante.')+copy("Expérience jusqu'au niveau 10 / 20 / 30.")+foe.map((id,i)=>row('zone '+i,'m-'+id,mon[i],s.unlocked<i?[0,3,7][i]+' victoires requises · '+val('kills')+' obtenues':loot[i],s.zone===i?'active':'')).join('')+pauseHint())
  case 'style':return modal('Style de combat',rail(styles,'styleSet',s.style,arms)+copy('Mêlée pour encaisser, distance pour frapper vite, magie pour les coups puissants. Chaque classe garde sa tenue dans Héros. En combat, ton portrait conserve ses animations.')+pauseHint()+btn('tab 0','Voir mes statistiques','subbtn'))
- case 'food':return modal('Provisions',prices(['PV',val('life')],['Rations',val('food')],['Or',val('gold')])+line('Seuil de soin automatique')+rail(['20 %','40 %','60 %'],'threshold',[20,40,60].indexOf(s.threshold))+copy('Si tes PV passent sous ce seuil ou l’atteignent, tu manges après la frappe. Une ration te rend '+s.heal+' PV. Un coup fatal empêche le soin.')+btn('eat','Manger une ration','subbtn')+btn('buy','Acheter · 5 or','cta'))
+ case 'food':return modal('Provisions',prices(['PV',val('life')],['Rations',val('food')],['Or',val('gold')])+line('Seuil de soin automatique')+rail(['20 %','40 %','60 %'],'threshold',[20,40,60].indexOf(s.threshold))+copy('Si tes PV passent sous ce seuil ou l’atteignent, tu manges après la frappe. Une ration te rend '+s.heal+' PV. Un coup fatal empêche le soin.')+copy('Sac vide, une ration est achetée automatiquement pour 5 or.')+btn('eat','Manger une ration','subbtn')+btn('buy','Acheter · 5 or','cta'))
  case 'factions':return modal('Affinités',copy('Chaque faction représentée par toi ou tes deux compagnons donne son bonus une seule fois.')+fac.map((f,i)=>`<div class="jobview">${img(seal[i])}<div class="grow stack">${f}<small>${bonus[i]}</small></div>${affinities().includes(i)?'<span class="mint">Actif</span>':'—'}</div>`).join('')+btn('tab 4','Gérer mes compagnons','subbtn'))
  case 'ally':{
  const [name,f,,desc]=cast[x],on=s.team.includes(x)
@@ -742,7 +750,7 @@ function popup(a,x){
 }
 function goal(){
  if(s.hp<s.maxHp/4&&!s.fighting)return ['Repos · Reprise à '+Math.ceil(s.maxHp/4)+' PV','Mange une ration pour repartir plus vite.','food']
- if(!s.food&&s.gold>=5&&s.zone>0)return ['Plus de rations · 5 or','Achète des soins avant le prochain coup.','food']
+ if(!s.food&&s.gold<5&&s.zone>0)return ['Réserve épuisée','Il faut 5 or pour le prochain soin.','food']
  if(!s.mining&&s.weapon===0&&s.ore<3)return ['Lance la mine','Gagne du minerai même en combat.','tab','1']
  if(s.weapon<5&&s.ore>=3+2*s.weapon)return ['Amélioration disponible','Forge ton arme pour gagner +4 attaque.','tab','3']
  if(s.kills<3)return ['Premier parchemin · '+s.kills+' / 3','Bats trois molosses pour invoquer un allié.','guide']
@@ -798,7 +806,7 @@ function advance(){
  if(s.procCount!==prev.procCount)$('#slot-'+s.proc)?.animate([{filter:'brightness(2)'},{filter:'none'}],500)
  }
  if(dt>=30&&(prev.mining||prev.fighting)){
- modal('Pendant ton absence',copy('Temps pris en compte · '+Math.floor(Math.min(43200,dt)/60)+' min '+Math.floor(Math.min(43200,dt)%60)+' s')+prices(['Victoires',s.kills-prev.kills],['Or','+'+(s.gold-prev.gold)],['Minerais','+'+(s.ore-prev.ore)])+copy('Niveau '+prev.level+' → '+s.level+' · '+(s.scrolls-prev.scrolls)+(s.scrolls-prev.scrolls>1?' parchemins trouvés.':' parchemin trouvé.'))+(prev.fighting&&!s.fighting?copy('Combat arrêté après une chute. Tes objets sont intacts.'):'')+btn('close','Continuer','cta'))
+ modal('Pendant ton absence',copy('Temps pris en compte · '+Math.floor(Math.min(43200,dt)/60)+' min '+Math.floor(Math.min(43200,dt)%60)+' s')+prices(['Victoires',s.kills-prev.kills],['Or',(s.gold>=prev.gold?'+':'')+(s.gold-prev.gold)],['Minerais','+'+(s.ore-prev.ore)])+copy('Niveau '+prev.level+' → '+s.level+' · '+(s.scrolls-prev.scrolls)+(s.scrolls-prev.scrolls>1?' parchemins trouvés.':' parchemin trouvé.'))+(prev.fighting&&!s.fighting?copy('Combat arrêté après une chute. Tes objets sont intacts.'):'')+btn('close','Continuer','cta'))
  }
  sync();if(now-saved>=2000||s.kills!==prev.kills)save()
 }
