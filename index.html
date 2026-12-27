@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Les Veilleurs</title>
     <meta name="robots" content="noindex" />
-    <meta name="theme-color" content="#0b0709" />
+    <meta name="theme-color" content="#080e18" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Veilleurs" />
@@ -24,24 +24,20 @@
           <div id="ult" aria-hidden="true"></div>
           <div id="over"></div>
           <div class="hud9">
-            <button id="leave" aria-label="Quitter le combat"></button>
+            <small id="stage"></small>
+            <div id="helm"><button id="self"></button><button id="speed" hidden></button><button id="pause" aria-label="Pause"></button></div>
             <div class="foe">
-              <small id="stage"></small>
               <h2 id="enemy"></h2>
-              <div class="bar"><i id="life"></i><b id="enemyHp"></b></div>
+              <div class="bar"><i id="life"></i></div>
               <div id="charge" hidden><b></b><i><u></u></i><small></small></div>
               <span id="clock"></span>
             </div>
             <div id="squad" aria-label="Ton équipe"></div>
-            <div id="helm">
-              <button id="pause"></button><button id="speed" hidden></button><button id="self"></button><button id="chain"></button>
-            </div>
           </div>
         </section>
         <header>
           <button id="me" data-act="go-team" aria-label="Tes héros"></button>
           <button id="wallet" aria-label="Tes ressources"></button>
-          <button id="sound" aria-label="Activer le son"></button>
           <button id="help" aria-label="Réglages et aide"></button>
         </header>
         <section id="view" aria-label="Contenu du menu"></section>
