@@ -714,68 +714,98 @@
 }
 
 /* Raccord : l'alerte se pose sur la scène, le bouton de technique ne bouge pas sous le doigt ; la bande du bas garde sa hauteur. */
-.vh .controls .warning,.vh .controls .warning:has(span:not(:empty)){position:absolute;top:auto;bottom:calc(100% + 100px);left:4px;right:4px;border-radius:8px;box-shadow:0 2px 12px #000}.vh .tasks{min-height:60px}</style></head><body><div id="app"></div>
+.vh .controls .warning,.vh .controls .warning:has(span:not(:empty)){position:absolute;top:auto;bottom:calc(100% + 100px);left:4px;right:4px;border-radius:8px;box-shadow:0 2px 12px #000}.vh .tasks{min-height:60px}.vh .tasks .grow{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}</style></head><body><div id="app"></div>
+<script>globalThis.VeilleursImages=new Set(["amethyst1","amethyst2","amethyst3","artisan-armor","artisan-boots","artisan-helm","artisan-ring","bar4","cloth1","cloth2","cloth3","cloth4","coal","diamond1","diamond2","diamond3","dish5","dish6","doree","eclat","eclipse-amulet","eclipse-armor","eclipse-boots","eclipse-helm","eclipse-ring","eclipse-weapon","emerald1","emerald2","emerald3","feast1","feast2","feast3","feast4","fish5","fish6","flax","fortune-arc","fortune-baton","fortune-hache","fureur","gem2","giant-amulet","giant-armor","giant-boots","giant-helm","giant-ring","giant-weapon","herb5","jewel","l-astre","l-eternel","l-foyer","l-mille","l-monde","l-ronde","l-souffle","l-veille","leather1","leather2","leather3","leather4","legende-helm","onyx","primordial","resin","ruby1","ruby2","ruby3","sang","sapphire1","sapphire2","sapphire3","sew","silk","smuggler-amulet","smuggler-armor","smuggler-boots","smuggler-helm","t-brew","t-cook","t-fish","t-forge","t-herb","t-jewel","t-mine","t-sew","t-wood","titan","topaz1","topaz2","topaz3","u-blizzard","u-braisier","u-clef","u-colossale","u-conquerant","u-contremaitre","u-cor","u-couchant","u-epineuse","u-lampe","u-lauriers","u-linceul","u-main","u-obole","u-plume","u-premier","u-sable","u-sceau","u-serment","u-souche","u-traqueur","watcher-amulet","watcher-armor","watcher-boots","watcher-helm","wood5","zephyr-amulet","zephyr-armor","zephyr-boots","zephyr-helm","zephyr-ring","zephyr-weapon"]);</script>
 <script>// Les Veilleurs, règles v2 : tout ce qui se règle est ici. Aucun calcul, aucune page. À charger avant moteur.js.
 globalThis.VeilleursDonnees = (() => {
   // --- Niveaux ---------------------------------------------------------------------------------------------
   const levels = { max: 60, first: 40, grow: 1.13, fight: 7, craft: 12, fade: 10, least: 5 }; // XP du niveau n au suivant : first × grow^(n-1). fight, craft : écart de niveau toléré, puis -fade % d'XP par niveau de trop
   // Essai accéléré : ces trois nombres sont à ramener vers 1 pour une vraie sortie.
-  const pace = { combatXp: 2, craftXp: 2, luck: 2 };
+  const pace = { combatXp: 2, craftXp: 3, luck: 2 };
 
+  // open : nombre de gardiens de monde à vaincre. perk : ce que chaque tranche de 10 niveaux apporte à l'aventurier.
   const skills = {
     melee: { name: "Mêlée", kind: "combat" }, ranged: { name: "Distance", kind: "combat" }, magic: { name: "Magie", kind: "combat" },
     guard: { name: "Défense", kind: "combat" }, life: { name: "Vitalité", kind: "combat" },
-    mine: { name: "Mine", kind: "recolte", tool: "Pioche", open: 0, text: "Extrait minerais et gemmes pour la forge." },
-    wood: { name: "Bûcheronnage", kind: "recolte", tool: "Hache", open: 1, text: "Bois pour les feux de cuisine, les arcs et les sceptres." },
-    fish: { name: "Pêche", kind: "recolte", tool: "Canne", open: 1, text: "Poissons à cuisiner." },
-    herb: { name: "Cueillette", kind: "recolte", tool: "Serpe", open: 2, text: "Plantes pour l’alchimie." },
-    forge: { name: "Forge", kind: "atelier", open: 0, text: "Lingots, équipement et renforcement." },
-    cook: { name: "Cuisine", kind: "atelier", open: 1, text: "Plats qui te soignent en combat." },
-    brew: { name: "Alchimie", kind: "atelier", open: 2, text: "Potions actives pendant plusieurs combats." },
-  }; // open : nombre de gardiens de monde à vaincre pour ouvrir le métier.
+    mine: { name: "Mine", kind: "recolte", tool: "Pioche", open: 0, text: "Minerais, charbon et gemmes.", perk: { defPct: 1 } },
+    wood: { name: "Bûcheronnage", kind: "recolte", tool: "Hache", open: 0, text: "Bois, résine et arcs à venir.", perk: { guard: 0.5 } },
+    fish: { name: "Pêche", kind: "recolte", tool: "Canne", open: 1, text: "Poissons, et parfois un coffre.", perk: { heal: 2 } },
+    herb: { name: "Cueillette", kind: "recolte", tool: "Serpe", open: 1, text: "Plantes et fibres.", perk: { potion: 5 } },
+    forge: { name: "Forge", kind: "atelier", open: 0, text: "Lingots, armes et armures de métal.", perk: { atkPct: 1 } },
+    sew: { name: "Couture", kind: "atelier", open: 1, text: "Cuirs et étoffes, pour l’Archer et le Mage.", perk: { dodge: 0.5 } },
+    cook: { name: "Cuisine", kind: "atelier", open: 1, text: "Plats qui soignent, festins qui renforcent.", perk: { hpPct: 1 } },
+    brew: { name: "Alchimie", kind: "atelier", open: 2, text: "Potions pour plusieurs combats.", perk: { tech: 2 } },
+    jewel: { name: "Joaillerie", kind: "atelier", open: 2, text: "Taille les gemmes, monte colliers et anneaux.", perk: { crit: 0.5 } },
+  };
 
   // --- Objets empilables : [nom, sorte, prix de vente] -------------------------------------------------------
   const items = {
-    ore1: ["Minerai de fer", "minerai", 1], ore2: ["Minerai de jade", "minerai", 3], ore3: ["Argent du Voile", "minerai", 7], ore4: ["Braise primordiale", "minerai", 15],
-    gem: ["Gemme brute", "minerai", 20],
-    bar1: ["Lingot de fer", "lingot", 3], bar2: ["Lingot de jade", "lingot", 9], bar3: ["Lingot du Voile", "lingot", 22],
-    wood1: ["Bois de cendre", "bois", 1], wood2: ["Chêne d’émeraude", "bois", 3], wood3: ["Pin du Voile", "bois", 7], wood4: ["Rameau d’Arbre-monde", "bois", 14],
-    fish1: ["Ablette de suie", "poisson", 1], fish2: ["Truite de jade", "poisson", 3], fish3: ["Anguille noyée", "poisson", 7], fish4: ["Carpe céleste", "poisson", 14],
-    herb1: ["Menthe grise", "plante", 1], herb2: ["Trèfle lunaire", "plante", 3], herb3: ["Fleur du Voile", "plante", 7], herb4: ["Lotus solaire", "plante", 14],
-    ration: ["Ration", "plat", 0], dish1: ["Ablette grillée", "plat", 3], dish2: ["Truite fumée", "plat", 8], dish3: ["Matelote d’anguille", "plat", 18], dish4: ["Carpe rôtie au lotus", "plat", 35],
+    ore1: ["Minerai de fer", "minerai", 1], coal: ["Charbon noir", "minerai", 2], ore2: ["Minerai de jade", "minerai", 4], ore3: ["Argent du Voile", "minerai", 8], onyx: ["Obsidienne", "minerai", 13], ore4: ["Braise primordiale", "minerai", 20],
+    wood1: ["Bois de cendre", "bois", 1], resin: ["Résine ambrée", "bois", 2], wood2: ["Chêne d’émeraude", "bois", 4], wood3: ["Pin du Voile", "bois", 8], wood5: ["Bois-fer", "bois", 13], wood4: ["Rameau d’Arbre-monde", "bois", 20],
+    fish1: ["Ablette de suie", "poisson", 1], fish5: ["Écrevisse de lave", "poisson", 2], fish2: ["Truite de jade", "poisson", 4], fish3: ["Anguille noyée", "poisson", 8], fish6: ["Raie spectrale", "poisson", 13], fish4: ["Carpe céleste", "poisson", 20],
+    flax: ["Lin sauvage", "plante", 1], herb1: ["Menthe grise", "plante", 1], herb2: ["Trèfle lunaire", "plante", 4], silk: ["Soie de lune", "plante", 5], herb3: ["Fleur du Voile", "plante", 8], herb5: ["Racine-sang", "plante", 13], herb4: ["Lotus solaire", "plante", 20],
+    bar1: ["Lingot de fer", "lingot", 3], bar2: ["Lingot de jade", "lingot", 11], bar3: ["Lingot du Voile", "lingot", 28], bar4: ["Lingot primordial", "lingot", 80],
+    leather1: ["Cuir de suie", "matiere", 5], leather2: ["Cuir des dunes", "matiere", 14], leather3: ["Cuir spectral", "matiere", 32], leather4: ["Cuir des cimes", "matiere", 85],
+    cloth1: ["Toile de lin", "matiere", 5], cloth2: ["Étoffe de lune", "matiere", 14], cloth3: ["Étoffe du Voile", "matiere", 32], cloth4: ["Étoffe d’aurore", "matiere", 85],
+    gem: ["Gemme brute", "gemme", 15], gem2: ["Gemme pure", "gemme", 90],
+    ruby1: ["Rubis", "gemme", 18], ruby2: ["Rubis éclatant", "gemme", 60], ruby3: ["Rubis parfait", "gemme", 280],
+    sapphire1: ["Saphir", "gemme", 18], sapphire2: ["Saphir éclatant", "gemme", 60], sapphire3: ["Saphir parfait", "gemme", 280],
+    emerald1: ["Émeraude", "gemme", 18], emerald2: ["Émeraude éclatante", "gemme", 60], emerald3: ["Émeraude parfaite", "gemme", 280],
+    topaz1: ["Topaze", "gemme", 18], topaz2: ["Topaze éclatante", "gemme", 60], topaz3: ["Topaze parfaite", "gemme", 280],
+    amethyst1: ["Améthyste", "gemme", 18], amethyst2: ["Améthyste éclatante", "gemme", 60], amethyst3: ["Améthyste parfaite", "gemme", 280],
+    diamond1: ["Diamant", "gemme", 100], diamond2: ["Diamant éclatant", "gemme", 320], diamond3: ["Diamant parfait", "gemme", 1000],
+    ration: ["Ration", "plat", 0], dish1: ["Ablette grillée", "plat", 3], dish5: ["Écrevisse flambée", "plat", 6], dish2: ["Truite fumée", "plat", 11], dish3: ["Matelote d’anguille", "plat", 22], dish6: ["Raie aux fleurs", "plat", 36], dish4: ["Carpe rôtie au lotus", "plat", 60],
+    feast1: ["Soupe du mineur", "festin", 12], feast2: ["Tourte du chasseur", "festin", 24], feast3: ["Rôti du gardien", "festin", 48], feast4: ["Banquet des Veilleurs", "festin", 110],
+    force: ["Potion de force", "potion", 10], oeil: ["Potion de l’œil", "potion", 14], hate: ["Potion de hâte", "potion", 20], sang: ["Potion de sang", "potion", 24], pierre: ["Potion de pierre", "potion", 28], doree: ["Potion dorée", "potion", 32], chance: ["Potion de chance", "potion", 38], fureur: ["Potion de fureur", "potion", 46], sagesse: ["Potion de sagesse", "potion", 52], titan: ["Élixir du titan", "potion", 80], primordial: ["Élixir primordial", "potion", 140],
     croc: ["Croc de suie", "depouille", 2], braise: ["Braise vive", "depouille", 2], dard: ["Dard venimeux", "depouille", 3], plume: ["Plume des dunes", "depouille", 4],
     os: ["Os ancien", "depouille", 5], ecto: ["Ectoplasme", "depouille", 6], crin: ["Crin spectral", "depouille", 7], perle: ["Perle noyée", "depouille", 8],
     albatre: ["Éclat d’albâtre", "depouille", 9], epine: ["Épine vive", "depouille", 11], insigne: ["Insigne brisé", "depouille", 13], fourrure: ["Fourrure des cimes", "depouille", 15],
-    scroll: ["Parchemin d’invocation", "precieux", 0],
-    force: ["Potion de force", "potion", 10], oeil: ["Potion de l’œil", "potion", 14], hate: ["Potion de hâte", "potion", 20], pierre: ["Potion de pierre", "potion", 26], chance: ["Potion de chance", "potion", 34], sagesse: ["Potion de sagesse", "potion", 44],
+    eclat: ["Éclat primordial", "precieux", 0], scroll: ["Parchemin d’invocation", "precieux", 0],
   };
-  const kinds = { minerai: "Minerais", lingot: "Lingots", bois: "Bois", poisson: "Poissons", plante: "Plantes", plat: "Plats", depouille: "Dépouilles", precieux: "Précieux", potion: "Potions" };
-  const heals = { ration: 30, dish1: 60, dish2: 120, dish3: 220, dish4: 360 };
-  const potions = { force: { atkPct: 12 }, oeil: { acc: 10, crit: 5 }, hate: { spd: 8 }, pierre: { defPct: 18 }, chance: { luck: 20 }, sagesse: { combatXp: 15, craftXp: 15 } };
+  const kinds = { minerai: "Minerais", bois: "Bois", poisson: "Poissons", plante: "Plantes et fibres", lingot: "Lingots", matiere: "Cuirs et étoffes", gemme: "Gemmes", plat: "Plats", festin: "Festins", potion: "Potions", depouille: "Dépouilles", precieux: "Précieux" };
+  const heals = { ration: 30, dish1: 60, dish5: 85, dish2: 120, dish3: 220, dish6: 290, dish4: 380 };
+  // Une potion et un festin peuvent agir ensemble. Durée en combats.
+  const potions = {
+    force: { atkPct: 12 }, oeil: { acc: 10, crit: 5 }, hate: { spd: 8 }, sang: { leech: 5 }, pierre: { defPct: 18 }, doree: { gold: 35 }, chance: { luck: 20, mats: 20 }, fureur: { critDmg: 45 }, sagesse: { combatXp: 15, craftXp: 15 }, titan: { boss: 25 }, primordial: { atkPct: 15, defPct: 15, spd: 6 },
+    feast1: { craftXp: 10, craftSpd: 5 }, feast2: { gold: 12, mats: 25 }, feast3: { boss: 10, hpPct: 8 }, feast4: { atkPct: 8, defPct: 8, hpPct: 8 },
+  };
   const potionFights = 25;
 
-  // --- Recettes : sorties par métier. need : niveau du métier. ---------------------------------------------------
-  const gather = (skill, ids) => ids.map((id, i) => ({ id, skill, need: [1, 12, 25, 40][i], ms: [3000, 3500, 4200, 5000][i], xp: [5, 9, 16, 28][i], cost: {} }));
+  // --- Recettes. need : niveau du métier. Les armes, armures et bijoux sont fabriqués par le moteur d'après `families`. ---
+  const gather = (skill, list) => list.map(([id, need], i) => { const k = [0, 0.35, 1, 2, 3, 4][i]; return { id, skill, need, ms: Math.round(3000 + 500 * k), xp: [5, 7, 11, 19, 28, 38][i], cost: {} }; });
+  const make = (skill, list) => list.map(([id, need, ms, xp, cost]) => ({ id, skill, need, ms, xp, cost }));
+  const cut = (id, need) => [[id + "1", need, 3000, 45, { gem: 1, coal: 1 }], [id + "2", need + 19, 4000, 130, { [id + "1"]: 3, bar2: 1 }], [id + "3", need + 36, 5000, 380, { [id + "2"]: 3, gem2: 1 }]];
   const actions = [
-    ...gather("mine", ["ore1", "ore2", "ore3", "ore4"]), ...gather("wood", ["wood1", "wood2", "wood3", "wood4"]),
-    ...gather("fish", ["fish1", "fish2", "fish3", "fish4"]), ...gather("herb", ["herb1", "herb2", "herb3", "herb4"]),
-    { id: "bar1", skill: "forge", need: 1, ms: 2000, xp: 5, cost: { ore1: 2 } },
-    { id: "bar2", skill: "forge", need: 14, ms: 2500, xp: 11, cost: { ore2: 2, ore1: 1 } },
-    { id: "bar3", skill: "forge", need: 28, ms: 3000, xp: 20, cost: { ore3: 2, ore2: 1 } },
-    { id: "dish1", skill: "cook", need: 1, ms: 2000, xp: 6, cost: { fish1: 1, wood1: 1 } },
-    { id: "dish2", skill: "cook", need: 12, ms: 2400, xp: 11, cost: { fish2: 1, wood2: 1 } },
-    { id: "dish3", skill: "cook", need: 25, ms: 2800, xp: 19, cost: { fish3: 1, wood3: 1 } },
-    { id: "dish4", skill: "cook", need: 40, ms: 3200, xp: 32, cost: { fish4: 1, wood4: 1, herb4: 1 } },
-    { id: "force", skill: "brew", need: 1, ms: 4000, xp: 12, cost: { herb1: 3, braise: 1 } },
-    { id: "oeil", skill: "brew", need: 7, ms: 4000, xp: 17, cost: { herb1: 4, dard: 1 } },
-    { id: "hate", skill: "brew", need: 14, ms: 4500, xp: 26, cost: { herb2: 3, plume: 2 } },
-    { id: "pierre", skill: "brew", need: 22, ms: 4500, xp: 34, cost: { herb2: 4, albatre: 1 } },
-    { id: "chance", skill: "brew", need: 30, ms: 5000, xp: 48, cost: { herb3: 3, perle: 2 } },
-    { id: "sagesse", skill: "brew", need: 42, ms: 5000, xp: 70, cost: { herb4: 3, ecto: 2 } },
+    ...gather("mine", [["ore1", 1], ["coal", 6], ["ore2", 14], ["ore3", 27], ["onyx", 37], ["ore4", 46]]),
+    ...gather("wood", [["wood1", 1], ["resin", 3], ["wood2", 14], ["wood3", 27], ["wood5", 37], ["wood4", 46]]),
+    ...gather("fish", [["fish1", 1], ["fish5", 8], ["fish2", 14], ["fish3", 27], ["fish6", 37], ["fish4", 46]]),
+    ...gather("herb", [["flax", 1], ["herb1", 3], ["herb2", 14], ["herb3", 27], ["herb5", 37], ["herb4", 46]]), { id: "silk", skill: "herb", need: 19, ms: 3500, xp: 13, cost: {} },
+    ...make("forge", [["bar1", 1, 2000, 5, { ore1: 2 }], ["bar2", 14, 2500, 12, { ore2: 2, coal: 1 }], ["bar3", 28, 3000, 22, { ore3: 2, coal: 2 }], ["bar4", 47, 4000, 60, { ore4: 2, bar3: 1, onyx: 1 }]]),
+    ...make("sew", [["leather1", 1, 2500, 8, { croc: 1, resin: 1 }], ["cloth1", 1, 2500, 8, { flax: 3 }], ["leather2", 14, 3000, 18, { plume: 2, resin: 1 }], ["cloth2", 14, 3000, 18, { silk: 2, herb2: 1 }], ["leather3", 28, 3500, 34, { crin: 3, resin: 2 }], ["cloth3", 28, 3500, 34, { silk: 3, herb3: 2 }], ["leather4", 47, 4500, 85, { fourrure: 3, leather3: 1, resin: 3 }], ["cloth4", 47, 4500, 85, { herb4: 3, cloth3: 1, ecto: 2 }]]),
+    ...make("cook", [["dish1", 1, 2000, 6, { fish1: 1, wood1: 1 }], ["dish5", 8, 2200, 9, { fish5: 1, coal: 1 }], ["feast1", 10, 6000, 30, { fish1: 4, herb1: 4, croc: 2 }], ["dish2", 14, 2400, 13, { fish2: 1, wood2: 1 }], ["feast2", 22, 7000, 55, { fish2: 4, herb2: 3, plume: 3 }], ["dish3", 27, 2800, 22, { fish3: 1, wood3: 1 }], ["feast3", 34, 8000, 100, { fish3: 5, herb3: 3, crin: 3 }], ["dish6", 37, 3000, 30, { fish6: 1, herb3: 1 }], ["dish4", 46, 3200, 42, { fish4: 1, wood3: 1, herb4: 1 }], ["feast4", 50, 10000, 200, { fish4: 5, herb4: 3, fourrure: 3 }]]),
+    ...make("brew", [["force", 1, 4000, 12, { herb1: 3, braise: 1 }], ["oeil", 7, 4000, 17, { herb1: 4, dard: 1 }], ["hate", 14, 4500, 26, { herb2: 3, plume: 2 }], ["sang", 18, 4500, 30, { herb2: 3, croc: 4 }], ["pierre", 22, 4500, 35, { herb2: 4, os: 2 }], ["doree", 26, 4500, 40, { herb2: 4, gem: 1 }], ["chance", 30, 5000, 50, { herb3: 3, perle: 2 }], ["fureur", 35, 5000, 60, { herb3: 4, crin: 2 }], ["sagesse", 40, 5000, 74, { herb5: 3, ecto: 2 }], ["titan", 46, 5500, 95, { herb5: 4, insigne: 2 }], ["primordial", 53, 6000, 150, { herb4: 4, fourrure: 2, epine: 2 }]]),
+    ...make("jewel", [...cut("ruby", 1), ...cut("sapphire", 2), ...cut("emerald", 5), ...cut("topaz", 9), ...cut("amethyst", 13), ["diamond1", 30, 4000, 160, { gem2: 1, coal: 2 }], ["diamond2", 43, 5000, 420, { diamond1: 3, bar3: 1 }], ["diamond3", 55, 6000, 1000, { diamond2: 3, bar4: 1 }]].sort((a, b) => a[1] - b[1])),
   ];
+  // Gemmes serties : valeur des trois tailles.
+  const gems = { ruby: { mod: "atkPct", n: [2, 4, 7] }, sapphire: { mod: "hpPct", n: [2, 4, 7] }, emerald: { mod: "defPct", n: [3, 5, 9] }, topaz: { mod: "crit", n: [1.5, 3, 5] }, amethyst: { mod: "tech", n: [4, 8, 14] }, diamond: { mod: "spd", n: [1.5, 3, 5] } };
+  const sockets = [0, 1, 1, 2, 2]; // Châsses selon le rang. Reliques : comme leur rang. Légendaires : 3.
+  const finds = { mine: [["gem", 7, 1], ["gem2", 1.5, 27]], wood: [["gem", 1, 1]], fish: [["coffre", 1.5, 1]], herb: [["scroll", 0.15, 1]] }; // [trouvaille, % par action, niveau de la ressource]
   const mastery = { step: 8, max: 10, double: 1, ms: 10 }; // Maîtrise n à step × n² actions : +1 % de double par rang, 10 % de temps en moins au rang 10.
-  const tools = [{ name: "de fer", gold: 150, bar: "bar1", n: 6 }, { name: "de jade", gold: 900, bar: "bar2", n: 12 }, { name: "du Voile", gold: 4000, bar: "bar3", n: 18 }, { name: "primordiale", gold: 15000, bar: "ore4", n: 40 }];
+  const tools = [{ name: "de fer", gold: 150, bar: "bar1", n: 6 }, { name: "de jade", gold: 900, bar: "bar2", n: 12 }, { name: "du Voile", gold: 4000, bar: "bar3", n: 18 }, { name: "primordiale", gold: 15000, bar: "bar4", n: 12 }];
   const toolSpeed = 8;
+  // Trésors de métier : un par métier, trouvé en travaillant (en moyenne deux heures, quatre au plus). Toujours actif, sans emplacement.
+  const treasureHours = 2;
+  const treasures = {
+    mine: { name: "Lanterne du mineur perdu", mods: { double_mine: 8, gems: 30 }, lore: "On ne l’a jamais retrouvé. Sa lanterne, elle, éclaire toujours vers le bon filon." },
+    wood: { name: "Nid du corbeau blanc", mods: { double_wood: 8, luck: 10 }, lore: "Il ramasse tout ce qui brille, et il t’aime bien." },
+    fish: { name: "Hameçon d’or", mods: { double_fish: 8, heal: 8 }, lore: "Les poissons s’y accrochent par curiosité." },
+    herb: { name: "Graine qui chante", mods: { double_herb: 8, potion: 20 }, lore: "Une note au printemps, deux à l’automne. Personne ne sait ce qu’elle fera à trois." },
+    forge: { name: "Enclume miniature", mods: { keep_forge: 8, atkPct: 3 }, lore: "Elle tient dans la paume et pèse le poids d’une maison." },
+    sew: { name: "Dé d’argent", mods: { double_sew: 8, dodge: 2 }, lore: "Il a cousu le manteau du premier Veilleur." },
+    cook: { name: "Cuillère de grand-mère", mods: { double_cook: 8, hpPct: 4 }, lore: "Goûte. Encore un peu de sel." },
+    brew: { name: "Alambic fêlé", mods: { double_brew: 8, tech: 8 }, lore: "Il fuit depuis cent ans, mais toujours du bon côté." },
+    jewel: { name: "Loupe de l’aïeul", mods: { double_jewel: 8, crit: 3 }, lore: "Elle montre les défauts des pierres. Ceux des gens aussi, dit-on." },
+  };
 
   // --- Classes et équipement -----------------------------------------------------------------------------------
   // beats : la classe contre laquelle on a l'avantage.
@@ -785,6 +815,7 @@ globalThis.VeilleursDonnees = (() => {
     { key: "magic", name: "Mage", style: "Magie", beats: 0, ms: 3000, mult: 1.13, def: 2, hp: 0, acc: 0, crit: 5, text: "Coups puissants. Avantage contre la mêlée.", tech: { name: "Nova", text: "270 % de dégâts, ignore la défense.", hits: 1, mult: 2.7, stun: 0, pierce: 100 } },
   ];
   const triangle = { give: 15, take: 10 }; // Avantage : +15 % infligés, -10 % reçus. Désavantage : l'inverse.
+  const bare = { mult: 0.8, name: "Mains nues", text: "Fabrique une arme pour choisir ta classe." }; // Sans arme : coups faibles, pas de technique.
   const postures = [
     { name: "Offensive", text: "+8 % d’attaque. L’expérience va à ton arme.", mods: { atkPct: 8 }, split: [1, 0] },
     { name: "Équilibrée", text: "L’expérience se partage entre l’arme et la défense.", mods: {}, split: [0.5, 0.5] },
@@ -792,41 +823,96 @@ globalThis.VeilleursDonnees = (() => {
   ];
   const start = { hp: 100, lifeHp: 12, atk: 10, styleAtk: 1.6, def: 5, guardDef: 1.2 }; // Aventurier nu au niveau 1, puis gain par niveau.
   const slots = [{ key: "weapon", name: "Arme" }, { key: "helm", name: "Casque" }, { key: "armor", name: "Armure" }, { key: "boots", name: "Bottes" }, { key: "amulet", name: "Collier" }, { key: "ring", name: "Anneau" }];
-  // Neuf ensembles : une classe, un rang, une dépouille à chasser.
+  const tiers = ["Fortune", "Rang I", "Rang II", "Rang III", "Rang IV"];
+
+  // Première arme : même prix pour les trois, le choix fait la classe.
+  const makeshift = {
+    "fortune-hache": { name: "Hache de fortune", cls: 0, icon: "ember-weapon", lore: "Un manche, un bout de fer, beaucoup d’espoir." },
+    "fortune-arc": { name: "Arc de fortune", cls: 1, icon: "hawk-weapon", lore: "Il tire un peu à gauche. Vise un peu à droite." },
+    "fortune-baton": { name: "Bâton de fortune", cls: 2, icon: "oracle-weapon", lore: "La magie s’en contente. Pour l’instant." },
+  };
+  const makeshiftCost = { wood1: 10, bar1: 4, croc: 6 };
+
+  // Ensembles de classe : une classe, un rang, une dépouille à chasser, six pièces nommées. Bonus à 2, 4 et 6 pièces.
+  const set = (name, cls, tier, mat, pieces, lore, two, four, six) => ({ name, cls, tier, mat, pieces, lore, bonuses: [[2, two], [4, four], [6, six]] });
   const families = {
-    ember: { name: "Fournaise", cls: 0, tier: 1, mat: "croc", weapon: "Hache", two: { atkPct: 8 }, four: { burn: 20 } },
-    hawk: { name: "Faucon", cls: 1, tier: 1, mat: "dard", weapon: "Arc", two: { acc: 6 }, four: { crit: 10 } },
-    oracle: { name: "Oracle", cls: 2, tier: 1, mat: "braise", weapon: "Sceptre", two: { combatXp: 10 }, four: { atkPct: 14 } },
-    frost: { name: "Glacier", cls: 0, tier: 2, mat: "os", weapon: "Marteau", two: { defPct: 14 }, four: { slowFoe: 12 } },
-    storm: { name: "Tempête", cls: 1, tier: 2, mat: "crin", weapon: "Javelot", two: { spd: 5 }, four: { spd: 12 } },
-    void: { name: "Abîme", cls: 2, tier: 2, mat: "ecto", weapon: "Faux", two: { critDmg: 25 }, four: { pierce: 25 } },
-    blood: { name: "Sang", cls: 0, tier: 3, mat: "insigne", weapon: "Épée", two: { crit: 7 }, four: { leech: 7 } },
-    thorn: { name: "Ronce", cls: 1, tier: 3, mat: "epine", weapon: "Arc long", two: { hpPct: 12 }, four: { thorns: 30 } },
-    dawn: { name: "Aurore", cls: 2, tier: 3, mat: "fourrure", weapon: "Masse solaire", two: { heal: 15 }, four: { atkPct: 18 } },
+    ember: set("Fournaise", 0, 1, "croc", ["Hache du haut-fourneau", "Heaume de fonte", "Cuirasse de scories", "Grèves du fondeur", "Pendentif de coulée", "Anneau de braise"], "Coulée le dernier soir, avant que la Fonderie ne s’éteigne.", { atkPct: 8 }, { burn: 20 }, { techBurn: 200 }),
+    hawk: set("Faucon", 1, 1, "dard", ["Arc du fauconnier", "Heaume aux aguets", "Gilet de plumes", "Bottes sans bruit", "Œil de faucon", "Bague de l’archer"], "Les guetteurs des mines la portaient. On ne les voyait jamais, eux.", { acc: 6 }, { crit: 10 }, { opener: 80 }),
+    oracle: set("Oracle", 2, 1, "braise", ["Sceptre des présages", "Voile de l’Oracle", "Robe des murmures", "Bottines du temple", "Médaillon du troisième œil", "Sceau divinatoire"], "Elle avait tout prédit, sauf qu’on la croirait.", { combatXp: 10 }, { atkPct: 14 }, { crit: 8, critTech: 40 }),
+    frost: set("Glacier", 0, 2, "os", ["Marteau du Glacier", "Heaume de rime", "Plastron de glace bleue", "Solerets gelés", "Cœur de névé", "Anneau d’hiver"], "La glace ne fond pas. Elle attend.", { defPct: 14 }, { slowFoe: 12 }, { shield: 15, stun: 8 }),
+    storm: set("Tempête", 1, 2, "crin", ["Javelot de foudre", "Casque de l’orage", "Veste des bourrasques", "Bottes du vent", "Collier de tonnerre", "Anneau d’éclair"], "L’éclair d’abord. Le bruit, c’est pour ceux qui restent.", { spd: 5 }, { spd: 12 }, { twice: 18 }),
+    void: set("Abîme", 2, 2, "ecto", ["Faux du vide", "Capuchon de l’Abîme", "Plastron sans fond", "Pas du néant", "Larme noire", "Anneau d’oubli"], "Regarde dedans. Il regarde aussi.", { critDmg: 25 }, { pierce: 25 }, { execute: 60 }),
+    blood: set("Sang", 0, 3, "insigne", ["Épée sanguine", "Heaume écarlate", "Cuirasse du bourreau", "Jambières rougies", "Fiole de sang", "Anneau du serment"], "Chaque tache est une promesse tenue.", { crit: 7 }, { leech: 7 }, { fury: 50, lastStand: 25 }),
+    thorn: set("Ronce", 1, 3, "epine", ["Arc de ronce", "Couronne d’épines", "Tunique vivante", "Racines mouvantes", "Bourgeon pourpre", "Anneau de liane"], "Elle repousse la nuit. Elle a déjà mangé trois propriétaires.", { hpPct: 12 }, { thorns: 30 }, { dodge: 8, riposte: 200 }),
+    dawn: set("Aurore", 2, 3, "fourrure", ["Masse solaire", "Diadème de l’Aurore", "Cuirasse du premier matin", "Bottes d’or", "Soleil captif", "Anneau du zénith"], "Tissée la seule nuit où le soleil s’est levé deux fois.", { heal: 15 }, { atkPct: 18 }, { overheal: 40, vigor: 15 }),
+    giant: set("Géant", 0, 4, "eclat", ["Marteau-monde", "Crâne du premier roi", "Cuirasse des fondations", "Pas de montagne", "Cœur de roche", "Anneau du socle"], "Les Titans l’ont forgée pour un ami plus petit.", { atkPct: 6, hpPct: 10 }, { stun: 10 }, { fury: 80 }),
+    zephyr: set("Zéphyr", 1, 4, "eclat", ["Arc du dernier vent", "Masque sans visage", "Cape des hauteurs", "Bottes de l’air", "Souffle enclos", "Anneau de l’horizon"], "Tu ne le portes pas. C’est lui qui t’emmène.", { spd: 8 }, { dodge: 8, riposte: 150 }, { twice: 20 }),
+    eclipse: set("Éclipse", 2, 4, "eclat", ["Faux d’éclipse", "Couronne d’ombre", "Robe de minuit", "Sandales du dernier jour", "Lune morte", "Anneau du soleil noir"], "Sept minutes d’obscurité, gardées pour plus tard.", { crit: 10 }, { critDmg: 50 }, { tech: 60, techHeal: 10 }),
   };
-  // Valeurs d'une pièce au rang 1, 2 et 3, puis le trait de la classe sur chaque pièce hors arme.
+  // Tenues : quatre pièces, pour toutes les classes. Elles servent un but, pas une classe.
+  const outfit = (name, at, look, cost, pieces, lore, two, four) => ({ name, cls: null, tier: 2, at, look, cost, pieces, lore, trade: true, bonuses: [[2, two], [4, four]] });
+  Object.assign(families, {
+    artisan: outfit("Artisan", [1, 2, 3, 5], "ember", { bar2: 2, leather2: 2, coal: 6 }, ["Bonnet de l’atelier", "Tablier de cuir", "Sabots ferrés", "Alliance du maître"], "Les poches sont pleines de vis. On ne sait jamais.", { craftSpd: 6 }, { doubleAll: 6, mastery: 25 }),
+    smuggler: outfit("Contrebandier", [1, 2, 3, 4], "storm", { leather2: 3, silk: 4, perle: 2 }, ["Tricorne de nuit", "Manteau à double fond", "Bottes de contrebande", "Médaille du port"], "Rien à déclarer.", { gold: 20 }, { luck: 25, mats: 20 }),
+    watcher: outfit("Vieux Veilleur", [1, 2, 3, 4], "frost", { bar2: 3, cloth2: 2, os: 3 }, ["Heaume du guet", "Cotte de la longue nuit", "Bottes de ronde", "Cor du veilleur"], "Il n’a jamais dormi. Il n’a jamais rien laissé passer.", { boss: 10 }, { boss: 15, shield: 8 }),
+  });
+  // Valeurs d'une pièce au rang 0 (fortune) à 4, puis le trait de la classe sur chaque pièce hors arme.
   const base = {
-    weapon: { atk: [9, 26, 52] }, helm: { hp: [12, 34, 70], def: [1, 4, 8] }, armor: { def: [7, 18, 36], hp: [6, 16, 34] },
-    boots: { def: [3, 8, 16], spd: [2, 3, 4] }, amulet: { acc: [3, 5, 7], crit: [2, 3, 4] }, ring: { atk: [3, 9, 18], critDmg: [6, 10, 14] },
+    weapon: { atk: [4, 9, 26, 52, 90] }, helm: { hp: [5, 12, 34, 70, 118], def: [0, 1, 4, 8, 14] }, armor: { def: [3, 7, 18, 36, 61], hp: [3, 6, 16, 34, 58] },
+    boots: { def: [1, 3, 8, 16, 27], spd: [1, 2, 3, 4, 5] }, amulet: { acc: [2, 3, 5, 7, 9], crit: [1, 2, 3, 4, 5] }, ring: { atk: [1, 3, 9, 18, 31], critDmg: [3, 6, 10, 14, 18] },
   };
-  const trait = [{ def: [2, 5, 9] }, { acc: [1, 1, 2], crit: [1, 1, 1] }, { atkPct: [2, 2, 3] }];
+  const trait = [{ def: [1, 2, 5, 9, 13] }, { acc: [1, 1, 1, 2, 2], crit: [1, 1, 1, 1, 1] }, { atkPct: [1, 2, 2, 3, 3] }];
   const bars = [5, 4, 6, 4, 2, 2], mats = [5, 4, 6, 4, 3, 3];
-  const ranks = { max: 10, step: 8, gold: 60 }; // +8 % des valeurs par rang de renforcement.
-  const gearNeed = [1, 18, 36]; // Niveau de l'arme ou de la défense pour porter un rang 1, 2, 3.
-  // Reliques des gardiens. Une arme relique s'accorde à la classe qui la porte.
+  const ranks = { max: 10, step: 6, gold: 60, fortune: 3 }; // +6 % des valeurs par rang : une pièce neuve du rang suivant vaut mieux qu'une ancienne au maximum de renforcement. fortune : rang maximum d'une arme de fortune.
+  const gearNeed = [1, 1, 18, 36, 50]; // Niveau pour porter et pour fabriquer un rang 0 à 4.
+
+  // --- Reliques : uniques, trouvées et jamais fabriquées. Une arme relique s'accorde à la classe qui la porte. ------------
+  const relic = (name, icon, slot, tier, mods, text, lore) => ({ name, icon, slot, tier, mods, text, lore });
   const uniques = {
-    etoile: { name: "Étoile ardente", icon: "star", slot: 4, tier: 1, mods: { burn: 30 }, text: "Tes frappes brûlent." },
-    egide: { name: "Égide de vie", icon: "shield", slot: 2, tier: 1, mods: { killHeal: 6 }, text: "Chaque victoire rend 6 % des PV." },
-    aube: { name: "Aube écarlate", icon: "fire", slot: 0, tier: 1, mods: { crit: 12, burn: 15 }, text: "+12 % de critique, brûle." },
-    couronne: { name: "Couronne sans tombe", icon: "u-couronne", slot: 1, tier: 2, mods: { revive: 40 }, text: "Une fois par adversaire, relève avec 40 % des PV." },
-    bottes: { name: "Bottes du naufragé", icon: "u-bottes", slot: 3, tier: 2, mods: { spd: 10, dodge: 4 }, text: "+10 % de vitesse, +4 % d’esquive." },
-    cuirasse: { name: "Cuirasse du déchu", icon: "u-cuirasse", slot: 2, tier: 2, mods: { thorns: 40, guard: 6 }, text: "Renvoie 40 % des coups, -6 % de dégâts reçus." },
-    ecorce: { name: "Anneau d’écorce", icon: "u-ecorce", slot: 5, tier: 3, mods: { regen: 1 }, text: "Rend 1 % des PV par seconde." },
-    seigneur: { name: "Lame du seigneur", icon: "u-seigneur", slot: 0, tier: 3, mods: { execute: 40 }, text: "+40 % de dégâts sous 35 % des PV adverses." },
-    larme: { name: "Larme de glace", icon: "u-larme", slot: 4, tier: 3, mods: { slowFoe: 15 }, text: "Ralentit l’ennemi de 15 %." },
-    coeur: { name: "Cœur primordial", icon: "u-coeur", slot: 5, tier: 3, mods: { tech: 60 }, text: "La technique se charge 60 % plus vite." },
-    croc: { name: "Croc de givre", icon: "ice", slot: 0, tier: 2, mods: { slowFoe: 8, boss: 12 }, text: "Ralentit de 8 %, +12 % contre les gardiens." },
-    titan: { name: "Lame du titan", icon: "u-titan", slot: 0, tier: 3, mods: { atkPct: 10, pierce: 20 }, text: "+10 % d’attaque, ignore 20 % de défense." },
+    etoile: relic("Étoile ardente", "star", 4, 1, { burn: 30 }, "Tes frappes brûlent.", "Tombée dans la Fonderie une nuit sans lune. Encore chaude."),
+    contremaitre: relic("Bague du contremaître", "u-contremaitre", 5, 1, { craftSpd: 8 }, "Tous les métiers vont 8 % plus vite.", "« Plus vite. » C’est tout ce qu’il a jamais dit."),
+    egide: relic("Égide de vie", "shield", 2, 1, { killHeal: 6 }, "Chaque victoire rend 6 % des PV.", "Elle boit ce que les autres perdent."),
+    lampe: relic("Casque à la flamme bleue", "u-lampe", 1, 1, { gems: 60, gold: 10 }, "+60 % de gemmes trouvées, +10 % d’or.", "La flamme bleuit près des belles pierres. Et du grisou."),
+    aube: relic("Aube écarlate", "fire", 0, 1, { crit: 12, burn: 15 }, "+12 % de critique, brûle.", "Elle ne coupe bien qu’au lever du jour. Ailleurs, elle brûle."),
+    couchant: relic("Sandales du couchant", "u-couchant", 3, 1, { vigor: 18 }, "+18 % de dégâts tant que l’ennemi a plus de la moitié de ses PV.", "Elles courent après le soleil depuis mille ans."),
+    couronne: relic("Couronne sans tombe", "u-couronne", 1, 2, { revive: 40 }, "Une fois par adversaire, relève avec 40 % des PV.", "Le roi est mort. Le roi n’est pas d’accord."),
+    linceul: relic("Linceul royal", "u-linceul", 2, 2, { lastStand: 30 }, "Sous la moitié de tes PV, 30 % de dégâts reçus en moins.", "Brodé d’avance. Jamais utilisé comme prévu."),
+    bottes: relic("Bottes du naufragé", "u-bottes", 3, 2, { spd: 10, dodge: 4 }, "+10 % de vitesse, +4 % d’esquive.", "Pleines d’eau de mer, quoi qu’on fasse."),
+    obole: relic("Obole du passeur", "u-obole", 4, 2, { greed: 15 }, "+1 % d’attaque par tranche de 5 000 or, 15 au plus.", "Il en faut deux pour traverser. Il t’en a rendu une."),
+    cuirasse: relic("Cuirasse du déchu", "u-cuirasse", 2, 2, { thorns: 40, guard: 6 }, "Renvoie 40 % des coups, -6 % de dégâts reçus.", "Il a tenu parole jusqu’au dernier jour. Pas après."),
+    serment: relic("Serment brisé", "u-serment", 0, 2, { even: 1, atkPct: 8 }, "+8 % d’attaque, et plus aucun désavantage de classe.", "La lame fut recollée. Le serment, non."),
+    croc: relic("Croc de givre", "ice", 0, 2, { slowFoe: 8, boss: 12 }, "Ralentit de 8 %, +12 % contre les gardiens.", "Un croc de loup, grand comme le bras. Où est le loup ?"),
+    clef: relic("Clef du caveau", "u-clef", 5, 2, { luck: 35 }, "+35 % de chances d’équipement.", "Elle ouvre une porte qui n’existe plus."),
+    sceau: relic("Sceau de l’archiviste", "u-sceau", 4, 2, { combatXp: 15, craftXp: 15 }, "+15 % d’expérience, partout.", "Il a tout lu. Il a surtout tout annoté."),
+    plume: relic("Plume qui contredit", "u-plume", 0, 3, { critTech: 30, crit: 8 }, "+8 % de critique ; un critique charge la technique de 30 %.", "Elle corrige les livres. Et les gens."),
+    ecorce: relic("Anneau d’écorce", "u-ecorce", 5, 3, { regen: 1 }, "Rend 1 % des PV par seconde.", "Il bourgeonne au printemps, doigt compris."),
+    epineuse: relic("Dernière épine", "u-epineuse", 0, 3, { twice: 15 }, "15 % de chances de frapper deux fois.", "La Mère des ronces n’en avait qu’une qui l’aimait."),
+    seigneur: relic("Lame du seigneur", "u-seigneur", 0, 3, { execute: 40 }, "+40 % de dégâts sous 35 % des PV adverses.", "Il achevait toujours ses phrases. Et le reste."),
+    conquerant: relic("Heaume du conquérant", "u-conquerant", 1, 3, { streak: 1 }, "+1 % d’attaque par victoire d’affilée, 15 au plus.", "Il refuse d’être posé avant la prochaine victoire."),
+    larme: relic("Larme de glace", "u-larme", 4, 3, { slowFoe: 15 }, "Ralentit l’ennemi de 15 %.", "La seule que le Souverain ait versée. Il l’a regrettée."),
+    blizzard: relic("Manteau du blizzard", "u-blizzard", 2, 3, { stun: 10 }, "10 % de chances de figer l’ennemi 1 s.", "Il neige toujours un peu autour de toi."),
+    main: relic("Main du coffre-fort", "u-main", 5, 3, { greed: 25, gold: 10 }, "+1 % d’attaque par tranche de 5 000 or, 25 au plus.", "Elle compte tes pièces quand tu dors."),
+    titan: relic("Lame du titan", "u-titan", 0, 3, { atkPct: 10, pierce: 20 }, "+10 % d’attaque, ignore 20 % de défense.", "Pour lui, c’était un couteau à fruits."),
+    souche: relic("Masque de la vieille souche", "u-souche", 1, 3, { heal: 15, overheal: 50 }, "+15 % de soins, et la moitié de chaque soin devient aussi bouclier.", "Trois cents cernes, et pas une ride."),
+    coeur: relic("Cœur primordial", "u-coeur", 5, 3, { tech: 60 }, "La technique se charge 60 % plus vite.", "Il bat encore. Un peu trop fort."),
+    braisier: relic("Couronne de braise", "u-braisier", 1, 4, { techBurn: 200, tech: 15 }, "Ta technique enflamme : 200 % de ton attaque sur 3 s.", "Le Titan la portait pour ne pas avoir froid."),
+    premier: relic("Croc du premier molosse", "u-premier", 4, 2, { elite: 60, mats: 20 }, "+60 % d’ennemis d’élite, +20 % de dépouilles.", "Tous les autres descendent de lui. Aucun n’ose le dire."),
+    colossale: relic("Peau du colossal", "u-colossale", 2, 3, { hpPct: 15, killHeal: 4 }, "+15 % de PV, chaque victoire en rend 4 %.", "Il a fallu la plier en huit."),
+    traqueur: relic("Insigne du traqueur", "u-traqueur", 5, 2, { hunt: 25 }, "25 % de chances qu’une prise de contrat compte double.", "Dix contrats, dix noms rayés."),
+    cor: relic("Cor de la grande chasse", "u-cor", 4, 3, { elite: 100, gold: 20 }, "Deux fois plus d’ennemis d’élite, +20 % d’or.", "Souffle dedans. Quelque chose répondra."),
+    lauriers: relic("Lauriers du champion", "u-lauriers", 1, 4, { opener: 150 }, "Ta première frappe inflige 150 % de dégâts en plus.", "La foule criait un nom. Ce n’était pas encore le tien."),
+    sable: relic("Bottes de sable noir", "u-sable", 3, 4, { dodge: 8, riposte: 160 }, "+8 % d’esquive ; chaque esquive riposte à 160 %.", "Le sable de l’Arène garde les pas des vainqueurs."),
+  };
+  // --- Légendaires : jamais trouvés, toujours forgés, avec des éclats primordiaux. Trois châsses. ---------------------------
+  const legends = {
+    monde: { name: "Brise-Monde", icon: "l-monde", slot: 0, cls: 0, skill: "forge", need: 50, mods: { atkPct: 12, fifth: 150, stun: 8 }, text: "La cinquième frappe inflige 150 % de plus. 8 % de chances de figer l’ennemi.", lore: "On l’a posée une fois par terre. C’est depuis ce jour qu’il y a une vallée.", cost: { bar4: 8, onyx: 30, ruby3: 1, eclat: 12 } },
+    souffle: { name: "Dernier Souffle", icon: "l-souffle", slot: 0, cls: 1, skill: "forge", need: 50, mods: { twice: 25, spd: 8 }, text: "Une frappe sur quatre part deux fois. +8 % de vitesse.", lore: "La corde est faite d’un vent que personne n’a revu.", cost: { wood4: 40, wood5: 30, diamond1: 2, eclat: 12 } },
+    astre: { name: "Astre mort", icon: "l-astre", slot: 0, cls: 2, skill: "forge", need: 50, mods: { tech: 60, techBurn: 200, critDmg: 30 }, text: "Technique 60 % plus rapide, qui embrase l’ennemi.", lore: "Il s’est éteint il y a longtemps. Sa lumière n’est pas encore au courant.", cost: { wood4: 40, bar4: 5, amethyst3: 1, eclat: 12 } },
+    mille: { name: "Masque aux mille visages", icon: "l-mille", slot: 1, cls: null, skill: "sew", need: 50, mods: { factions: 1 }, text: "Les bonus des trois factions agissent ensemble.", lore: "Chacun y voit quelqu’un de sa famille.", cost: { leather4: 6, cloth4: 6, eclat: 10 } },
+    veille: { name: "Égide des Veilleurs", icon: "l-veille", slot: 2, cls: null, skill: "forge", need: 52, mods: { shield: 15, lastStand: 25, killHeal: 4 }, text: "Bouclier de 15 % des PV, 25 % de dégâts reçus en moins sous la moitié des PV, et chaque victoire en rend 4 %.", lore: "Tous les noms y sont gravés. Il reste une ligne.", cost: { bar4: 12, albatre: 40, sapphire3: 1, eclat: 14 } },
+    ronde: { name: "Bottes de la dernière ronde", icon: "l-ronde", slot: 3, cls: null, skill: "sew", need: 52, mods: { spd: 10, dodge: 5, revive: 50 }, text: "+10 % de vitesse, +5 % d’esquive, et te relève une fois par adversaire.", lore: "Le Veilleur est tombé à l’aube. Les bottes ont fini la ronde.", cost: { leather4: 10, perle: 40, eclat: 12 } },
+    foyer: { name: "Cœur de la Fonderie", icon: "l-foyer", slot: 4, cls: null, skill: "jewel", need: 50, mods: { craftSpd: 10, doubleAll: 5, labor: 14 }, text: "Métiers 10 % plus rapides. +14 % d’attaque tant qu’un métier travaille.", lore: "Tant qu’une main travaille, il bat.", cost: { bar4: 6, coal: 200, ruby3: 1, eclat: 12 } },
+    eternel: { name: "Anneau du serment éternel", icon: "l-eternel", slot: 5, cls: null, skill: "jewel", need: 52, mods: { oath: 25 }, text: "Les passifs de combat de ton équipe sont 25 % plus forts.", lore: "Il n’a pas de début. On a vérifié.", cost: { bar4: 6, diamond2: 1, gem2: 8, eclat: 14 } },
   };
 
   // --- Personnages : un passif de combat et un talent de métier chacun, tous différents. [valeur à 1 étoile, gain par étoile] ---
@@ -846,84 +932,105 @@ globalThis.VeilleursDonnees = (() => {
     ignes: hero("Ignès", 1, 2, ["Brasier", "Tes frappes brûlent : {n} % de ton attaque sur 3 s.", "burn", 24, 6], ["Souffleuse", "La forge travaille {n} % plus vite.", "speed_forge", 10, 4]),
     varek: hero("Varek", 2, 3, ["Vampire", "Te rend {n} % des dégâts infligés.", "leech", 8, 1.5], ["Chasseur", "+{n} % de chances d’obtenir une dépouille.", "mats", 15, 6]),
     sora: hero("Sora", 0, 3, ["Tueuse de titans", "+{n} % de dégâts contre les gardiens.", "boss", 18, 5], ["Meneuse", "+{n} % d’expérience de combat.", "combatXp", 10, 3]),
-    azra: hero("Azra", 2, 3, ["Pacte", "+{n} % d’attaque, mais 8 % de PV en moins.", "pact", 15, 3], ["Charbonnière", "La coupe du bois va {n} % plus vite.", "speed_wood", 10, 4]),
+    azra: hero("Azra", 2, 3, ["Pacte", "+{n} % d’attaque, mais 8 % de PV en moins.", "pact", 15, 3], ["Tailleuse", "La couture va {n} % plus vite.", "speed_sew", 10, 4]),
     lothaire: hero("Lothaire", 0, 3, ["Serment d’acier", "Un bouclier de {n} % de tes PV face à chaque ennemi.", "shield", 8, 2], ["Contremaître", "La mine va {n} % plus vite.", "speed_mine", 10, 4]),
     solene: hero("Solène", 0, 3, ["Clarté", "+{n} points de précision.", "acc", 12, 3], ["Préceptrice", "+{n} % d’expérience de métier.", "craftXp", 10, 3]),
-    vesper: hero("Vesper", 2, 3, ["Pas de l’ombre", "{n} % de chances d’esquiver un coup.", "dodge", 7, 2], ["Contrebandière", "+{n} % de chances de trouver de l’équipement.", "luck", 15, 6]),
+    vesper: hero("Vesper", 2, 3, ["Pas de l’ombre", "{n} % de chances d’esquiver un coup.", "dodge", 7, 2], ["Joaillière", "{n} % de chances de tailler deux gemmes.", "double_jewel", 10, 4]),
   };
   const avatars = ["aldric", "elise", "brom"];
   const stars = { max: 6, shards: [8, 12, 20] }; // Un exemplaire de plus donne une étoile. shards : fragments pour un exemplaire, par rareté.
   const summon = { epic: 30, legend: 10, pity: 20, gold: 600, grow: 1.2, drop: 0.3, bossDrop: 4 }; // drop : % de chances de parchemin par victoire, avant l'accélération.
 
   // --- Ennemis ---------------------------------------------------------------------------------------------------
-  // cls : sa classe dans le triangle. Les nombres multiplient les valeurs de base de son niveau.
+  // cls : sa classe dans le triangle. Les nombres multiplient les valeurs de base de son niveau. f : nom féminin.
   const foes = {
     hound: { name: "Molosse de suie", cls: 0, mat: "croc", hp: 0.9, atk: 0.8, def: 0.8, dodge: 2, ms: 1900 },
     diablotin: { name: "Diablotin de braise", cls: 2, mat: "braise", hp: 0.8, atk: 1.05, def: 0.7, dodge: 6, ms: 2600, burn: 15, text: "Brûle à chaque coup." },
     scorpion: { name: "Scorpion des filons", cls: 1, mat: "dard", hp: 1, atk: 0.95, def: 1.2, dodge: 2, ms: 2400, burn: 15, text: "Venin à chaque coup." },
-    harpie: { name: "Harpie des dunes", cls: 1, mat: "plume", hp: 0.8, atk: 0.85, def: 0.7, dodge: 12, ms: 1800, text: "Difficile à toucher." },
-    skeleton: { name: "Sentinelle d’os", cls: 0, mat: "os", hp: 1, atk: 1, def: 1.5, dodge: 0, ms: 2600, text: "Très bien protégée." },
+    harpie: { name: "Harpie des dunes", cls: 1, mat: "plume", hp: 0.8, atk: 0.85, def: 0.7, dodge: 12, ms: 1800, f: 1, text: "Difficile à toucher." },
+    skeleton: { name: "Sentinelle d’os", cls: 0, mat: "os", hp: 1, atk: 1, def: 1.5, dodge: 0, ms: 2600, f: 1, text: "Très bien protégée." },
     spectre: { name: "Spectre du Voile", cls: 2, mat: "ecto", hp: 0.85, atk: 1.1, def: 0.6, dodge: 10, ms: 2800, text: "Difficile à toucher." },
     wolf: { name: "Loup spectral", cls: 0, mat: "crin", hp: 0.9, atk: 0.8, def: 0.8, dodge: 6, ms: 1700, text: "Attaque très vite." },
     noye: { name: "Noyé du phare", cls: 2, mat: "perle", hp: 1.25, atk: 0.95, def: 0.9, dodge: 0, ms: 2800, text: "Beaucoup de PV." },
-    gargouille: { name: "Gargouille d’albâtre", cls: 0, mat: "albatre", hp: 1.05, atk: 1, def: 1.7, dodge: 0, ms: 2800, text: "Très bien protégée." },
-    ronce: { name: "Ronce vivante", cls: 1, mat: "epine", hp: 1.1, atk: 0.8, def: 1, dodge: 0, ms: 2400, thorns: 12, text: "Renvoie 12 % de tes coups." },
+    gargouille: { name: "Gargouille d’albâtre", cls: 0, mat: "albatre", hp: 1.05, atk: 1, def: 1.7, dodge: 0, ms: 2800, f: 1, text: "Très bien protégée." },
+    ronce: { name: "Ronce vivante", cls: 1, mat: "epine", hp: 1.1, atk: 0.8, def: 1, dodge: 0, ms: 2400, f: 1, thorns: 12, text: "Renvoie 12 % de tes coups." },
     warlord: { name: "Bourreau", cls: 0, mat: "insigne", hp: 1.05, atk: 1.3, def: 1.1, dodge: 2, ms: 3000, text: "Frappe très fort." },
     yeti: { name: "Yéti des cimes", cls: 1, mat: "fourrure", hp: 1.35, atk: 1.05, def: 1, dodge: 0, ms: 2900, text: "Beaucoup de PV." },
   };
-  const boss = { hp: 5.5, atk: 1.15, def: 1.15, ms: 2800, every: 4, windup: 2600, heavy: 2.1, broken: 3000, xp: 7, gold: 8, kills: 5, pity: 10, unique: 5, gear: 20, foeGear: 0.6 }; // gear, foeGear : % de chances d'équipement, avant l'accélération.
+  // Élites : rares, plus durs, bien mieux payés. kinds : [masculin, féminin, multiplicateurs].
+  const elites = {
+    chance: 4, xp: 3, gold: 5, mats: 3, gear: 12, relic: [1.2, 60], relics: [["premier", 1], ["colossale", 35]], // relics : [relique, niveau de l'élite à partir duquel elle tombe]
+    kinds: [["enragé", "enragée", { ms: 0.65, atk: 1.05, hp: 1.6 }], ["colossal", "colossale", { hp: 3, atk: 1.1 }], ["cuirassé", "cuirassée", { hp: 1.6, def: 2.2 }], ["maudit", "maudite", { hp: 1.8, burn: 40 }]],
+  };
+  // unique : [relique, victoires garanties]. gear, foeGear : % de chances d'équipement, avant l'accélération.
+  const boss = { hp: 5.5, atk: 1.15, def: 1.15, ms: 2800, every: 4, windup: 2600, heavy: 2.1, broken: 3000, xp: 7, gold: 8, kills: 5, unique: [[5, 10], [2, 25]], gear: 20, foeGear: 0.6 };
+  const shards = { level: 35, elite: 35, boss: 20, gem: 30 }; // gem : % de chances d'une gemme brute sur une élite ou un gardien. Éclats primordiaux : % de chances sur une élite et sur un gardien, à partir de ce niveau
   // Mondes : level du premier ennemi, le suivant a 2 niveaux de plus, le gardien 4.
   const world = (name, line, level, foes, key, bossName, cls, unique, charge) => ({ name, line, level, foes, boss: { key, name: bossName, cls, unique, charge } });
   const worlds = [
-    world("Fonderie des Cendres", "Là où tout a commencé, entre l’acier et la suie.", 1, ["hound", "diablotin", "scorpion"], "colosse", "Colosse de fer", 0, "etoile", { name: "Coulée de lave", text: "Brûle pendant 4 s.", burn: 60 }),
-    world("Mines d’émeraude", "Les filons chantent quand personne n’écoute.", 6, ["hound", "scorpion"], "filons", "Gardien des filons", 1, "egide", { name: "Éboulement", text: "Ralentit pendant 6 s.", slow: 6000 }),
-    world("Flèche du couchant", "Une aiguille d’or que le sable n’a jamais avalée.", 11, ["scorpion", "harpie"], "ange", "Ange du couchant", 2, "aube", { name: "Zénith", text: "Affaiblit pendant 6 s.", weak: 6000 }),
-    world("Ruines du Voile", "Les morts y tiennent encore conseil.", 17, ["skeleton", "spectre", "wolf"], "roi", "Roi sans tombe", 2, "couronne", { name: "Levée des morts", text: "Lui rend 10 % de ses PV.", heal: 10 }),
-    world("Phare des Naufragés", "Sa lumière guide les navires. Pas toujours vers le port.", 23, ["wolf", "noye"], "passeur", "Passeur des noyés", 2, "bottes", { name: "Raz-de-marée", text: "Étourdit 1,5 s.", stun: 1500 }),
-    world("Cité d’Albâtre", "Ses murs sont blancs. Son roi l’est moins.", 29, ["gargouille", "skeleton"], "paladin", "Paladin déchu", 0, "cuirasse", { name: "Jugement déchu", text: "Un coup terrible.", heavy: 1.25 }),
-    world("Arbre-monde", "Chaque feuille se souvient d’une vie.", 35, ["ronce", "wolf", "scorpion"], "ronces", "Mère des ronces", 1, "ecorce", { name: "Sève vorace", text: "Lui rend 12 % de ses PV.", heal: 12 }),
-    world("Bastion noir", "Aucun siège n’en est revenu pour le raconter.", 41, ["skeleton", "diablotin", "warlord"], "seigneur", "Seigneur de guerre", 0, "seigneur", { name: "Exécution", text: "Un coup terrible.", heavy: 1.3 }),
-    world("Palais de givre", "Le silence y est si froid qu’il se brise.", 47, ["wolf", "yeti"], "souverain", "Souverain de glace", 1, "larme", { name: "Blizzard", text: "Gèle 1,8 s.", stun: 1800 }),
-    world("Trône de braise", "Le premier feu n’a jamais dormi.", 53, ["warlord", "diablotin", "hound"], "titan", "Titan primordial", 0, "coeur", { name: "Fin des temps", text: "Brûle et étourdit.", burn: 60, stun: 1000 }),
+    world("Fonderie des Cendres", "Là où tout a commencé, entre l’acier et la suie.", 1, ["hound", "diablotin", "scorpion"], "colosse", "Colosse de fer", 0, ["etoile", "contremaitre"], { name: "Coulée de lave", text: "Brûle pendant 4 s.", burn: 60 }),
+    world("Mines d’émeraude", "Les filons chantent quand personne n’écoute.", 6, ["hound", "scorpion"], "filons", "Gardien des filons", 1, ["egide", "lampe"], { name: "Éboulement", text: "Ralentit pendant 6 s.", slow: 6000 }),
+    world("Flèche du couchant", "Une aiguille d’or que le sable n’a jamais avalée.", 11, ["scorpion", "harpie"], "ange", "Ange du couchant", 2, ["aube", "couchant"], { name: "Zénith", text: "Affaiblit pendant 6 s.", weak: 6000 }),
+    world("Ruines du Voile", "Les morts y tiennent encore conseil.", 17, ["skeleton", "spectre", "wolf"], "roi", "Roi sans tombe", 2, ["couronne", "linceul"], { name: "Levée des morts", text: "Lui rend 10 % de ses PV.", heal: 10 }),
+    world("Phare des Naufragés", "Sa lumière guide les navires. Pas toujours vers le port.", 23, ["wolf", "noye"], "passeur", "Passeur des noyés", 2, ["bottes", "obole"], { name: "Raz-de-marée", text: "Étourdit 1,5 s.", stun: 1500 }),
+    world("Cité d’Albâtre", "Ses murs sont blancs. Son roi l’est moins.", 29, ["gargouille", "skeleton"], "paladin", "Paladin déchu", 0, ["cuirasse", "serment"], { name: "Jugement déchu", text: "Un coup terrible.", heavy: 1.25 }),
+    world("Arbre-monde", "Chaque feuille se souvient d’une vie.", 35, ["ronce", "wolf", "scorpion"], "ronces", "Mère des ronces", 1, ["ecorce", "epineuse"], { name: "Sève vorace", text: "Lui rend 12 % de ses PV.", heal: 12 }),
+    world("Bastion noir", "Aucun siège n’en est revenu pour le raconter.", 41, ["skeleton", "diablotin", "warlord"], "seigneur", "Seigneur de guerre", 0, ["seigneur", "conquerant"], { name: "Exécution", text: "Un coup terrible.", heavy: 1.3 }),
+    world("Palais de givre", "Le silence y est si froid qu’il se brise.", 47, ["wolf", "yeti"], "souverain", "Souverain de glace", 1, ["larme", "blizzard"], { name: "Blizzard", text: "Gèle 1,8 s.", stun: 1800 }),
+    world("Trône de braise", "Le premier feu n’a jamais dormi.", 53, ["warlord", "diablotin", "hound"], "titan", "Titan primordial", 0, ["coeur", "braisier"], { name: "Fin des temps", text: "Brûle et étourdit.", burn: 60, stun: 1000 }),
   ];
   // Donjons : cinq ennemis puis un gardien, sans repos. Le coffre s'ouvre à la fin. Chaque victoire ouvre la profondeur suivante.
-  const cave = (name, open, land, foe, key, bossName, cls, unique, rule, reward) => ({ name, open, land, foe, boss: { key, name: bossName, cls, unique, charge: { name: "Colère du gardien", text: "Un coup terrible.", heavy: 1.15 } }, rule, reward });
+  const cave = (name, open, land, foe, key, bossName, cls, unique, rule, reward, more) => ({ name, open, land, foe, boss: { key, name: bossName, cls, unique, charge: { name: "Colère du gardien", text: "Un coup terrible.", heavy: 1.15 } }, rule, reward, ...more });
   const caves = {
-    relics: cave("Caveau des reliques", 3, 10, "skeleton", "caveau", "Gardien du caveau", 0, "croc", { key: "meute", name: "Meute", text: "Les ennemis attaquent 25 % plus vite." }, "Une pièce de l’ensemble choisi"),
-    scrolls: cave("Archives englouties", 4, 11, "noye", "archiviste", "Archiviste de pierre", 2, null, { key: "carapace", name: "Carapace", text: "Dégâts réduits de moitié, sauf les critiques et la technique." }, "Parchemins d’invocation"),
-    gold: cave("Trésor royal", 6, 12, "gargouille", "coffre", "Coffre-fort vivant", 1, null, { key: "chrono", name: "Contre-la-montre", text: "60 secondes par ennemi." }, "Beaucoup d’or"),
-    xp: cave("Racines du savoir", 7, 13, "ronce", "souche", "Vieille souche", 1, "titan", { key: "brume", name: "Brume toxique", text: "Tu perds 1 % de tes PV par seconde." }, "Expérience pour le métier en cours"),
+    relics: cave("Caveau des reliques", 3, 10, "skeleton", "caveau", "Gardien du caveau", 0, ["croc", "clef"], { key: "meute", name: "Meute", text: "Les ennemis attaquent 25 % plus vite." }, "Une pièce de l’ensemble choisi"),
+    scrolls: cave("Archives englouties", 4, 11, "noye", "archiviste", "Archiviste de pierre", 2, ["sceau", "plume"], { key: "carapace", name: "Carapace", text: "Dégâts réduits de moitié, sauf les critiques et la technique." }, "Parchemins d’invocation"),
+    gold: cave("Trésor royal", 6, 12, "gargouille", "coffre", "Coffre-fort vivant", 1, ["main"], { key: "chrono", name: "Contre-la-montre", text: "60 secondes par ennemi." }, "Beaucoup d’or et des gemmes"),
+    xp: cave("Racines du savoir", 7, 13, "ronce", "souche", "Vieille souche", 1, ["titan", "souche"], { key: "brume", name: "Brume toxique", text: "Tu perds 1 % de tes PV par seconde." }, "Expérience pour le métier en cours"),
+    arena: cave("Arène des Veilleurs", 10, 14, null, null, null, 0, ["lauriers", "sable"], { key: "foule", name: "La foule en veut", text: "Tous les ennemis sont des élites. Le champion change à chaque fois." }, "Éclats primordiaux", { level: 52 }),
   };
-  const contracts = { open: 2, count: [15, 25], shards: 4, scroll: 3 }; // scroll : un parchemin tous les 3 contrats
+  const contracts = { open: 2, count: [15, 25], shards: 4, scroll: 3, relics: { 10: "traqueur", 40: "cor" } }; // scroll : un parchemin tous les 3 contrats. relics : contrats remplis → relique.
+  // Commandes d'artisan : trois à la fois, à livrer depuis le sac.
+  const orders = { open: 1, slots: 3, minutes: [3, 7], gold: 2.5, xp: 0.5, scroll: 5, change: 60 };
   const rest = { ration: 5, regen: 6, hours: 12, caravan: 18, caravanGold: 6000, retreat: 3 }; // retreat : chutes de suite avant de reculer vers un ennemi plus facile
 
   // --- Objectifs, dans l'ordre. page : où l'interface doit emmener. test : condition, lue par le moteur. ----------------
   const goals = [
-    ["Gagne ton premier combat", "Lance la chasse : ton aventurier frappe tout seul.", "combat", ["kills", 1], { gold: 20 }],
-    ["Extrais 6 minerais de fer", "La mine travaille pendant que tu combats.", "metiers", ["made", "ore1", 6], { gold: 20 }],
-    ["Fonds 5 lingots de fer", "Deux minerais donnent un lingot.", "metiers", ["made", "bar1", 5], { gold: 30 }],
-    ["Forge une pièce d’équipement", "Il faut des lingots et des dépouilles d’ennemis.", "metiers", ["forged", 1], { scroll: 1 }],
-    ["Appelle un compagnon", "Un parchemin amène un compagnon. Le premier est épique.", "compagnons", ["calls", 1], { gold: 40 }],
-    ["Place un compagnon à tes côtés", "Chacun a son passif de combat et son talent de métier.", "compagnons", ["team", 1], { ration: 5 }],
-    ["Bats le Colosse de fer", "Sa quatrième attaque est chargée : ta technique la brise.", "combat", ["bosses", 1], { scroll: 1, gold: 60 }],
-    ["Cuisine 5 plats", "Un poisson et une bûche. Bien meilleur que les rations.", "metiers", ["skillMade", "cook", 5], { gold: 60 }],
-    ["Renforce une pièce au rang 3", "Chaque rang ajoute 8 % à ses valeurs.", "heros", ["rank", 3], { gold: 80 }],
-    ["Bats le Gardien des filons", "Choisis la classe qui a l’avantage contre lui.", "combat", ["bosses", 2], { scroll: 1 }],
-    ["Termine un contrat de chasse", "Il donne des fragments du compagnon que tu vises.", "contrats", ["contracts", 1], { scroll: 1 }],
-    ["Porte 4 pièces d’un même ensemble", "Deux bonus d’ensemble s’ajoutent.", "heros", ["set", 4], { scroll: 1 }],
-    ["Prépare une potion", "Elle dure 25 combats.", "metiers", ["skillMade", "brew", 1], { gold: 150 }],
-    ["Achète un outil", "8 % de temps en moins sur un métier, pour toujours.", "boutique", ["tools", 1], { gold: 200 }],
-    ["Ouvre les Ruines du Voile", "L’équipement de rang 2 commence ici.", "combat", ["bosses", 3], { scroll: 1 }],
-    ["Vide un donjon", "Cinq ennemis, un gardien, un coffre.", "donjons", ["caves", 1], { scroll: 1 }],
-    ["Monte un compagnon à 3 étoiles", "Un exemplaire de plus, une étoile de plus.", "compagnons", ["star", 3], { scroll: 1 }],
-    ["Porte une relique de gardien", "Dix victoires au plus sur le même gardien.", "heros", ["unique", 1], { scroll: 1 }],
-    ["Ouvre l’Arbre-monde", "L’équipement de rang 3 commence ici.", "combat", ["bosses", 6], { scroll: 1 }],
-    ["Atteins le niveau 40 dans un métier", "Les dernières ressources s’ouvrent.", "metiers", ["craftLevel", 40], { scroll: 1 }],
-    ["Bats le Titan primordial", "Le dernier gardien.", "combat", ["bosses", 10], { scroll: 3 }],
-    ["Vide un donjon à la profondeur 10", "Chaque profondeur est plus dure et mieux payée.", "donjons", ["depth", 10], { scroll: 3 }],
-  ].map(([text, hint, page, test, prize]) => ({ text, hint, page, test, prize }));
+    ["poings", "Bats un molosse à mains nues", "Tu n’as rien. Tes poings suffiront pour le premier.", "combat", ["kills", 1], { ration: 3 }],
+    ["bois", "Coupe 10 bois de cendre", "Un métier travaille pendant que tu combats.", "metiers", ["made", "wood1", 10], { gold: 15 }],
+    ["fer", "Extrais 8 minerais de fer", "De quoi fondre tes premiers lingots.", "metiers", ["made", "ore1", 8], { gold: 20 }],
+    ["lingot", "Fonds 4 lingots de fer", "À la Forge : deux minerais donnent un lingot.", "metiers", ["made", "bar1", 4], { gold: 30 }],
+    ["crocs", "Bats 6 molosses de suie", "Leurs crocs tiendront ta première arme.", "combat", ["kill", "hound", 6], { ration: 5 }],
+    ["arme", "Fabrique ta première arme", "Hache : tu encaisses. Arc : tu vas vite. Bâton : tu frappes fort. L’arme fait la classe.", "metiers", ["armed"], { scroll: 1 }],
+    ["appel", "Appelle un compagnon", "Un parchemin amène un compagnon. Le premier est épique.", "compagnons", ["calls", 1], { gold: 40 }],
+    ["equipe", "Place un compagnon à tes côtés", "Chacun a son passif de combat et son talent de métier.", "compagnons", ["team", 1], { ration: 5 }],
+    ["piece", "Fabrique une deuxième pièce", "Chaque ensemble a des bonus à 2, 4 et 6 pièces.", "metiers", ["forged", 2], { gold: 60 }],
+    ["colosse", "Bats le Colosse de fer", "Sa quatrième attaque est chargée : ta technique la brise.", "combat", ["bosses", 1], { scroll: 1, gold: 60 }],
+    ["plats", "Cuisine 5 plats", "Un poisson et une bûche. Bien meilleur que les rations.", "metiers", ["skillMade", "cook", 5], { gold: 60 }],
+    ["couture", "Couds 3 cuirs ou toiles", "L’Archer porte du cuir, le Mage de l’étoffe.", "metiers", ["skillMade", "sew", 3], { gold: 60 }],
+    ["rang3", "Renforce une pièce au rang 3", "Chaque rang ajoute 6 % à ses valeurs.", "heros", ["rank", 3], { gold: 80 }],
+    ["filons", "Bats le Gardien des filons", "Choisis la classe qui a l’avantage contre lui.", "combat", ["bosses", 2], { scroll: 1 }],
+    ["contrat", "Termine un contrat de chasse", "Il donne des fragments du compagnon que tu vises.", "contrats", ["contracts", 1], { scroll: 1 }],
+    ["taille", "Taille une gemme", "Un rubis pour un anneau, un saphir pour un collier.", "metiers", ["skillMade", "jewel", 1], { gem: 2 }],
+    ["elite", "Bats un ennemi d’élite", "Un sur vingt-cinq. Plus dur, bien mieux payé.", "combat", ["elites", 1], { gold: 150 }],
+    ["potion", "Prépare une potion", "Elle dure 25 combats.", "metiers", ["skillMade", "brew", 1], { gold: 150 }],
+    ["outil", "Achète un outil", "8 % de temps en moins sur un métier, pour toujours.", "boutique", ["tools", 1], { gold: 200 }],
+    ["voile", "Ouvre les Ruines du Voile", "L’équipement de rang II commence ici.", "combat", ["bosses", 3], { scroll: 1 }],
+    ["donjon", "Vide un donjon", "Cinq ennemis, un gardien, un coffre.", "donjons", ["caves", 1], { scroll: 1 }],
+    ["quatre", "Porte 4 pièces d’un même ensemble", "Deux bonus d’ensemble s’ajoutent.", "heros", ["set", 4], { scroll: 1 }],
+    ["trois", "Monte un compagnon à 3 étoiles", "Un exemplaire de plus, une étoile de plus.", "compagnons", ["star", 3], { scroll: 1 }],
+    ["relique", "Porte une relique de gardien", "Dix victoires au plus sur le même gardien.", "heros", ["unique", 1], { scroll: 1 }],
+    ["six", "Porte un ensemble complet", "Le bonus à 6 pièces change ta façon de frapper.", "heros", ["set", 6], { scroll: 1, gem2: 1 }],
+    ["monde7", "Ouvre l’Arbre-monde", "L’équipement de rang III commence ici.", "combat", ["bosses", 6], { scroll: 1 }],
+    ["tresor", "Trouve un trésor de métier", "Un par métier. Il faut travailler longtemps.", "metiers", ["treasures", 1], { scroll: 1 }],
+    ["metier40", "Atteins le niveau 40 dans un métier", "Les dernières ressources approchent.", "metiers", ["craftLevel", 40], { scroll: 1 }],
+    ["collection", "Possède 3 ensembles complets", "Chaque ensemble complet te renforce, même au fond du sac.", "heros", ["vitrine", 3], { gem2: 2 }],
+    ["titan", "Bats le Titan primordial", "Le dernier gardien.", "combat", ["bosses", 10], { scroll: 3, eclat: 3 }],
+    ["arene", "Remporte l’Arène", "Que des élites, et un champion différent à chaque fois.", "donjons", ["arena", 1], { eclat: 5 }],
+    ["legende", "Fabrique un légendaire", "Douze éclats primordiaux et une main sûre.", "metiers", ["legend", 1], { scroll: 3 }],
+    ["profondeur", "Vide un donjon à la profondeur 10", "Chaque profondeur est plus dure et mieux payée.", "donjons", ["depth", 10], { scroll: 3 }],
+  ].map(([id, text, hint, page, test, prize]) => ({ id, text, hint, page, test, prize }));
 
-  return { levels, pace, skills, items, kinds, heals, potions, potionFights, actions, mastery, tools, toolSpeed, classes, start, triangle, postures, slots, families, base, trait, bars, mats, ranks, gearNeed, uniques, factions, heroes, avatars, stars, summon, foes, boss, worlds, caves, contracts, rest, goals };
+  return { levels, pace, skills, items, kinds, heals, potions, potionFights, actions, gems, sockets, finds, mastery, tools, toolSpeed, treasures, treasureHours, classes, bare, start, triangle, postures, slots, tiers, makeshift, makeshiftCost, families, base, trait, bars, mats, ranks, gearNeed, uniques, legends, factions, heroes, avatars, stars, summon, foes, elites, boss, shards, worlds, caves, contracts, orders, rest, goals };
 })();
 </script>
 <script>// Les Veilleurs, règles v2. Ni page, ni stockage, ni horloge : la page passe les secondes écoulées à tick().
@@ -945,25 +1052,32 @@ globalThis.VeilleursClaude = (() => {
   const heroLevel = (s) => Math.floor((2 * Math.max(...COMBAT.map((k) => lvl(s, k))) + lvl(s, "guard") + lvl(s, "life")) / 4);
 
   // --- Pièces d'équipement -------------------------------------------------------------------------------------
-  const PIECES = {};
-  const femaleSlot = { Hache: 1, Masse: 1, Faux: 1, Épée: 1 };
-  for (const [fam, f] of Object.entries(families)) slots.forEach((slot, i) => {
-    const what = i ? slot.name : f.weapon.split(" ")[0], rest = i ? "" : f.weapon.slice(what.length), of = /^[AEIOUÉ]/.test(f.name) ? "de l’" : ["Tempête", "Ronce"].includes(f.name) ? "de la " : f.name === "Fournaise" ? "de la " : "du ";
-    PIECES[fam + "-" + slot.key] = { id: fam + "-" + slot.key, name: `${what}${rest} ${of}${f.name}`, icon: fam + "-" + slot.key, slot: i, tier: f.tier, family: fam, cls: i ? null : f.cls, mods: {}, trait: i ? D.trait[f.cls] : {}, boost: 1 };
+  // quality : 0 de fortune, 1 ensemble, 2 relique (trouvée), 3 légendaire (forgé).
+  const PIECES = {}, QUALITY = ["De fortune", "Ensemble", "Relique", "Légendaire"];
+  const addPiece = (id, p) => (PIECES[id] = { id, icon: id, family: null, cls: null, mods: {}, trait: {}, boost: 1, text: "", lore: "", quality: 1, maxRank: D.ranks.max, ...p });
+  for (const [id, w] of Object.entries(D.makeshift)) addPiece(id, { name: w.name, slot: 0, tier: 0, cls: w.cls, lore: w.lore, quality: 0, maxRank: D.ranks.fortune });
+  for (const [fam, f] of Object.entries(families)) (f.at ?? [0, 1, 2, 3, 4, 5]).forEach((slot, i) => {
+    const id = fam + "-" + slots[slot].key;
+    addPiece(id, { name: f.pieces[i], slot, tier: f.tier, family: fam, cls: slot ? null : f.cls, trait: slot && f.cls !== null ? D.trait[f.cls] : {}, lore: f.lore });
   });
-  for (const [key, u] of Object.entries(uniques)) PIECES["relique-" + key] = { id: "relique-" + key, name: u.name, icon: u.icon, slot: u.slot, tier: u.tier, family: null, cls: null, mods: u.mods, trait: {}, boost: 1.15, unique: true, text: u.text };
+  for (const [key, u] of Object.entries(uniques)) addPiece("relique-" + key, { name: u.name, icon: u.icon, slot: u.slot, tier: u.tier, mods: u.mods, boost: 1.15, unique: true, text: u.text, lore: u.lore, quality: 2 });
+  for (const [key, l] of Object.entries(D.legends)) addPiece("legende-" + key, { name: l.name, icon: l.icon, slot: l.slot, tier: 4, cls: l.cls, mods: l.mods, boost: 1.3, legend: true, text: l.text, lore: l.lore, quality: 3 });
+  const socketsOf = (id) => (PIECES[id].legend ? 3 : D.sockets[PIECES[id].tier]);
+  const gemMods = (gem) => { const g = D.gems[gem.slice(0, -1)]; return { [g.mod]: g.n[gem.at(-1) - 1] }; };
+  const isGem = (id) => typeof id === "string" && /[123]$/.test(id) && Object.hasOwn(D.gems, id.slice(0, -1));
   const GROWS = { atk: 1, def: 1, hp: 1 };
   function pieceStats(id, rank) {
     const p = PIECES[id], out = {};
-    for (const from of [D.base[slots[p.slot].key], p.trait]) for (const k in from) out[k] = sum(out, k) + from[k][p.tier - 1];
+    for (const from of [D.base[slots[p.slot].key], p.trait]) for (const k in from) out[k] = sum(out, k) + from[k][p.tier];
     for (const k in out) if (GROWS[k]) out[k] = Math.round(out[k] * p.boost * (1 + (rank * D.ranks.step) / 100));
     return out;
   }
+  const caveSets = Object.keys(families).filter((k) => families[k].cls !== null && families[k].tier < 4); // Les ensembles que le Caveau peut donner.
   const familyFor = (cls, tier) => Object.keys(families).find((k) => families[k].cls === cls && families[k].tier === tier);
   const worldTier = (w) => (w < 3 ? 1 : w < 6 ? 2 : 3);
 
   // --- Bilan de l'aventurier : la somme de tout ce qui l'aide. ------------------------------------------------------
-  const cache = new WeakMap(), dirty = (s) => cache.delete(s);
+  const cache = new WeakMap(), advices = new WeakMap(), dirty = (s) => (cache.delete(s), advices.delete(s));
   const starsOf = (s, id) => s.heroes[id] ?? 0, power = (part, stars) => part.value + part.step * (Math.max(1, stars) - 1);
   const crew = (s) => [s.avatar, ...s.team];
   function setsOf(s, outfit = s.outfits[s.cls]) {
@@ -971,20 +1085,32 @@ globalThis.VeilleursClaude = (() => {
     for (const id of outfit) if (id && PIECES[id].family) n[PIECES[id].family] = sum(n, PIECES[id].family) + 1;
     return n;
   }
+  const bonusesOf = (fam, n) => families[fam].bonuses.filter(([at]) => n >= at);
+  const ownsSet = (s, fam) => slots.every((x) => !PIECES[fam + "-" + x.key] || s.gear[fam + "-" + x.key]);
+  const showcase = (s) => Object.keys(families).filter((fam) => ownsSet(s, fam));
+  const CRAFTS = Object.keys(skills).filter((k) => skills[k].kind !== "combat");
+  const armed = (s) => Object.keys(s.gear).some((id) => !PIECES[id].slot);
   function sources(s) {
-    const list = [];
+    const list = [], worn = s.outfits[s.cls].filter(Boolean), special = (k) => worn.reduce((n, id) => n + sum(PIECES[id].mods, k), 0), oath = 1 + special("oath") / 100;
     for (const id of crew(s)) {
-      const h = heroes[id], st = starsOf(s, id);
-      list.push([h.name + " · " + h.passive.name, h.passive.mod === "pact" ? { atkPct: power(h.passive, st), hpPct: -8 } : { [h.passive.mod]: power(h.passive, st) }], [h.name + " · " + h.talent.name, { [h.talent.mod]: power(h.talent, st) }]);
+      const h = heroes[id], st = starsOf(s, id), n = power(h.passive, st) * oath;
+      list.push([h.name + " · " + h.passive.name, h.passive.mod === "pact" ? { atkPct: n, hpPct: -8 } : { [h.passive.mod]: n }], [h.name + " · " + h.talent.name, { [h.talent.mod]: power(h.talent, st) }]);
     }
-    for (const i of new Set([s.faction, ...s.team.map((id) => heroes[id].faction)])) list.push([D.factions[i].name, D.factions[i].mods]);
+    for (const i of special("factions") ? [0, 1, 2] : new Set([s.faction, ...s.team.map((id) => heroes[id].faction)])) list.push([D.factions[i].name, D.factions[i].mods]);
     list.push(["Posture " + D.postures[s.posture].name.toLowerCase(), D.postures[s.posture].mods]);
-    s.outfits[s.cls].forEach((id) => id && list.push([PIECES[id].name, pieceStats(id, s.gear[id].r)], [PIECES[id].name, PIECES[id].mods]));
-    for (const [fam, n] of Object.entries(setsOf(s))) {
-      if (n >= 2) list.push([families[fam].name + " (2)", families[fam].two]);
-      if (n >= 4) list.push([families[fam].name + " (4)", families[fam].four]);
+    for (const id of worn) {
+      list.push([PIECES[id].name, pieceStats(id, s.gear[id].r)], [PIECES[id].name, PIECES[id].mods]);
+      for (const gem of s.gear[id].g ?? []) if (gem) list.push([nameOf(gem) + " · " + PIECES[id].name, gemMods(gem)]);
     }
-    if (s.potion.left > 0) list.push([items[s.potion.id][0], D.potions[s.potion.id]]);
+    for (const [fam, n] of Object.entries(setsOf(s))) for (const [at, mods] of bonusesOf(fam, n)) list.push([`${families[fam].name} (${at})`, mods]);
+    for (const k of CRAFTS) {
+      const n = Math.floor(lvl(s, k) / 10), [mod, value] = Object.entries(skills[k].perk)[0];
+      if (n) list.push([`${skills[k].name} niveau ${n * 10}`, { [mod]: value * n }]);
+      if (s.treasures[k]) list.push([D.treasures[k].name, D.treasures[k].mods]);
+    }
+    const sets = showcase(s).length;
+    if (sets) list.push([`Collection : ${plural(sets, "ensemble complet", "ensembles complets")}`, { atkPct: sets, defPct: sets, hpPct: sets }]);
+    for (const slot of ["potion", "feast"]) if (s[slot].left > 0) list.push([nameOf(s[slot].id), D.potions[s[slot].id]]);
     return list;
   }
   function compute(s) {
@@ -993,7 +1119,8 @@ globalThis.VeilleursClaude = (() => {
     const pct = (k) => 1 + sum(m, k) / 100;
     m.def = Math.round((D.start.def + c.def + D.start.guardDef * (lvl(s, "guard") - 1) + sum(m, "def")) * pct("defPct"));
     m.hp = Math.round((D.start.hp + c.hp + D.start.lifeHp * (lvl(s, "life") - 1) + sum(m, "hp")) * pct("hpPct"));
-    m.atk = Math.round(((D.start.atk + D.start.styleAtk * (style - 1) + sum(m, "atk")) * pct("atkPct") + (m.def * sum(m, "defToAtk")) / 100) * c.mult);
+    m.bare = !s.outfits[s.cls][0];
+    m.atk = Math.round(((D.start.atk + D.start.styleAtk * (style - 1) + sum(m, "atk")) * pct("atkPct") + (m.def * sum(m, "defToAtk")) / 100) * c.mult * (m.bare ? D.bare.mult : 1));
     m.acc = 88 + c.acc + sum(m, "acc");
     m.crit = Math.min(75, c.crit + sum(m, "crit"));
     m.critDmg = 150 + sum(m, "critDmg");
@@ -1009,15 +1136,13 @@ globalThis.VeilleursClaude = (() => {
 
   // --- Partie ------------------------------------------------------------------------------------------------
   const base = () => ({
-    v: 2, name: "Ari", avatar: "aldric", faction: 0, cls: 0, posture: 1, hp: 115, xp: {}, gold: 0, bag: { ration: 5 },
-    gear: { "ember-weapon": { n: 1, r: 0 }, "hawk-weapon": { n: 1, r: 0 }, "oracle-weapon": { n: 1, r: 0 } },
-    outfits: [["ember-weapon", null, null, null, null, null], ["hawk-weapon", null, null, null, null, null], ["oracle-weapon", null, null, null, null, null]],
-    meal: null, threshold: 40, shop: true, potion: { id: null, left: 0 }, nextPotion: null,
+    v: 2, rev: 2, name: "Ari", avatar: "aldric", faction: 0, cls: 0, posture: 1, hp: 115, xp: {}, gold: 0, bag: { ration: 5 }, gear: {}, outfits: [0, 1, 2].map(() => Array(6).fill(null)),
+    meal: null, threshold: 40, shop: true, potion: { id: null, left: 0 }, nextPotion: null, feast: { id: null, left: 0 }, nextFeast: null,
     heroes: { aldric: 1 }, team: [], target: "varek", shards: {}, calls: 0, pity: 0, bought: 0,
-    place: { kind: "world", w: 0, i: 0 }, fight: null, auto: true, tech: 0, strikes: 0,
-    bosses: worlds.map(() => 0), worldKills: worlds.map(() => 0), kills: {}, total: 0, falls: 0, losses: 0, relicPity: {},
-    caves: { relics: 1, scrolls: 1, gold: 1, xp: 1 }, cleared: 0, relicSet: "ember", contract: null, contracts: 0,
-    craft: null, made: {}, mastery: {}, forged: 0, tools: { mine: 0, wood: 0, fish: 0, herb: 0 }, caravan: false,
+    place: { kind: "world", w: 0, i: 0 }, fight: null, auto: true, tech: 0, strikes: 0, streak: 0,
+    bosses: worlds.map(() => 0), worldKills: worlds.map(() => 0), kills: {}, total: 0, falls: 0, losses: 0, elites: 0, relicPity: {},
+    caves: { relics: 1, scrolls: 1, gold: 1, xp: 1, arena: 1 }, cleared: 0, arena: 0, relicSet: "ember", contract: null, contracts: 0, orders: [], delivered: 0,
+    craft: null, made: {}, mastery: {}, forged: 0, work: {}, treasures: {}, tools: { mine: 0, wood: 0, fish: 0, herb: 0 }, caravan: false,
     goal: 0, log: [], seed: 1, rest: 0, breath: 1000,
   });
   function create() {
@@ -1026,9 +1151,17 @@ globalThis.VeilleursClaude = (() => {
     return s;
   }
   // Une partie d'une version plus ancienne reçoit les champs qui lui manquent.
+  const OLD_GOALS = "poings fer lingot arme appel equipe colosse plats rang3 filons contrat quatre potion outil voile donjon trois relique monde7 metier40 titan arene arene".split(" ");
   function complete(s) {
     if (s.v !== 2) throw Error("Partie d’une autre version");
+    const old = !s.rev;
+    if (old) { // Avant le début à mains nues : les objectifs ont changé de place, les garanties se comptent par relique.
+      s.goal = D.goals.findIndex((g) => g.id === (OLD_GOALS[s.goal] ?? "arene"));
+      for (const place of [...worlds, ...Object.values(caves)]) if (s.relicPity?.[place.boss.key]) s.relicPity[place.boss.unique[0]] = s.relicPity[place.boss.key], delete s.relicPity[place.boss.key];
+    }
     for (const [k, v] of Object.entries(base())) s[k] ??= v;
+    s.caves.arena ??= 1;
+    if (old && s.fight) spawn(s); // Le combat en cours repart avec les nouvelles règles.
     return s;
   }
 
@@ -1074,8 +1207,9 @@ globalThis.VeilleursClaude = (() => {
   function addGear(s, id) {
     const g = (s.gear[id] ??= { n: 0, r: 0 });
     g.n++;
+    if (g.n === 1) dirty(s); // Un ensemble complet compte même au fond du sac.
     tell("gear", { id, first: g.n === 1 });
-    say(s, `Trouvé : ${PIECES[id].name}.`);
+    say(s, `${["Fabriqué", "Trouvé", "Relique", "Légendaire"][PIECES[id].quality]} : ${PIECES[id].name}.`);
   }
   function addHero(s, id) {
     const st = starsOf(s, id);
@@ -1097,22 +1231,27 @@ globalThis.VeilleursClaude = (() => {
 
   // --- Ennemis -------------------------------------------------------------------------------------------------
   const won = (s) => s.bosses.filter(Boolean).length;
-  function makeFoe(s, place) {
-    const cave = place.kind === "cave" && caves[place.key], w = cave ? null : worlds[place.w], last = cave ? place.step === 5 : place.i === w.foes.length;
-    const level = cave ? worlds[cave.open].level + 3 * (place.depth - 1) + (last ? 3 : 0) : w.level + (last ? 4 : 2 * place.i), key = last ? (cave || w).boss.key : cave ? cave.foe : w.foes[place.i];
-    const k = last ? { cls: (cave || w).boss.cls, hp: D.boss.hp, atk: D.boss.atk, def: D.boss.def, dodge: 0, ms: D.boss.ms, name: (cave || w).boss.name } : foes[key];
-    const hp = Math.round((26 + 8 * level + 0.27 * level * level) * k.hp);
+  // Le gardien d'un lieu. Dans l'Arène, le champion change après chaque victoire.
+  const bossAt = (s, p) => (p.kind === "world" ? worlds[p.w].boss : p.key === "arena" ? { ...worlds[(s.arena + p.depth + 4) % worlds.length].boss, unique: caves.arena.boss.unique } : caves[p.key].boss);
+  const ARENA = Object.keys(foes);
+  // elite : 0, ou le rang de sa sorte + 1.
+  function makeFoe(s, place, elite = 0) {
+    const cave = place.kind === "cave" && caves[place.key], w = cave ? null : worlds[place.w], last = cave ? place.step === 5 : place.i === w.foes.length, chief = last && bossAt(s, place);
+    const level = cave ? (cave.level ?? worlds[cave.open].level) + 3 * (place.depth - 1) + (last ? 3 : 0) : w.level + (last ? 4 : 2 * place.i), key = last ? chief.key : cave ? cave.foe ?? ARENA[(s.arena * 5 + place.depth + place.step * 7) % ARENA.length] : w.foes[place.i];
+    if (cave && place.key === "arena" && !last) elite = 1 + (place.step % D.elites.kinds.length);
+    const k = last ? { cls: chief.cls, hp: D.boss.hp, atk: D.boss.atk, def: D.boss.def, dodge: 0, ms: D.boss.ms, name: chief.name } : foes[key], kind = elite ? D.elites.kinds[elite - 1] : null, x = kind?.[2] ?? {};
+    const hp = Math.round((26 + 8 * level + 0.27 * level * level) * k.hp * (x.hp ?? 1));
     return {
-      key, name: k.name, level, cls: k.cls, boss: last, hp, max: hp, atk: Math.round((8 + 1.9 * level + 0.028 * level * level) * k.atk), def: Math.round((3 + 1.15 * level) * k.def), dodge: k.dodge,
-      ms: Math.round(k.ms * (cave && cave.rule.key === "meute" ? 0.8 : 1)), xp: Math.round((7 + 2.6 * level) * (last ? D.boss.xp : 1)), gold: Math.round((2 + 0.9 * level) * (last ? D.boss.gold : 1)),
-      mat: last ? foes[cave ? cave.foe : w.foes[0]].mat : k.mat, burn: k.burn ?? 0, thorns: k.thorns ?? 0, charge: last ? (cave || w).boss.charge : null,
+      key, name: k.name + (kind ? " " + kind[k.f ? 1 : 0] : ""), level, cls: k.cls, boss: last, elite, hp, max: hp, atk: Math.round((8 + 1.9 * level + 0.028 * level * level) * k.atk * (x.atk ?? 1)), def: Math.round((3 + 1.15 * level) * k.def * (x.def ?? 1)), dodge: k.dodge,
+      ms: Math.round(k.ms * (cave && cave.rule.key === "meute" ? 0.8 : 1) * (x.ms ?? 1)), xp: Math.round((7 + 2.6 * level) * (last ? D.boss.xp : elite ? D.elites.xp : 1)), gold: Math.round((2 + 0.9 * level) * (last ? D.boss.gold : elite ? D.elites.gold : 1)),
+      mat: last ? foes[cave ? cave.foe ?? "warlord" : w.foes[0]].mat : k.mat, burn: (k.burn ?? 0) + (x.burn ?? 0), thorns: k.thorns ?? 0, charge: last ? chief.charge : null,
     };
   }
   function spawn(s) {
-    const m = sheet(s), foe = makeFoe(s, s.place);
-    s.fight = { foe, me: m.ms, meTotal: m.ms, it: 0, itTotal: 0, count: 0, charging: false, wait: 0, resting: false, pulse: 1000, burn: { d: 0, n: 0 }, hurt: { d: 0, n: 0 }, slow: 0, weak: 0, shield: Math.round((m.hp * sum(m, "shield")) / 100), revived: false, drained: 0, clock: 0 };
+    const m = sheet(s), p = s.place, wild = p.kind === "world" && p.i < worlds[p.w].foes.length && s.bosses[0] > 0 && lucky(s, D.elites.chance * (1 + sum(m, "elite") / 100)), foe = makeFoe(s, p, wild ? 1 + Math.floor(random(s) * D.elites.kinds.length) : 0), kept = m.overheal ? s.fight?.shield ?? 0 : 0;
+    s.fight = { foe, me: m.ms, meTotal: m.ms, it: 0, itTotal: 0, count: 0, charging: false, wait: 0, resting: false, pulse: 1000, burn: { d: 0, n: 0 }, hurt: { d: 0, n: 0 }, slow: 0, weak: 0, shield: Math.max(kept, Math.round((m.hp * sum(m, "shield")) / 100)), revived: false, drained: 0, clock: 0, opened: false };
     plan(s);
-    tell("foe", { key: foe.key, boss: foe.boss });
+    tell("foe", { key: foe.key, boss: foe.boss, elite: foe.elite, name: foe.name });
   }
   // Prochaine attaque ennemie : tous les quatre coups, un gardien charge.
   function plan(s, extra = 0) {
@@ -1127,11 +1266,15 @@ globalThis.VeilleursClaude = (() => {
   // --- Coups -----------------------------------------------------------------------------------------------------
   const soft = (a, d) => (a * a) / (a + d); // Attaque contre défense : jamais nul, jamais linéaire.
   const edge = (mine, his) => (classes[mine].beats === his ? 1 : classes[his].beats === mine ? -1 : 0);
+  const sideOf = (s, m, foe) => (m.even ? Math.max(0, edge(s.cls, foe.cls)) : edge(s.cls, foe.cls));
+  // Bonus de dégâts qui dépendent du moment : victoires d'affilée, or, métier au travail.
+  const mood = (s, m) => sum(m, "streak") * Math.min(15, s.streak) + Math.min(sum(m, "greed"), Math.floor(s.gold / 5000)) + (s.craft ? sum(m, "labor") : 0);
   const hitChance = (m, foe) => clamp(m.acc + (m.level - foe.level) * 0.5 - foe.dodge, 20, 100);
   function heal(s, points, why) {
     const m = sheet(s), gain = Math.min(m.hp - s.hp, Math.round(points * (1 + sum(m, "heal") / 100)));
     if (gain <= 0) return 0;
     s.hp += gain;
+    if (m.overheal && s.fight) s.fight.shield = Math.max(s.fight.shield, Math.min(Math.round(m.hp * 0.3), s.fight.shield + Math.round((gain * m.overheal) / 100))); // Au plus 30 % des PV.
     tell("heal", { n: gain, why });
     return gain;
   }
@@ -1145,8 +1288,9 @@ globalThis.VeilleursClaude = (() => {
   function blow(s, mult, special) {
     const f = s.fight, foe = f.foe, m = sheet(s), tech = classes[s.cls].tech;
     if (!special && !lucky(s, hitChance(m, foe))) return tell("miss", { by: "hero" });
-    const def = foe.def * (1 - Math.min(100, sum(m, "pierce") + (special ? tech.pierce ?? 0 : 0)) / 100), crit = lucky(s, m.crit), side = edge(s.cls, foe.cls);
-    let n = soft(m.atk, def) * (0.85 + 0.3 * random(s)) * mult * (1 + (side * D.triangle.give) / 100) * (1 + ((sum(m, "fury") / 100) * (m.hp - s.hp)) / m.hp);
+    const def = foe.def * (1 - Math.min(100, sum(m, "pierce") + (special ? tech.pierce ?? 0 : 0)) / 100), crit = lucky(s, m.crit), side = sideOf(s, m, foe);
+    let n = soft(m.atk, def) * (0.85 + 0.3 * random(s)) * mult * (1 + (side * D.triangle.give) / 100) * (1 + ((sum(m, "fury") / 100) * (m.hp - s.hp)) / m.hp) * (1 + (mood(s, m) + (foe.hp > foe.max / 2 ? sum(m, "vigor") : 0)) / 100);
+    if (!f.opened) (f.opened = true), (n *= 1 + sum(m, "opener") / 100);
     if (foe.boss) n *= 1 + sum(m, "boss") / 100;
     if (foe.hp < foe.max * 0.35) n *= 1 + sum(m, "execute") / 100;
     if (f.weak > 0) n *= 0.75;
@@ -1156,17 +1300,23 @@ globalThis.VeilleursClaude = (() => {
     if (ruleOf(s) === "carapace" && !crit && !special) n *= 0.5;
     n = wound(s, n, "hit", { by: "hero", crit, special, echo, side });
     if (m.leech) f.drained += heal(s, (n * m.leech) / 100, "leech");
-    if (m.burn) f.burn = { d: Math.max(1, Math.round((m.atk * m.burn) / 300)), n: 3 };
+    if (m.burn) ignite(f, m, m.burn);
+    if (crit && !special && m.critTech) s.tech = Math.min(1000, s.tech + m.critTech * 10);
+    if (m.stun && lucky(s, m.stun)) (f.it += 1000), (f.itTotal += 1000);
     if (foe.thorns) hurt(s, (n * foe.thorns) / 100, "thorns");
   }
+  // La brûlure la plus forte reste.
+  const ignite = (f, m, percent) => (f.burn = { d: Math.max(f.burn.n > 0 ? f.burn.d : 1, Math.round((m.atk * percent) / 300)), n: 3 });
   const ruleOf = (s) => (s.place.kind === "cave" ? caves[s.place.key].rule.key : "");
   const ready = (s) => s.tech >= 1000;
   function technique(s) {
-    const f = s.fight, t = classes[s.cls].tech;
+    const f = s.fight, t = classes[s.cls].tech, m = sheet(s);
     s.tech = 0;
     tell("technique", { name: t.name });
     for (let i = 0; i < t.hits && f.foe.hp > 0 && s.hp > 0; i++) blow(s, t.mult, true);
+    if (s.hp > 0 && m.techHeal) heal(s, (m.hp * m.techHeal) / 100, "technique");
     if (f.foe.hp <= 0 || s.hp <= 0) return;
+    if (m.techBurn) ignite(f, m, m.techBurn);
     if (f.charging) {
       tell("broken", { name: f.foe.charge.name });
       say(s, `${f.foe.charge.name} brisée par ${t.name}.`);
@@ -1176,17 +1326,18 @@ globalThis.VeilleursClaude = (() => {
   }
   function strike(s) {
     const f = s.fight, m = sheet(s);
-    if (ready(s) && s.auto) technique(s);
+    if (!m.bare && ready(s) && s.auto && f.foe.hp > soft(m.atk, f.foe.def)) technique(s); // Gardée pour le suivant si une frappe suffit.
     else {
       const before = f.foe.hp;
       blow(s, 1, false);
-      if (f.foe.hp < before) s.tech = Math.min(1000, s.tech + Math.round(125 * (1 + sum(m, "tech") / 100)));
+      if (m.twice && f.foe.hp > 0 && s.hp > 0 && lucky(s, m.twice)) blow(s, 1, false);
+      if (f.foe.hp < before && !m.bare) s.tech = Math.min(1000, s.tech + Math.round(125 * (1 + sum(m, "tech") / 100)));
     }
     f.me = f.meTotal = Math.round(m.ms * (f.slow > 0 ? 1.3 : 1));
   }
   function hurt(s, n, why) {
     const f = s.fight, m = sheet(s);
-    n = Math.max(1, Math.round(n));
+    n = Math.max(1, Math.round(n * (m.lastStand && s.hp < m.hp / 2 ? 1 - m.lastStand / 100 : 1)));
     const held = Math.min(f.shield, n);
     f.shield -= held;
     s.hp = Math.max(0, s.hp - (n - held));
@@ -1200,9 +1351,11 @@ globalThis.VeilleursClaude = (() => {
   }
   function assault(s) {
     const f = s.fight, foe = f.foe, m = sheet(s), big = f.charging, c = foe.charge;
-    if (!big && lucky(s, sum(m, "dodge"))) tell("miss", { by: "foe" });
-    else {
-      const n = soft(foe.atk, m.def) * (0.85 + 0.3 * random(s)) * (1 - Math.min(60, sum(m, "guard")) / 100) * (1 - (edge(s.cls, foe.cls) * D.triangle.take) / 100) * (big ? D.boss.heavy * (c.heavy ?? 1) : 1);
+    if (!big && lucky(s, sum(m, "dodge"))) {
+      tell("miss", { by: "foe" });
+      if (m.riposte) wound(s, (soft(m.atk, foe.def) * m.riposte) / 100, "hit", { by: "hero", riposte: true });
+    } else {
+      const n = soft(foe.atk, m.def) * (0.85 + 0.3 * random(s)) * (1 - Math.min(60, sum(m, "guard")) / 100) * (1 - (sideOf(s, m, foe) * D.triangle.take) / 100) * (big ? D.boss.heavy * (c.heavy ?? 1) : 1);
       hurt(s, n, big ? "charge" : "coup");
       if (foe.burn) f.hurt = { d: Math.max(1, Math.round((n * foe.burn) / 300)), n: 3 };
       if (m.thorns && s.hp > 0) wound(s, (n * m.thorns) / 100, "thorns");
@@ -1233,10 +1386,11 @@ globalThis.VeilleursClaude = (() => {
   function fall(s) {
     const f = s.fight;
     s.falls++;
+    s.streak = 0;
     say(s, `${s.name} tombe face à : ${f.foe.name}. Repos, puis nouvel essai.`);
     tell("fall");
     if (s.place.kind === "cave") (s.place.step = 0), (s.place.depth = Math.max(1, s.place.depth - 1)); // Trop dur : un étage plus haut.
-    else if (++s.losses >= D.rest.retreat) retreat(s);
+    else if (!f.foe.elite && ++s.losses >= D.rest.retreat) retreat(s); // Une élite de passage ne fait pas reculer.
     f.resting = true;
     s.breath = 1000;
   }
@@ -1253,38 +1407,46 @@ globalThis.VeilleursClaude = (() => {
 
   // --- Victoire ---------------------------------------------------------------------------------------------------
   function dropGear(s, foe, tier, sure) {
-    if (!sure && !lucky(s, (foe.boss ? D.boss.gear : D.boss.foeGear) * D.pace.luck * (1 + sum(sheet(s), "luck") / 100))) return;
-    const own = Object.keys(families).find((k) => families[k].mat === foe.mat && families[k].tier === tier), cls = lucky(s, 60) ? s.cls : Math.floor(random(s) * 3), fam = !foe.boss && own ? own : familyFor(cls, tier);
+    if (!armed(s) || (!sure && !lucky(s, (foe.boss ? D.boss.gear : foe.elite ? D.elites.gear : D.boss.foeGear) * D.pace.luck * (1 + sum(sheet(s), "luck") / 100)))) return; // La première arme se fabrique.
+    const own = Object.keys(families).find((k) => families[k].mat === foe.mat && families[k].tier === tier), fam = !foe.boss && own ? own : familyFor(someClass(s), tier);
     // La première victoire comble un emplacement vide avant de donner un doublon.
     const missing = slots.map((x) => fam + "-" + x.key).filter((id) => !s.gear[id]);
     addGear(s, sure && missing.length ? among(s, missing) : fam + "-" + among(s, slots).key);
   }
-  function dropRelic(s, foe, key) {
-    if (!key || s.gear["relique-" + key]) return;
-    s.relicPity[foe.key] = (s.relicPity[foe.key] ?? 0) + 1;
-    if (s.relicPity[foe.key] >= D.boss.pity || lucky(s, D.boss.unique * D.pace.luck)) addGear(s, "relique-" + key);
+  const someClass = (s) => (lucky(s, 60) ? s.cls : Math.floor(random(s) * 3));
+  // list : [relique, % de chances, essais garantis].
+  function dropRelic(s, list) {
+    for (const [key, chance, sure] of list) if (!s.gear["relique-" + key]) {
+      s.relicPity[key] = (s.relicPity[key] ?? 0) + 1;
+      if (s.relicPity[key] >= sure || lucky(s, chance * D.pace.luck)) addGear(s, "relique-" + key);
+    }
   }
+  const relicsOf = (boss) => boss.unique.map((key, i) => [key, ...D.boss.unique[i]]);
   function win(s) {
     const f = s.fight, foe = f.foe, m = sheet(s), p = s.place, cave = p.kind === "cave" && caves[p.key], split = D.postures[s.posture].split;
     s.total++;
     s.losses = 0;
+    s.streak = Math.min(15, s.streak + 1);
     s.kills[foe.key] = (s.kills[foe.key] ?? 0) + 1;
     const gold = Math.round(foe.gold * (1 + sum(m, "gold") / 100)), loot = [`+${nb(gold)} or`];
     s.gold += gold;
     for (const [skill, part] of [[classes[s.cls].key, split[0]], ["guard", split[1]], ["life", 0.4]]) if (part) learn(s, skill, foe.xp * part * worth(lvl(s, skill), foe.level, D.levels.fight));
-    if (foe.boss || lucky(s, Math.min(100, 55 * (1 + sum(m, "mats") / 100)))) {
-      const n = foe.boss ? 4 : 1;
+    if (foe.boss || foe.elite || !armed(s) || lucky(s, Math.min(100, 55 * (1 + sum(m, "mats") / 100)))) {
+      const n = foe.boss ? 4 : foe.elite ? D.elites.mats : 1;
       give(s, foe.mat, n);
       loot.push(`+${n} ${nameOf(foe.mat)}`);
     }
+    if ((foe.boss || foe.elite) && foe.level >= D.shards.level && lucky(s, foe.boss ? D.shards.boss : D.shards.elite)) give(s, "eclat", 1), loot.push("+1 éclat primordial");
+    if ((foe.boss || foe.elite) && lucky(s, D.shards.gem)) give(s, "gem", 1), loot.push("+1 gemme brute");
     if (lucky(s, (foe.boss ? D.summon.bossDrop : D.summon.drop) * D.pace.luck)) give(s, "scroll", 1), loot.push("+1 parchemin");
-    say(s, `${foe.name} vaincu : ${loot.join(", ")}.`);
-    tell("win", { key: foe.key, gold, boss: foe.boss });
+    say(s, `${foe.name} : victoire, ${loot.join(", ")}.`);
+    tell("win", { key: foe.key, gold, boss: foe.boss, elite: foe.elite });
+    if (foe.elite) s.elites++, dropRelic(s, D.elites.relics.filter(([, level]) => foe.level >= level).map(([key]) => [key, ...D.elites.relic]));
     if (m.killHeal) heal(s, (sheet(s).hp * m.killHeal) / 100, "victoire");
     if (!cave) {
       s.worldKills[p.w]++;
       const first = foe.boss && !s.bosses[p.w];
-      if (foe.boss) s.bosses[p.w]++, dropRelic(s, foe, worlds[p.w].boss.unique);
+      if (foe.boss) s.bosses[p.w]++, dropRelic(s, relicsOf(worlds[p.w].boss));
       dropGear(s, foe, worldTier(p.w), first);
       if (first) {
         give(s, "scroll", 1);
@@ -1293,7 +1455,8 @@ globalThis.VeilleursClaude = (() => {
       }
     } else if (foe.boss) chest(s, cave);
     hunt(s, foe);
-    if (s.potion.left > 0 && !--s.potion.left) refill(s), dirty(s);
+    for (const k of ["potion", "feast"]) if (s[k].left > 0 && !--s[k].left) refill(s, k);
+    if (won(s) >= D.orders.open) while (s.orders.length < D.orders.slots) s.orders.push(newOrder(s));
     if (cave) p.step = foe.boss ? 0 : p.step + 1;
     f.wait = 600;
     f.foe.hp = 0;
@@ -1308,15 +1471,23 @@ globalThis.VeilleursClaude = (() => {
     }
     if (key === "scrolls") give(s, "scroll", 1 + Math.floor(depth / 5)), say(s, `Coffre : +${plural(1 + Math.floor(depth / 5), "parchemin")}.`);
     if (key === "gold") {
-      const n = Math.round(400 * (1 + 0.35 * depth) * (1 + sum(m, "gold") / 100));
+      const n = Math.round(400 * (1 + 0.35 * depth) * (1 + sum(m, "gold") / 100)), gem = depth > 4 ? "gem2" : "gem";
       s.gold += n;
-      say(s, `Coffre : +${nb(n)} or.`);
+      give(s, gem, 2);
+      say(s, `Coffre : +${nb(n)} or, +2 ${nameOf(gem)}.`);
     }
     if (key === "xp") {
       const skill = s.craft ? actionOf(s.craft.id).skill : "mine", n = learn(s, skill, 150 * (1 + 0.3 * depth));
       say(s, `Coffre : +${nb(n)} XP en ${skills[skill].name}.`);
     }
-    dropRelic(s, s.fight.foe, cave.boss.unique);
+    if (key === "arena") {
+      const n = 1 + Math.floor(depth / 4);
+      s.arena++;
+      give(s, "eclat", n);
+      say(s, `Coffre : +${plural(n, "éclat primordial", "éclats primordiaux")}.`);
+      if (lucky(s, 35)) addGear(s, familyFor(someClass(s), 4) + "-" + among(s, slots).key);
+    }
+    dropRelic(s, relicsOf(cave.boss));
     tell("chest", { key, depth });
     if (depth === s.caves[key]) (s.place.depth = ++s.caves[key]), say(s, `${cave.name} : profondeur ${depth + 1} ouverte.`);
   }
@@ -1327,10 +1498,13 @@ globalThis.VeilleursClaude = (() => {
   const contractGold = (c) => 40 * (worlds[c.w].level + 4);
   function hunt(s, foe) {
     const c = s.contract;
-    if (!c || c.foe !== foe.key || --c.left > 0) return;
+    if (!c || c.foe !== foe.key) return;
+    c.left -= lucky(s, sum(sheet(s), "hunt")) ? 2 : 1;
+    if (c.left > 0) return;
     s.contracts++;
     s.gold += contractGold(c);
     if (s.contracts % D.contracts.scroll === 0) give(s, "scroll", 1);
+    for (const [n, key] of Object.entries(D.contracts.relics)) if (s.contracts >= n && !s.gear["relique-" + key]) addGear(s, "relique-" + key);
     say(s, `Contrat rempli : +${nb(contractGold(c))} or, +${D.contracts.shards} fragments de ${heroes[s.target].name}.`);
     tell("contract");
     addShards(s, D.contracts.shards);
@@ -1338,20 +1512,27 @@ globalThis.VeilleursClaude = (() => {
   }
 
   // --- Métiers ------------------------------------------------------------------------------------------------------
-  const GEAR_NEED = [0, 1, 4, 2, 6, 5]; // Niveaux de forge en plus selon l'emplacement.
-  const byId = Object.fromEntries(D.actions.map((a) => [a.id, a]));
+  const GEAR_NEED = [0, 1, 4, 2, 6, 5]; // Niveaux de métier en plus selon l'emplacement.
+  const byId = Object.fromEntries(D.actions.map((a) => [a.id, a])), gearRecipe = (id, x) => (byId[id] = { id, ms: 4000, gear: true, ...x });
+  for (const id in D.makeshift) gearRecipe(id, { skill: "forge", need: 1, ms: 6000, xp: 15, cost: D.makeshiftCost });
+  // Armes et métal à la forge, cuirs et étoffes à la couture, colliers et anneaux à la joaillerie.
   for (const p of Object.values(PIECES)) if (p.family) {
-    const f = families[p.family], t = p.tier, cost = {}, n = D.bars[p.slot];
-    if (!p.slot && f.cls) (cost["wood" + t] = 6), (cost["bar" + t] = 2);
-    else cost["bar" + t] = n;
-    cost[f.mat] = D.mats[p.slot];
-    if (p.slot > 3) cost.gem = 1;
-    byId[p.id] = { id: p.id, skill: "forge", need: D.gearNeed[t - 1] + GEAR_NEED[p.slot], ms: 4000, xp: [20, 70, 170][t - 1], cost, gear: true };
+    const f = families[p.family], t = p.tier, n = D.bars[p.slot], jewel = p.slot > 3, metal = !p.slot || f.cls === 0, cost = {};
+    if (f.trade) Object.assign(cost, f.cost);
+    else {
+      if (!p.slot && f.cls) (cost["wood" + t] = 6), (cost["bar" + t] = 2);
+      else cost[(jewel || metal ? "bar" : f.cls === 1 ? "leather" : "cloth") + t] = n;
+      if (!p.slot && t === 3) cost[f.cls ? "wood5" : "onyx"] = 3;
+      if (jewel) cost[[, "gem", p.slot === 4 ? "sapphire1" : "ruby1", p.slot === 4 ? "sapphire2" : "ruby2", "gem2"][t]] = t === 4 ? 3 : 1;
+      cost[f.mat] = D.mats[p.slot];
+    }
+    gearRecipe(p.id, { skill: jewel ? "jewel" : metal ? "forge" : "sew", need: D.gearNeed[t] + GEAR_NEED[p.slot], xp: [0, 20, 70, 170, 320][t], cost });
   }
+  for (const [key, l] of Object.entries(D.legends)) gearRecipe("legende-" + key, { skill: l.skill, need: l.need, ms: 10000, xp: 600, cost: l.cost });
   const actionOf = (id) => (Object.hasOwn(byId, id) ? byId[id] : null);
   const masteryOf = (s, id) => Math.min(D.mastery.max, Math.floor(Math.sqrt((s.mastery[id] ?? 0) / 100 / D.mastery.step)));
-  const timeOf = (s, a) => Math.max(500, Math.round(a.ms * (1 - Math.min(60, D.toolSpeed * (s.tools[a.skill] ?? 0) + sum(sheet(s), "speed_" + a.skill) + (masteryOf(s, a.id) >= D.mastery.max ? D.mastery.ms : 0)) / 100)));
-  const doubleOf = (s, a) => (a.gear ? 0 : D.mastery.double * masteryOf(s, a.id) + sum(sheet(s), "double_" + a.skill));
+  const timeOf = (s, a) => Math.max(500, Math.round(a.ms * (1 - Math.min(60, D.toolSpeed * (s.tools[a.skill] ?? 0) + sum(sheet(s), "craftSpd") + sum(sheet(s), "speed_" + a.skill) + (masteryOf(s, a.id) >= D.mastery.max ? D.mastery.ms : 0)) / 100)));
+  const doubleOf = (s, a) => (a.gear ? 0 : D.mastery.double * masteryOf(s, a.id) + sum(sheet(s), "doubleAll") + sum(sheet(s), "double_" + a.skill));
   const openSkill = (s, k) => won(s) >= (skills[k].open ?? 0);
   function begin(s, a) {
     pay(s, a.cost);
@@ -1359,26 +1540,67 @@ globalThis.VeilleursClaude = (() => {
     s.craft.total = s.craft.left;
   }
   function finish(s) {
-    const a = actionOf(s.craft.id), n = lucky(s, doubleOf(s, a)) ? 2 : 1;
-    if (a.gear) addGear(s, a.id), s.forged++;
-    else give(s, a.id, n);
+    const a = actionOf(s.craft.id), m = sheet(s), n = lucky(s, doubleOf(s, a)) ? 2 : 1;
+    if (a.gear) {
+      const first = !armed(s) && !PIECES[a.id].slot;
+      addGear(s, a.id);
+      s.forged++;
+      if (first) arm(s, a.id);
+    } else give(s, a.id, n);
     s.made[a.id] = (s.made[a.id] ?? 0) + n;
-    if (a.skill === "mine" && lucky(s, 4)) give(s, "gem", 1), tell("gem");
-    if (a.skill === "forge" && lucky(s, sum(sheet(s), "keep_forge"))) pay(s, a.cost, 1), tell("kept");
-    s.mastery[a.id] = (s.mastery[a.id] ?? 0) + 100 + Math.round(sum(sheet(s), "mastery"));
+    for (const [id, chance, need] of D.finds[a.skill] ?? []) if (a.need >= need && lucky(s, chance * (id.startsWith("gem") ? 1 + sum(m, "gems") / 100 : 1))) {
+      if (id === "coffre") {
+        const gold = 15 * (a.need + 4);
+        s.gold += gold;
+        say(s, `Un coffre au bout de la ligne : +${nb(gold)} or.`);
+        tell("find", { id: "gold", n: gold, text: `Coffre repêché : +${nb(gold)} or` });
+      } else give(s, id, 1), tell(id === "gem" ? "gem" : "find", { id, n: 1, text: `Trouvé : ${nameOf(id)}` });
+    }
+    if (a.skill === "forge" && !PIECES[a.id]?.legend && lucky(s, sum(m, "keep_forge"))) pay(s, a.cost, 1), tell("kept");
+    s.mastery[a.id] = (s.mastery[a.id] ?? 0) + 100 + Math.round(sum(m, "mastery"));
+    seek(s, a.skill, s.craft.total);
     learn(s, a.skill, a.xp * worth(lvl(s, a.skill), a.need, D.levels.craft));
     tell("made", { id: a.id, n });
     s.craft = null;
     if (a.gear) return; // Une pièce à la fois : la forge ne vide pas la réserve en doublons.
     const stop = lacking(s, a.cost);
-    if (stop) return say(s, `${skills[a.skill].name} arrêtée. ${stop}`), tell("craftStop", { why: stop });
+    if (stop) return say(s, `${skills[a.skill].name} : arrêt. ${stop}`), tell("craftStop", { why: stop });
     begin(s, a);
   }
-  function refill(s) {
-    const id = s.nextPotion;
-    if (id && have(s, id)) give(s, id, -1), (s.potion = { id, left: D.potionFights });
-    else s.potion = { id: null, left: 0 };
+  // Un trésor par métier : une chance à chaque action, selon le temps passé, et une garantie au double de la moyenne.
+  function seek(s, skill, ms) {
+    if (s.treasures[skill]) return;
+    s.work[skill] = (s.work[skill] ?? 0) + ms;
+    const mean = D.treasureHours * 3600000;
+    if (s.work[skill] < 2 * mean && !lucky(s, (100 * ms) / mean)) return;
+    s.treasures[skill] = 1;
     dirty(s);
+    say(s, `Trésor de métier : ${D.treasures[skill].name}.`);
+    tell("treasure", { skill, text: `Trésor : ${D.treasures[skill].name}` });
+  }
+  // La première arme fait la classe. Le combat en cours continue, arme en main.
+  function arm(s, id) {
+    s.cls = PIECES[id].cls ?? s.cls;
+    s.outfits[s.cls][0] = id;
+    dirty(s);
+    s.hp = Math.min(s.hp, sheet(s).hp);
+    say(s, `${PIECES[id].name} en main : tu deviens ${classes[s.cls].name}.`);
+    tell("armed", { id, cls: s.cls, text: `Tu deviens ${classes[s.cls].name}` });
+  }
+  const NEXT = { potion: "nextPotion", feast: "nextFeast" }, drinkSlot = (id) => (items[id][1] === "festin" ? "feast" : "potion");
+  function refill(s, k) {
+    const id = s[NEXT[k]], ok = id && have(s, id);
+    if (ok) give(s, id, -1);
+    s[k] = ok ? { id, left: Math.round(D.potionFights * (1 + sum(sheet(s), "potion") / 100)) } : { id: null, left: 0 };
+    dirty(s);
+  }
+
+  // --- Commandes d'artisan --------------------------------------------------------------------------------------------
+  const effort = (id) => (byId[id] ? byId[id].ms + Object.entries(byId[id].cost).reduce((t, [k, n]) => t + n * effort(k), 0) : { gem: 60000, gem2: 240000 }[id] ?? 8000);
+  function newOrder(s) {
+    const list = D.actions.filter((a) => !skillWhy(s, a.skill) && a.need <= lvl(s, a.skill) && a.need > lvl(s, a.skill) - 25 && !s.orders.some((o) => o.id === a.id)), a = among(s, list);
+    const [low, high] = D.orders.minutes, n = clamp(Math.round(((low + (high - low) * random(s)) * 60000) / effort(a.id)), 2, 60);
+    return { id: a.id, n, gold: Math.round(20 + items[a.id][2] * n * D.orders.gold), xp: Math.round(a.xp * n * D.orders.xp) };
   }
 
   // --- Temps : on saute d'un événement au suivant. ---------------------------------------------------------------------
@@ -1433,11 +1655,12 @@ globalThis.VeilleursClaude = (() => {
     return p.depth > s.caves[p.key] ? `Vide d’abord la profondeur ${s.caves[p.key]}.` : "";
   }
   function rankCost(s, id) {
-    const p = PIECES[id], r = s.gear[id].r, cut = 1 - Math.min(60, sum(sheet(s), "rankCost")) / 100, cost = { gold: Math.round(D.ranks.gold * p.tier * p.tier * (r + 1) * cut), ["bar" + p.tier]: Math.max(1, Math.round((r + 1) * cut)) };
-    if (r >= 6) cost.ore4 = Math.max(1, Math.round((r - 4) * cut));
+    const p = PIECES[id], r = s.gear[id].r, t = Math.max(1, p.tier), cut = 1 - Math.min(60, sum(sheet(s), "rankCost")) / 100, cost = { gold: Math.round(D.ranks.gold * t * t * (r + 1) * cut), ["bar" + t]: Math.max(1, Math.round((r + 1) * cut)) };
+    if (r >= 6) cost.onyx = Math.max(1, Math.round((r - 4) * cut));
+    if (r >= 8) cost.ore4 = Math.max(1, Math.round((r - 4) * cut));
     return cost;
   }
-  const rankNeed = (s, id) => D.gearNeed[PIECES[id].tier - 1] + s.gear[id].r;
+  const rankNeed = (s, id) => D.gearNeed[PIECES[id].tier] + s.gear[id].r;
   const scrollPrice = (s) => Math.round(D.summon.gold * D.summon.grow ** s.bought);
   const goods = {
     ration: { why: (s) => lacking(s, { gold: 5 }), cost: () => ({ gold: 5 }), run: (s) => give(s, "ration", 1) },
@@ -1453,11 +1676,39 @@ globalThis.VeilleursClaude = (() => {
   const skillWhy = (s, k) => (openSkill(s, k) ? "" : `S’ouvre après : ${worlds[skills[k].open - 1].boss.name}.`);
   const isGear = (s, id) => typeof id === "string" && Object.hasOwn(s.gear, id) && s.gear[id].n > 0;
   const wearWhy = (s, id) => {
-    const p = PIECES[id], need = D.gearNeed[p.tier - 1];
+    const p = PIECES[id], need = D.gearNeed[p.tier];
     if (p.cls !== null && p.cls !== s.cls) return `Arme de ${classes[p.cls].name}.`;
     return lvl(s, classes[s.cls].key) < need ? `Niveau ${need} en ${classes[s.cls].style} requis.` : "";
   };
-  const score = (s, id) => { const x = pieceStats(id, s.gear[id].r); return sum(x, "atk") * 3 + sum(x, "def") * 1.5 + sum(x, "hp") / 3 + sum(x, "atkPct") * 2 + sum(x, "crit") * 2 + sum(x, "acc") + (PIECES[id].unique ? 12 * PIECES[id].tier : 0); };
+  const score = (s, id) => { const x = pieceStats(id, s.gear[id].r), p = PIECES[id]; return sum(x, "atk") * 3 + sum(x, "def") * 1.5 + sum(x, "hp") / 3 + sum(x, "atkPct") * 2 + sum(x, "crit") * 2 + sum(x, "acc") + (p.unique ? 12 : p.legend ? 20 : 0) * p.tier; };
+  // Meilleure arme portable dans une classe.
+  const weaponFor = (s, cls) => Object.keys(s.gear).filter((id) => { const p = PIECES[id]; return !p.slot && (p.cls === null || p.cls === cls) && lvl(s, classes[cls].key) >= D.gearNeed[p.tier]; }).sort((a, b) => score(s, b) - score(s, a))[0];
+  // La meilleure tenue, bonus d'ensemble compris : chaque essai est jugé sur une prévision contre l'ennemi et le gardien du dernier monde ouvert.
+  function advice(s) {
+    if (advices.has(s)) return advices.get(s);
+    const w = Math.min(won(s), worlds.length - 1), places = [worlds[w].foes.length - 1, worlds[w].foes.length].map((i) => ({ kind: "world", w, i }));
+    const owned = slots.map((_, i) => Object.keys(s.gear).filter((id) => PIECES[id].slot === i && s.gear[id].n > 0 && !wearWhy(s, id)).sort((a, b) => score(s, b) - score(s, a)));
+    const might = (outfit) => { const t = { ...s, outfits: s.outfits.map((o, i) => (i === s.cls ? outfit : o)) }, hp = sheet(t).hp; return places.reduce((n, p) => { const x = forecast(t, p); return n - Math.log(x.exact) - x.lost / hp / 2; }, 0); };
+    let best = null, top = -Infinity;
+    const test = (outfit) => { const n = might(outfit); if (n > top + 0.002) (top = n), (best = outfit); };
+    test(s.outfits[s.cls]);
+    test(owned.map((list) => list[0] ?? null));
+    for (const fam of Object.keys(families)) if (owned.filter((list) => list.some((id) => PIECES[id].family === fam)).length > 1) test(owned.map((list) => list.find((id) => PIECES[id].family === fam) ?? list[0] ?? null));
+    slots.forEach((_, i) => owned[i].slice(0, 6).forEach((id) => id !== best[i] && test(best.map((x, j) => (j === i ? id : x)))));
+    advices.set(s, best);
+    return best;
+  }
+  // Les gemmes se posent et se reprennent sans perte.
+  function setGem(s, id, at, gem) {
+    const g = (s.gear[id].g ??= Array(socketsOf(id)).fill(null));
+    if (g[at]) give(s, g[at], 1);
+    if (gem) give(s, gem, -1);
+    g[at] = gem;
+  }
+  const FIRST = ["ruby", "diamond", "topaz", "emerald", "sapphire", "amethyst"];
+  const bestGem = (s) => [3, 2, 1].flatMap((n) => FIRST.map((k) => k + n)).find((id) => have(s, id));
+  const emptySocket = (s) => s.outfits[s.cls].find((id) => id && Array.from({ length: socketsOf(id) }).some((_, i) => !s.gear[id].g?.[i]));
+  const socketWhy = (s, a) => (!a || !isGear(s, a.piece) || !whole(a.at, socketsOf(a.piece)) ? "Châsse inconnue." : inCave(s));
   function dress(s, slot, id) {
     s.outfits[s.cls][slot] = id;
     changed(s);
@@ -1471,10 +1722,17 @@ globalThis.VeilleursClaude = (() => {
     const worn = s.outfits.flat().filter(Boolean);
     switch (what) {
       case "kills": return [s.total, a];
+      case "kill": return [s.kills[a] ?? 0, b];
       case "made": return [s.made[a] ?? 0, b];
       case "skillMade": return [D.actions.filter((x) => x.skill === a).reduce((n, x) => n + (s.made[x.id] ?? 0), 0), b];
       case "bosses": return [won(s), a];
       case "forged": return [s.forged, a];
+      case "armed": return [armed(s) ? 1 : 0, 1];
+      case "elites": return [s.elites, a];
+      case "treasures": return [Object.keys(s.treasures).length, a];
+      case "vitrine": return [showcase(s).length, a];
+      case "arena": return [s.arena, a];
+      case "legend": return [Object.keys(s.gear).filter((id) => PIECES[id].legend).length, a];
       case "calls": return [s.calls, a];
       case "team": return [s.team.length, a];
       case "rank": return [Math.max(0, ...Object.values(s.gear).map((g) => g.r)), a];
@@ -1484,7 +1742,7 @@ globalThis.VeilleursClaude = (() => {
       case "caves": return [s.cleared, a];
       case "star": return [Math.max(...Object.values(s.heroes)), a];
       case "unique": return [worn.filter((id) => PIECES[id].unique).length, a];
-      case "craftLevel": return [Math.max(...Object.keys(skills).filter((k) => skills[k].kind !== "combat").map((k) => lvl(s, k))), a];
+      case "craftLevel": return [Math.max(...CRAFTS.map((k) => lvl(s, k))), a];
       case "depth": return [Math.max(...Object.values(s.caves)) - 1, a];
     }
   };
@@ -1503,20 +1761,31 @@ globalThis.VeilleursClaude = (() => {
       s.team = s.team.filter((id) => id !== s.avatar);
       changed(s);
     }],
-    cls: [(s, n) => (whole(n, 3) ? inCave(s) : "Classe inconnue."), (s, n) => ((s.cls = n), (s.tech = 0), changed(s))],
+    cls: [(s, n) => (!whole(n, 3) ? "Classe inconnue." : inCave(s) || (n === s.cls || weaponFor(s, n) ? "" : `Fabrique d’abord une arme d${n === 1 ? "’Archer" : "e " + classes[n].name}.`)), (s, n) => {
+      const old = s.outfits[s.cls], now = s.outfits[n];
+      s.cls = n;
+      s.tech = 0;
+      if (!now[0]) s.outfits[n] = now.map((id, i) => id ?? (i ? (old[i] && !wearWhy(s, old[i]) ? old[i] : null) : weaponFor(s, n) ?? null)); // Premier passage dans cette classe : l'armure suit.
+      changed(s);
+    }],
     posture: [(s, n) => (whole(n, 3) ? inCave(s) : "Posture inconnue."), (s, n) => ((s.posture = n), changed(s))],
     equip: [(s, id) => (isGear(s, id) ? inCave(s) || wearWhy(s, id) : "Pièce inconnue."), (s, id) => dress(s, PIECES[id].slot, id)],
     unequip: [(s, i) => (!whole(i, 6) || !s.outfits[s.cls][i] ? "Emplacement vide." : inCave(s)), (s, i) => dress(s, i, null)],
     best: [(s) => inCave(s), (s) => {
-      slots.forEach((_, i) => {
-        const list = Object.keys(s.gear).filter((id) => PIECES[id].slot === i && s.gear[id].n > 0 && !wearWhy(s, id)).sort((a, b) => score(s, b) - score(s, a));
-        if (list[0]) s.outfits[s.cls][i] = list[0];
+      advice(s).forEach((id, i) => {
+        const old = s.outfits[s.cls][i];
+        if (!id || id === old) return;
+        if (old) s.gear[old].g?.forEach((gem, at) => gem && setGem(s, old, at, null));
+        s.outfits[s.cls][i] = id;
       });
+      for (let id, gem; (id = emptySocket(s)) && (gem = bestGem(s)); ) setGem(s, id, Array.from({ length: socketsOf(id) }).findIndex((_, i) => !s.gear[id].g?.[i]), gem);
       changed(s);
     }],
+    socket: [(s, a) => socketWhy(s, a) || (isGem(a.gem) ? lacking(s, { [a.gem]: 1 }) : "Gemme inconnue."), (s, a) => (setGem(s, a.piece, a.at, a.gem), changed(s))],
+    unsocket: [(s, a) => socketWhy(s, a) || (s.gear[a.piece].g?.[a.at] ? "" : "Châsse vide."), (s, a) => (setGem(s, a.piece, a.at, null), changed(s))],
     rank: [(s, id) => {
       if (!isGear(s, id)) return "Pièce inconnue.";
-      if (s.gear[id].r >= D.ranks.max) return "Rang maximum.";
+      if (s.gear[id].r >= PIECES[id].maxRank) return "Rang maximum.";
       return lvl(s, "forge") < rankNeed(s, id) ? `Forge niveau ${rankNeed(s, id)} requise.` : lacking(s, rankCost(s, id));
     }, (s, id) => {
       pay(s, rankCost(s, id));
@@ -1527,15 +1796,15 @@ globalThis.VeilleursClaude = (() => {
       if (worn && !inCave(s)) restart(s);
     }],
     melt: [(s, id) => (!isGear(s, id) ? "Pièce inconnue." : s.gear[id].n < 2 ? "Pas de double à fondre." : ""), (s, id) => {
-      const p = PIECES[id], n = s.gear[id].n - 1;
+      const p = PIECES[id], n = s.gear[id].n - 1, bar = "bar" + Math.max(1, p.tier), got = p.tier ? 2 * n : n;
       s.gear[id].n = 1;
-      give(s, "bar" + p.tier, 2 * n);
-      say(s, `${plural(n, "double")} : +${2 * n} ${nameOf("bar" + p.tier)}.`);
+      give(s, bar, got);
+      say(s, `${plural(n, "double")} : +${got} ${nameOf(bar)}.`);
     }],
     sell: [(s, a) => (!a || !Object.hasOwn(items, a.id) || !Number.isInteger(a.n) || a.n < 1 ? "Quantité inconnue." : have(s, a.id) < a.n ? "Tu n’en as pas assez." : items[a.id][2] ? "" : "Cet objet ne se vend pas."), (s, a) => (give(s, a.id, -a.n), (s.gold += a.n * items[a.id][2]))],
     go: [(s, p) => placeWhy(s, p), (s, p) => ((s.place = cleanPlace(p)), (s.losses = 0), launch(s))],
     fight: [(s) => (s.fight ? "" : placeWhy(s, s.place)), (s) => (s.fight ? ((s.fight = null), s.place.kind === "cave" && (s.place.step = 0)) : launch(s))],
-    technique: [(s) => (!s.fight || s.fight.resting || s.fight.wait > 0 ? "Aucun ennemi." : ready(s) ? "" : `Technique chargée à ${Math.floor(s.tech / 10)} %.`), (s) => {
+    technique: [(s) => (sheet(s).bare ? "Il te faut une arme." : !s.fight || s.fight.resting || s.fight.wait > 0 ? "Aucun ennemi." : ready(s) ? "" : `Technique chargée à ${Math.floor(s.tech / 10)} %.`), (s) => {
       technique(s);
       if (s.hp <= 0) fall(s);
       else if (s.fight.foe.hp <= 0) win(s);
@@ -1545,13 +1814,16 @@ globalThis.VeilleursClaude = (() => {
     threshold: [(s, n) => ([20, 40, 60].includes(n) ? "" : "Seuil inconnu."), (s, n) => ((s.threshold = n), s.fight && !s.fight.resting && feed(s))],
     eat: [(s) => (s.hp >= sheet(s).hp ? "Tes PV sont au maximum." : mealOf(s) || (s.shop && s.gold >= D.rest.ration) ? "" : "Plus rien à manger."), (s) => eat(s)],
     autobuy: [() => "", (s) => (s.shop = !s.shop)],
-    potion: [(s, id) => (id === null ? "" : !Object.hasOwn(D.potions, id) ? "Potion inconnue." : have(s, id) || s.potion.id === id ? "" : "Tu n’en as pas."), (s, id) => {
-      s.nextPotion = id;
-      if (id && s.potion.id !== id) refill(s), changed(s);
+    // null arrête la potion, "feast" arrête le festin.
+    potion: [(s, id) => (id === null || id === "feast" ? "" : !Object.hasOwn(D.potions, id) ? "Potion inconnue." : have(s, id) || s[drinkSlot(id)].id === id ? "" : "Tu n’en as pas."), (s, id) => {
+      const k = id === "feast" ? id : id === null ? "potion" : drinkSlot(id), next = id === "feast" ? null : id;
+      s[NEXT[k]] = next;
+      if (next && s[k].id !== next) refill(s, k), changed(s);
     }],
     craft: [(s, id) => {
       const a = actionOf(id);
       if (!a) return "Recette inconnue.";
+      if (PIECES[id]?.legend && s.gear[id]) return "Déjà à toi.";
       return skillWhy(s, a.skill) || (lvl(s, a.skill) < a.need ? `${skills[a.skill].name} niveau ${a.need} requis.` : s.craft?.id === id ? "" : lacking(s, a.cost));
     }, (s, id) => {
       if (s.craft?.id === id) return;
@@ -1576,7 +1848,17 @@ globalThis.VeilleursClaude = (() => {
       addHero(s, among(s, Object.keys(heroes).filter((id) => heroes[id].rarity === rarity && id !== s.avatar)));
     }],
     contract: [(s) => (won(s) < D.contracts.open ? `S’ouvre après : ${worlds[D.contracts.open - 1].boss.name}.` : s.contract ? lacking(s, { gold: 100 }) : ""), (s) => (s.contract && (s.gold -= 100), newContract(s))],
-    relicSet: [(s, fam) => (typeof fam === "string" && Object.hasOwn(families, fam) ? (families[fam].tier > worldTier(Math.min(9, won(s))) ? "Cet ensemble vient de mondes plus lointains." : inCave(s)) : "Ensemble inconnu."), (s, fam) => (s.relicSet = fam)],
+    deliver: [(s, i) => (whole(i, s.orders.length) ? lacking(s, { [s.orders[i].id]: s.orders[i].n }) : "Commande inconnue."), (s, i) => {
+      const o = s.orders[i];
+      give(s, o.id, -o.n);
+      s.gold += o.gold;
+      learn(s, byId[o.id].skill, o.xp);
+      if (++s.delivered % D.orders.scroll === 0) give(s, "scroll", 1);
+      say(s, `Commande livrée : +${nb(o.gold)} or.`);
+      s.orders[i] = newOrder(s);
+    }],
+    newOrder: [(s, i) => (whole(i, s.orders.length) ? lacking(s, { gold: D.orders.change }) : "Commande inconnue."), (s, i) => ((s.gold -= D.orders.change), (s.orders[i] = newOrder(s)))],
+    relicSet: [(s, fam) => (typeof fam === "string" && caveSets.includes(fam) ? (families[fam].tier > worldTier(Math.min(9, won(s))) ? "Cet ensemble vient de mondes plus lointains." : inCave(s)) : "Ensemble inconnu."), (s, fam) => (s.relicSet = fam)],
     buy: [(s, id) => (typeof id !== "string" || !Object.hasOwn(goods, id) ? "Article inconnu." : goods[id].why?.(s) || lacking(s, goods[id].cost(s))), (s, id) => (pay(s, goods[id].cost(s)), goods[id].run(s))],
     claim: [(s) => goalWhy(s), (s) => (pay(s, D.goals[s.goal].prize, 1), s.goal++)],
   };
@@ -1585,7 +1867,7 @@ globalThis.VeilleursClaude = (() => {
       spawn(s);
       s.fight.resting = true;
     } else spawn(s);
-    if (s.nextPotion && !s.potion.left) refill(s);
+    for (const k in NEXT) if (s[NEXT[k]] && !s[k].left) refill(s, k);
   }
   function stopCraft(s) {
     if (s.craft) pay(s, actionOf(s.craft.id).cost, 1);
@@ -1636,8 +1918,12 @@ globalThis.VeilleursClaude = (() => {
     atk: "attaque", def: "défense", hp: "PV", atkPct: "% d’attaque", defPct: "% de défense", hpPct: "% de PV", spd: "% de vitesse", acc: "de précision", crit: "% de critique", critDmg: "% de dégâts critiques",
     burn: "% de brûlure", leech: "% de vol de vie", thorns: "% des coups renvoyés", pierce: "% de défense ignorée", slowFoe: "% de lenteur infligée", heal: "% de soins", combatXp: "% d’XP de combat", craftXp: "% d’XP de métier", luck: "% de chance d’équipement",
     killHeal: "% des PV rendus par victoire", revive: "% des PV au relèvement", dodge: "% d’esquive", guard: "% de dégâts évités", regen: "% des PV par seconde", execute: "% contre les blessés", tech: "% de charge de technique", boss: "% contre les gardiens",
-  };
-  const describe = (mods) => Object.entries(mods).map(([k, n]) => `${n > 0 ? "+" : "−"}${dec(Math.abs(n))}${LABELS[k][0] === "%" ? "\u00a0" : " "}${LABELS[k]}`);
+    opener: "% sur la première frappe", streak: "% d’attaque par victoire d’affilée", vigor: "% de dégâts tant que l’ennemi a plus de la moitié de ses PV", lastStand: "% de dégâts reçus en moins sous la moitié de tes PV", techHeal: "% des PV rendus par technique", techBurn: "% de brûlure par technique", twice: "% de chances de frapper deux fois", riposte: "% de riposte après une esquive", greed: "% d’attaque au plus, selon ton or", overheal: "% de chaque soin aussi en bouclier", critTech: "% de technique par critique", stun: "% de chances de figer l’ennemi",
+    fury: "% de dégâts quand tes PV baissent", fifth: "% sur la cinquième frappe", defToAtk: "% de la défense en attaque", shield: "% des PV en bouclier", oath: "% sur les passifs d’équipe", labor: "% d’attaque quand un métier travaille",
+    gold: "% d’or", mats: "% de dépouilles", elite: "% d’ennemis d’élite", hunt: "% de prises doubles en contrat", gems: "% de gemmes trouvées", craftSpd: "% de vitesse de métier", doubleAll: "% de double, tous métiers", mastery: "% de maîtrise", potion: "% de durée des potions et festins", rankCost: "% de moins pour renforcer", keep_forge: "% de matériaux épargnés à la forge",
+  }, PLAIN = { even: "Plus aucun désavantage de classe", factions: "Bonus des trois factions" };
+  const labelOf = (k) => LABELS[k] ?? (k.startsWith("double_") ? "% de double en " : "% de vitesse en ") + skills[k.split("_")[1]].name;
+  const describe = (mods) => Object.entries(mods).map(([k, n]) => PLAIN[k] ?? `${n > 0 ? "+" : "−"}${dec(Math.abs(n))}${labelOf(k)[0] === "%" ? "\u00a0" : " "}${labelOf(k)}`);
   const button = (s, act, arg) => ({ act, arg, why: can(s, act, arg) });
   const priced = (s, cost) => Object.entries(cost).map(([id, n]) => ({ id, icon: id, name: nameOf(id), n, have: have(s, id), ok: have(s, id) >= n }));
   function xpBar(s, k) {
@@ -1646,26 +1932,27 @@ globalThis.VeilleursClaude = (() => {
   }
   // Prévision d'un combat : moyennes, sans hasard. Sert à choisir une cible avant de partir.
   function forecast(s, place) {
-    const foe = makeFoe(s, { step: 5, ...place }), m = sheet(s), t = classes[s.cls].tech, side = edge(s.cls, foe.cls), hit = hitChance(m, foe) / 100, give1 = 1 + (side * D.triangle.give) / 100;
-    const crit = 1 + (m.crit / 100) * (m.critDmg / 100 - 1), extra = (foe.boss ? 1 + sum(m, "boss") / 100 : 1) * (1 + (sum(m, "execute") / 100) * 0.35) * (1 + sum(m, "fury") / 300), one = soft(m.atk, foe.def * (1 - Math.min(100, sum(m, "pierce")) / 100)) * give1 * extra;
-    const charge = 0.125 * (1 + sum(m, "tech") / 100) * hit, techHit = soft(m.atk, foe.def * (1 - Math.min(100, sum(m, "pierce") + (t.pierce ?? 0)) / 100)) * give1 * extra * t.mult * t.hits * crit;
+    const foe = makeFoe(s, { step: 5, ...place }), m = sheet(s), t = classes[s.cls].tech, side = sideOf(s, m, foe), hit = hitChance(m, foe) / 100, give1 = 1 + (side * D.triangle.give) / 100;
+    const crit = 1 + (m.crit / 100) * (m.critDmg / 100 - 1), extra = (foe.boss ? 1 + sum(m, "boss") / 100 : 1) * (1 + (sum(m, "execute") / 100) * 0.35) * (1 + sum(m, "fury") / 300) * (1 + (mood(s, m) + sum(m, "vigor") * 0.5) / 100), one = soft(m.atk, foe.def * (1 - Math.min(100, sum(m, "pierce")) / 100)) * give1 * extra;
+    const charge = m.bare ? 0 : hit * (0.125 * (1 + sum(m, "tech") / 100) + (m.crit * sum(m, "critTech")) / 10000), techHit = soft(m.atk, foe.def * (1 - Math.min(100, sum(m, "pierce") + (t.pierce ?? 0)) / 100)) * give1 * extra * t.mult * t.hits * crit + (m.atk * sum(m, "techBurn")) / 100;
     const shell = place.kind === "cave" && caves[place.key].rule.key === "carapace" ? 0.5 + m.crit / 200 : 1;
-    const perHit = (hit * one * crit * shell * (1 + sum(m, "fifth") / 500) + charge * techHit) / (1 + charge), dps = perHit / (m.ms / 1000) + (m.atk * sum(m, "burn")) / 300;
+    const perHit = (hit * one * crit * shell * (1 + sum(m, "fifth") / 500) * (1 + sum(m, "twice") / 100) + charge * techHit) / (1 + charge), dps = perHit / (m.ms / 1000) + (m.atk * sum(m, "burn")) / 300;
     const hurtOne = soft(foe.atk, m.def) * (1 - Math.min(60, sum(m, "guard")) / 100) * (1 - (side * D.triangle.take) / 100), heavy = foe.boss ? D.boss.heavy * (foe.charge.heavy ?? 1) : 1;
-    const pace = (foe.ms * (1 + sum(m, "slowFoe") / 100)) / 1000, foeDps = (hurtOne * (1 - sum(m, "dodge") / 100) * (foe.boss ? (3 + heavy) / 4 : 1) * (1 + foe.burn / 100)) / pace + (perHit * foe.thorns) / 100 / (m.ms / 1000) + (place.kind === "cave" && caves[place.key].rule.key === "brume" ? m.hp / 100 : 0);
+    const pace = (foe.ms * (1 + sum(m, "slowFoe") / 100)) / 1000 / (1 - Math.min(0.5, (sum(m, "stun") * hit) / 100 / (m.ms / 1000))), foeDps = (hurtOne * (1 - sum(m, "dodge") / 100) * (foe.boss ? (3 + heavy) / 4 : 1) * (1 + foe.burn / 100)) / pace + (perHit * foe.thorns) / 100 / (m.ms / 1000) + (place.kind === "cave" && caves[place.key].rule.key === "brume" ? m.hp / 100 : 0);
     // Un coup entamé est un coup entier : on compte la chance de finir en une frappe, puis en moyenne une demi-frappe perdue.
     const undo = foe.boss && foe.charge.heal ? (foe.max * foe.charge.heal * 8) / (3 * foe.ms + D.boss.windup) : 0; // Un gardien qui se soigne, technique déduite.
-    const beat = m.ms / 1000, mean = Math.max(1, dps + (hurtOne / pace) * (sum(m, "thorns") / 100) - undo) * beat, kill = (d) => clamp((1.15 - foe.hp / d) / 0.3, 0, 1), sharp = m.crit / 100;
-    const first = hit * ((1 - sharp) * kill(one * shell) + sharp * kill((one * m.critDmg) / 100)), time = (first + (1 - first) * Math.max(2, foe.hp / mean + 0.6)) * beat, cure = 1 + sum(m, "heal") / 100;
-    const lost = Math.max(0, foeDps * time - (dps * time * sum(m, "leech")) / 100 * cure - (m.hp * cure * (sum(m, "killHeal") + sum(m, "regen") * time)) / 100 - (m.hp * sum(m, "shield")) / 100), worst = Math.round(hurtOne * 1.15 * heavy), share = lost / m.hp;
+    const beat = m.ms / 1000, parry = ((sum(m, "dodge") / 100) * one * sum(m, "riposte")) / 100 / pace, mean = Math.max(1, dps + parry + (hurtOne / pace) * (sum(m, "thorns") / 100) - undo) * beat, life = Math.max(1, foe.hp - (one * hit * sum(m, "opener")) / 100), fresh = (100 + mood(s, m) + sum(m, "vigor")) / (100 + mood(s, m) + sum(m, "vigor") / 2), kill = (d) => clamp((1.15 - life / (d * fresh)) / 0.3, 0, 1), sharp = m.crit / 100;
+    const first = hit * ((1 - sharp) * kill(one * shell) + sharp * kill((one * m.critDmg) / 100)), time = (first + (1 - first) * Math.max(2, life / mean + 0.6)) * beat, cure = 1 + sum(m, "heal") / 100;
+    const lost = Math.max(0, foeDps * time * (1 - sum(m, "lastStand") / 250) - (dps * time * sum(m, "leech")) / 100 * cure - (((time / beat) * charge * m.hp * sum(m, "techHeal")) / 100) * cure - (m.hp * cure * (sum(m, "killHeal") + sum(m, "regen") * time)) / 100 - (m.hp * sum(m, "shield")) / 100) / (1 + sum(m, "overheal") / 100), worst = Math.round(hurtOne * 1.15 * heavy), share = lost / m.hp;
     // Ce que les repas en sac et l'or peuvent encore rendre.
     const larder = (Object.keys(D.heals).reduce((n, id) => n + D.heals[id] * have(s, id), 0) + (s.shop ? D.heals.ration * Math.floor(s.gold / D.rest.ration) : 0)) * cure;
-    const verdict = worst >= m.hp || share > 2.2 || lost > m.hp * 0.9 + larder ? 3 : share > 1 || worst >= (m.hp * s.threshold) / 100 ? 2 : share > 0.3 ? 1 : 0, cycle = time + 0.6;
-    return { foe, side, hit: Math.round(hit * 100), damage: [Math.round(one * 0.85), Math.round(one * 1.15)], seconds: Math.round(time * 10) / 10, worst, lost: Math.round(lost), verdict, verdictText: ["Facile", "Tenable", "Difficile", "Trop fort"][verdict], perHour: { kills: Math.round(3600 / cycle), gold: Math.round((3600 / cycle) * foe.gold), xp: Math.round((3600 / cycle) * foe.xp * worth(m.level, foe.level, D.levels.fight) * D.pace.combatXp * (1 + sum(m, "combatXp") / 100)), faded: m.level > foe.level + D.levels.fight, meals: Math.round(((3600 / cycle) * lost) / (D.heals[mealOf(s) ?? "ration"] * cure)) } };
+    const verdict = worst >= m.hp || share > 2.2 || lost > m.hp * 0.9 + larder ? 3 : share > 1 || worst >= (m.hp * s.threshold) / 100 ? 2 : share > 0.3 ? 1 : 0, wild = !foe.boss && place.kind === "world" && s.bosses[0] ? (D.elites.chance * (1 + sum(m, "elite") / 100)) / 100 : 0, cycle = (time + 0.6) * (1 + 1.3 * wild); // Une élite dure un peu plus du double.
+    return { exact: time, foe, side, hit: Math.round(hit * 100), damage: [Math.round(one * 0.85), Math.round(one * 1.15)], seconds: Math.round(time * 10) / 10, worst, lost: Math.round(lost), verdict, verdictText: ["Facile", "Tenable", "Difficile", "Trop fort"][verdict], perHour: { kills: Math.round(3600 / cycle), gold: Math.round((3600 / cycle) * foe.gold * (1 + (D.elites.gold - 1) * wild)), xp: Math.round((3600 / cycle) * foe.xp * (1 + (D.elites.xp - 1) * wild) * worth(m.level, foe.level, D.levels.fight) * D.pace.combatXp * (1 + sum(m, "combatXp") / 100)), faded: m.level > foe.level + D.levels.fight, meals: Math.round(((3600 / cycle) * lost) / (D.heals[mealOf(s) ?? "ration"] * cure)) } };
   }
   function pieceView(s, id) {
     const p = PIECES[id], g = s.gear[id] ?? { n: 0, r: 0 }, fam = p.family && families[p.family];
-    return { id, name: p.name, icon: p.icon, slot: p.slot, tier: p.tier, unique: !!p.unique, family: p.family, familyName: fam?.name ?? null, owned: g.n, rank: g.r, worn: s.outfits[s.cls][p.slot] === id, stats: describe(pieceStats(id, g.r)), effect: p.text ?? "", need: D.gearNeed[p.tier - 1] };
+    const g0 = g.g ?? [], count = socketsOf(id);
+    return { id, name: p.name, icon: p.icon, slot: p.slot, tier: p.tier, tierName: D.tiers[p.tier], quality: p.quality, qualityName: QUALITY[p.quality], unique: !!p.unique, legend: !!p.legend, family: p.family, familyName: fam?.name ?? null, owned: g.n, rank: g.r, maxRank: p.maxRank, worn: s.outfits[s.cls][p.slot] === id, stats: describe(pieceStats(id, g.r)), effect: p.text, lore: p.lore, need: D.gearNeed[p.tier], gems: Array.from({ length: count }, (_, i) => (g0[i] ? { id: g0[i], icon: g0[i], name: nameOf(g0[i]), text: describe(gemMods(g0[i])).join(", ") } : null)) };
   }
   const STATS = [["atk", "Attaque"], ["def", "Défense"], ["hp", "PV"], ["acc", "Précision", " %"], ["crit", "Critique", " %"], ["critDmg", "Dégâts critiques", " %"], ["ms", "Une frappe toutes les", " s"]];
   const statsOf = (m) => STATS.map(([k, name, unit = ""]) => ({ id: k, name, unit, value: k === "ms" ? Math.round(m[k] / 10) / 100 : m[k] }));
@@ -1673,7 +1960,12 @@ globalThis.VeilleursClaude = (() => {
     const p = PIECES[id], t = { ...s, outfits: s.outfits.map((o, i) => (i === s.cls ? o.map((x, j) => (j === p.slot ? id : x)) : o)) }, now = statsOf(sheet(s)), next = statsOf(compute(t));
     return next.map((x, i) => ({ ...x, from: now[i].value, better: x.value === now[i].value ? 0 : (x.value > now[i].value) === (x.id !== "ms") ? 1 : -1 }));
   }
-  const setView = (s) => Object.entries(setsOf(s)).map(([fam, n]) => ({ id: fam, name: families[fam].name, n, bonuses: [{ at: 2, text: describe(families[fam].two).join(", "), on: n >= 2 }, { at: 4, text: describe(families[fam].four).join(", "), on: n >= 4 }] }));
+  const setView = (s) => Object.entries(setsOf(s)).map(([fam, n]) => ({ id: fam, name: families[fam].name, n, bonuses: families[fam].bonuses.map(([at, mods]) => ({ at, text: describe(mods).join(", "), on: n >= at })) }));
+  // two et four : les paliers en toutes lettres, pour les écrans qui n'ont que deux lignes.
+  function setText(fam) {
+    const f = families[fam], list = f.bonuses.map(([at, mods]) => ({ at, text: describe(mods).join(", ") })), lines = list.map((x) => `${x.at} pièces · ${x.text}`);
+    return { name: f.name, lore: f.lore, bonuses: list, two: lines[0], four: lines.slice(1).join(" — ") };
+  }
   const fill = (part, stars) => ({ name: part.name, text: part.text.replace("{n}", dec(power(part, stars))) });
   function heroView(s, id) {
     const h = heroes[id], st = starsOf(s, id), full = st >= D.stars.max;
@@ -1690,11 +1982,11 @@ globalThis.VeilleursClaude = (() => {
   }
   function targetView(s, place) {
     const w = place.kind === "world" && worlds[place.w], last = place.kind === "cave" || place.i === w.foes.length, x = forecast(s, place), key = last ? null : w.foes[place.i];
-    const fam = key && Object.keys(families).find((k) => families[k].mat === foes[key].mat && families[k].tier === worldTier(place.w)), relic = last && (w || caves[place.key]).boss.unique;
+    const fam = key && Object.keys(families).find((k) => families[k].mat === foes[key].mat && families[k].tier === worldTier(place.w)), relics = last ? relicsOf(bossAt(s, place)) : [];
     return {
       place, icon: "m-" + x.foe.key, name: x.foe.name, level: x.foe.level, boss: x.foe.boss, cls: x.foe.cls, clsName: classes[x.foe.cls].style, side: x.side, sideText: ["Désavantage", "Neutre", "Avantage"][x.side + 1], trait: key ? foes[key].text ?? "" : `${x.foe.charge.name} : ${x.foe.charge.text}`, hp: x.foe.max, kills: s.kills[x.foe.key] ?? 0,
       hit: x.hit, damage: x.damage, seconds: x.seconds, worst: x.worst, lost: x.lost, verdict: x.verdict, verdictText: x.verdictText, perHour: x.perHour,
-      loot: [{ icon: x.foe.mat, name: nameOf(x.foe.mat) }, ...(fam ? [{ icon: fam + "-weapon", name: "Ensemble " + families[fam].name }] : []), ...(relic ? [{ icon: uniques[relic].icon, name: uniques[relic].name, owned: !!s.gear["relique-" + relic], sure: Math.max(0, D.boss.pity - (s.relicPity[x.foe.key] ?? 0)) }] : [])],
+      loot: [{ icon: x.foe.mat, name: nameOf(x.foe.mat) }, ...(fam ? [{ icon: fam + "-weapon", name: "Ensemble " + families[fam].name }] : []), ...relics.map(([k, , sure]) => ({ icon: uniques[k].icon, name: uniques[k].name, owned: !!s.gear["relique-" + k], sure: Math.max(0, sure - (s.relicPity[k] ?? 0)) }))],
       current: JSON.stringify(cleanPlace(s.place)) === JSON.stringify(cleanPlace(place)), button: button(s, "go", place),
     };
   }
@@ -1706,46 +1998,68 @@ globalThis.VeilleursClaude = (() => {
   }
   // Toujours à l'écran : en-tête, combat, métier en cours, objectif, pastilles.
   function view(s) {
-    const m = sheet(s), f = s.fight, live = f && !f.resting, p = s.place, cave = p.kind === "cave" && caves[p.key], t = classes[s.cls].tech, a = s.craft && actionOf(s.craft.id), meal = mealOf(s), best = Object.keys(s.gear).some((id) => { const now = s.outfits[s.cls][PIECES[id].slot]; return s.gear[id].n > 0 && !wearWhy(s, id) && (!now || score(s, id) > score(s, now)); });
+    const m = sheet(s), f = s.fight, live = f && !f.resting, p = s.place, cave = p.kind === "cave" && caves[p.key], t = classes[s.cls].tech, a = s.craft && actionOf(s.craft.id), meal = mealOf(s), best = advice(s).some((id, i) => id !== s.outfits[s.cls][i]);
     return {
-      hero: { name: s.name, avatar: s.avatar, level: heroLevel(s), hp: s.hp, maxHp: m.hp, shield: f?.shield ?? 0, cls: s.cls, clsName: classes[s.cls].name, skill: xpBar(s, classes[s.cls].key), gold: s.gold, scrolls: have(s, "scroll") },
+      hero: { name: s.name, avatar: s.avatar, level: heroLevel(s), hp: s.hp, maxHp: m.hp, shield: f?.shield ?? 0, cls: s.cls, clsName: m.bare ? D.bare.name : classes[s.cls].name, armed: !m.bare, skill: xpBar(s, classes[s.cls].key), gold: s.gold, scrolls: have(s, "scroll") },
       combat: {
         state: !f ? "arret" : f.resting ? "repos" : f.wait > 0 ? "victoire" : f.charging ? "charge" : "combat", place: cave ? { ...p, name: cave.name, land: cave.land, rule: cave.rule, step: p.step + 1, steps: 6 } : { ...p, name: worlds[p.w].name, land: p.w },
-        foe: (f ? [f.foe] : [makeFoe(s, { step: 0, ...p })]).map((x) => ({ key: x.key, icon: "m-" + x.key, name: x.name, level: x.level, cls: x.cls, boss: x.boss, hp: x.hp, max: x.max, burning: !!f && f.burn.n > 0 }))[0],
+        foe: (f ? [f.foe] : [makeFoe(s, { step: 0, ...p })]).map((x) => ({ key: x.key, elite: x.elite ?? 0, icon: "m-" + x.key, name: x.name, level: x.level, cls: x.cls, boss: x.boss, hp: x.hp, max: x.max, burning: !!f && f.burn.n > 0 }))[0],
         heroPart: live && f.wait <= 0 ? clamp(1 - f.me / f.meTotal, 0, 1) : 0, foePart: live && f.wait <= 0 ? clamp(1 - f.it / f.itTotal, 0, 1) : 0, charge: live && f.charging ? { name: f.foe.charge.name, text: f.foe.charge.text, left: Math.ceil(f.it / 100) / 10 } : null, clock: live && ruleOf(s) === "chrono" ? Math.ceil((60000 - f.clock) / 1000) : null,
-        status: live ? [f.hurt.n > 0 && "Brûlure", f.slow > 0 && "Ralenti", f.weak > 0 && "Affaibli"].filter(Boolean) : [], technique: { name: t.name, text: t.text, part: s.tech / 1000, ready: ready(s), auto: s.auto, button: button(s, "technique") }, start: button(s, "fight"),
-        food: { id: meal ?? "ration", icon: meal ?? "ration", name: nameOf(meal ?? "ration"), n: Object.keys(D.heals).reduce((n, id) => n + have(s, id), 0), threshold: s.threshold, buying: !meal && s.shop }, potion: s.potion.left > 0 ? { id: s.potion.id, icon: s.potion.id, name: nameOf(s.potion.id), left: s.potion.left } : null,
+        status: live ? [f.hurt.n > 0 && "Brûlure", f.slow > 0 && "Ralenti", f.weak > 0 && "Affaibli"].filter(Boolean) : [], technique: { name: m.bare ? D.bare.name : t.name, text: m.bare ? D.bare.text : t.text, part: s.tech / 1000, ready: ready(s), auto: s.auto, button: button(s, "technique") }, start: button(s, "fight"),
+        food: { id: meal ?? "ration", icon: meal ?? "ration", name: nameOf(meal ?? "ration"), n: Object.keys(D.heals).reduce((n, id) => n + have(s, id), 0), threshold: s.threshold, buying: !meal && s.shop }, potion: s.potion.left > 0 ? { id: s.potion.id, icon: s.potion.id, name: nameOf(s.potion.id), left: s.potion.left } : null, feast: s.feast.left > 0 ? { id: s.feast.id, icon: s.feast.id, name: nameOf(s.feast.id), left: s.feast.left } : null,
         team: s.team.map((id) => ({ id, name: heroes[id].name, stars: starsOf(s, id), passive: fill(heroes[id].passive, starsOf(s, id)) })),
       },
       craft: a ? { id: a.id, icon: a.gear ? PIECES[a.id].icon : a.id, name: nameOf2(a.id), skill: a.skill, skillName: skills[a.skill].name, part: 1 - s.craft.left / s.craft.total, seconds: s.craft.total / 1000, have: a.gear ? s.gear[a.id]?.n ?? 0 : have(s, a.id), bar: xpBar(s, a.skill), stop: button(s, "stopCraft") } : null,
-      goal: goalView(s), badges: { heros: best, metiers: !s.craft, compagnons: have(s, "scroll") > 0, combat: !f, objectif: !!D.goals[s.goal] && !goalWhy(s) }, log: s.log.slice(0, 1)[0] ?? "",
+      goal: goalView(s), badges: { heros: best || (!!emptySocket(s) && !!bestGem(s)), commandes: s.orders.some((o) => have(s, o.id) >= o.n), metiers: !s.craft, compagnons: have(s, "scroll") > 0, combat: !f, objectif: !!D.goals[s.goal] && !goalWhy(s) }, log: s.log.slice(0, 1)[0] ?? "",
     };
   }
   const pages = {
     heros: (s) => ({
-      name: s.name, avatar: heroView(s, s.avatar), level: heroLevel(s), stats: statsOf(sheet(s)), sources: sources(s).filter(([, m]) => Object.keys(m).length).map(([from, m]) => ({ from, text: describe2(m) })), skills: [...COMBAT, "guard", "life"].map((k) => xpBar(s, k)),
+      name: s.name, avatar: heroView(s, s.avatar), level: heroLevel(s), stats: statsOf(sheet(s)), sources: sources(s).filter(([, m]) => Object.keys(m).length).map(([from, m]) => ({ from, text: describe(m).join(", ") })), skills: [...COMBAT, "guard", "life"].map((k) => xpBar(s, k)),
       classes: classes.map((c, i) => ({ id: i, key: c.key, name: c.name, text: c.text, tech: c.tech, level: lvl(s, c.key), active: s.cls === i, button: button(s, "cls", i) })), postures: D.postures.map((p, i) => ({ id: i, name: p.name, text: p.text, active: s.posture === i, button: button(s, "posture", i) })),
       slots: slots.map((x, i) => ({ id: i, key: x.key, name: x.name, piece: s.outfits[s.cls][i] && pieceView(s, s.outfits[s.cls][i]), choices: Object.keys(s.gear).filter((id) => PIECES[id].slot === i && s.gear[id].n > 0 && (PIECES[id].cls === null || PIECES[id].cls === s.cls)).sort((a, b) => score(s, b) - score(s, a)) })),
       sets: setView(s), factions: D.factions.map((x, i) => ({ id: i, name: x.name, icon: x.icon, text: x.text, on: s.faction === i || s.team.some((id) => heroes[id].faction === i) })), best: button(s, "best"),
     }),
-    piece: (s, id) => (isGear(s, id) ? { ...pieceView(s, id), compare: tryOn(s, id), set: PIECES[id].family && { name: families[PIECES[id].family].name, two: describe(families[PIECES[id].family].two).join(", "), four: describe(families[PIECES[id].family].four).join(", ") }, equip: button(s, "equip", id), unequip: button(s, "unequip", PIECES[id].slot), rankUp: s.gear[id].r >= D.ranks.max ? null : { cost: priced(s, rankCost(s, id)), stats: describe(pieceStats(id, s.gear[id].r + 1)), button: button(s, "rank", id) }, melt: button(s, "melt", id) } : null),
-    metiers: (s) => Object.keys(skills).filter((k) => skills[k].kind !== "combat").map((k) => ({ ...xpBar(s, k), kind: skills[k].kind, text: skills[k].text, open: openSkill(s, k), why: skillWhy(s, k), tool: skills[k].tool ? { name: skills[k].tool, rank: s.tools[k], speed: D.toolSpeed * s.tools[k] } : null, active: !!s.craft && actionOf(s.craft.id).skill === k, helpers: crew(s).filter((id) => heroes[id].talent.mod.endsWith("_" + k)).map((id) => ({ id, ...fill(heroes[id].talent, starsOf(s, id)) })) })),
-    metier: (s, k) => (Object.hasOwn(skills, k) && skills[k].kind !== "combat" ? { ...pages.metiers(s).find((x) => x.id === k), actions: D.actions.filter((a) => a.skill === k).map((a) => craftView(s, a)), sets: k === "forge" ? Object.entries(families).map(([id, f]) => ({ id, name: f.name, cls: f.cls, clsName: classes[f.cls].name, tier: f.tier, two: describe(f.two).join(", "), four: describe(f.four).join(", "), hunt: { icon: f.mat, name: nameOf(f.mat), foes: Object.keys(foes).filter((x) => foes[x].mat === f.mat).map((x) => foes[x].name) }, pieces: slots.map((x) => craftView(s, byId[id + "-" + x.key])) })) : [] } : null),
-    sac: (s) => ({ items: Object.keys(items).filter((id) => have(s, id)).map((id) => ({ id, icon: id, name: items[id][0], kind: D.kinds[items[id][1]], n: have(s, id), price: items[id][2], heal: D.heals[id] ?? 0, effect: D.potions[id] ? describe(D.potions[id]).join(", ") : "", usedFor: Object.values(byId).filter((a) => a.cost[id] && !skillWhy(s, a.skill)).slice(0, 4).map((a) => nameOf2(a.id)) })), gear: Object.keys(s.gear).filter((id) => s.gear[id].n > 0).map((id) => pieceView(s, id)).sort((a, b) => b.tier - a.tier || a.slot - b.slot), total: Object.keys(PIECES).length }),
-    provisions: (s) => ({ hp: s.hp, maxHp: sheet(s).hp, thresholds: [20, 40, 60].map((n) => ({ value: n, active: s.threshold === n, button: button(s, "threshold", n) })), meals: Object.keys(D.heals).map((id) => ({ id, icon: id, name: nameOf(id), n: have(s, id), heal: Math.round(D.heals[id] * (1 + sum(sheet(s), "heal") / 100)), chosen: s.meal === id, button: button(s, "meal", s.meal === id ? null : id) })), eat: button(s, "eat"), buy: [button(s, "buy", "ration"), button(s, "buy", "ration10")], autobuy: { on: s.shop, ...button(s, "autobuy") }, text: "Sous le seuil, ton aventurier mange seul : le plat choisi, sinon le meilleur, sinon une ration achetée 5 or si l’achat automatique est actif.", potions: Object.keys(D.potions).map((id) => ({ id, icon: id, name: nameOf(id), n: have(s, id), text: describe(D.potions[id]).join(", "), active: s.potion.left > 0 && s.potion.id === id, left: s.potion.id === id ? s.potion.left : 0, repeat: s.nextPotion === id, button: button(s, "potion", s.nextPotion === id ? null : id) })) }),
+    piece: (s, id) => (isGear(s, id) ? { ...pieceView(s, id), compare: tryOn(s, id), set: PIECES[id].family && setText(PIECES[id].family), sockets: socketView(s, id), equip: button(s, "equip", id), unequip: button(s, "unequip", PIECES[id].slot), rankUp: s.gear[id].r >= PIECES[id].maxRank ? null : { cost: priced(s, rankCost(s, id)), stats: describe(pieceStats(id, s.gear[id].r + 1)), button: button(s, "rank", id) }, melt: button(s, "melt", id) } : null),
+    metiers: (s) => Object.keys(skills).filter((k) => skills[k].kind !== "combat").map((k) => ({ ...xpBar(s, k), kind: skills[k].kind, text: `${skills[k].text} Tous les 10 niveaux : ${describe(skills[k].perk)[0]}.`, treasure: { name: s.treasures[k] ? D.treasures[k].name : "???", found: !!s.treasures[k], text: s.treasures[k] ? describe(D.treasures[k].mods).join(", ") : "Un trésor se cache dans ce métier.", lore: s.treasures[k] ? D.treasures[k].lore : "" }, open: openSkill(s, k), why: skillWhy(s, k), tool: skills[k].tool ? { name: skills[k].tool, rank: s.tools[k], speed: D.toolSpeed * s.tools[k] } : null, active: !!s.craft && actionOf(s.craft.id).skill === k, helpers: crew(s).filter((id) => heroes[id].talent.mod.endsWith("_" + k)).map((id) => ({ id, ...fill(heroes[id].talent, starsOf(s, id)) })) })),
+    metier: (s, k) => {
+      if (!CRAFTS.includes(k)) return null;
+      const made = D.actions.filter((a) => a.skill === k).map((a) => craftView(s, a));
+      if (k === "forge") made.splice(1, 0, ...Object.keys(D.makeshift).map((id) => craftView(s, byId[id]))); // La première arme est en tête de la forge.
+      const sets = Object.entries(families).map(([id, f]) => ({ id, ...setText(id), cls: f.cls, clsName: f.cls === null ? "Toutes classes" : classes[f.cls].name, tier: f.tier, hunt: f.trade || !Object.values(foes).some((x) => x.mat === f.mat) ? { icon: f.mat ?? Object.keys(f.cost)[0], name: nameOf(f.mat ?? Object.keys(f.cost)[0]), foes: [f.trade ? "Se fabrique sans chasse particulière" : "Élites et gardiens dès le niveau " + D.shards.level, ...(f.trade ? [] : ["Arène"])] } : { icon: f.mat, name: nameOf(f.mat), foes: Object.keys(foes).filter((x) => foes[x].mat === f.mat).map((x) => foes[x].name) }, pieces: slots.map((x) => byId[id + "-" + x.key]).filter((a) => a?.skill === k).map((a) => craftView(s, a)) })).filter((x) => x.pieces.length);
+      const legends = Object.keys(D.legends).filter((x) => D.legends[x].skill === k).map((x) => craftView(s, byId["legende-" + x]));
+      if (legends.length) sets.push({ id: "legende", name: "Légendaires", lore: "Un seul exemplaire de chaque, forgé avec des éclats primordiaux.", bonuses: [], two: "Trois châsses, et un effet qu’aucune autre pièce ne donne.", four: "", cls: null, clsName: "Rang IV", tier: 4, hunt: { icon: "eclat", name: nameOf("eclat"), foes: ["Élites et gardiens dès le niveau " + D.shards.level, "Arène"] }, pieces: legends });
+      return { ...pages.metiers(s).find((x) => x.id === k), tabs: [{ forge: "Lingots", sew: "Cuirs et étoffes", jewel: "Gemmes" }[k] ?? "Recettes", "Équipement"], actions: made, sets };
+    },
+    sac: (s) => ({ items: Object.keys(items).filter((id) => have(s, id)).map((id) => ({ id, icon: id, name: items[id][0], kind: D.kinds[items[id][1]], n: have(s, id), price: items[id][2], gem: isGem(id) ? describe(gemMods(id)).join(", ") : "", heal: D.heals[id] ?? 0, effect: D.potions[id] ? describe(D.potions[id]).join(", ") : isGem(id) ? "À sertir : " + describe(gemMods(id)).join(", ") : "", usedFor: Object.values(byId).filter((a) => a.cost[id] && !skillWhy(s, a.skill)).slice(0, 4).map((a) => nameOf2(a.id)) })), gear: Object.keys(s.gear).filter((id) => s.gear[id].n > 0).map((id) => pieceView(s, id)).sort((a, b) => b.tier - a.tier || a.slot - b.slot), total: Object.keys(PIECES).length }),
+    provisions: (s) => ({ hp: s.hp, maxHp: sheet(s).hp, thresholds: [20, 40, 60].map((n) => ({ value: n, active: s.threshold === n, button: button(s, "threshold", n) })), meals: Object.keys(D.heals).map((id) => ({ id, icon: id, name: nameOf(id), n: have(s, id), heal: Math.round(D.heals[id] * (1 + sum(sheet(s), "heal") / 100)), chosen: s.meal === id, button: button(s, "meal", s.meal === id ? null : id) })), eat: button(s, "eat"), buy: [button(s, "buy", "ration"), button(s, "buy", "ration10")], autobuy: { on: s.shop, ...button(s, "autobuy") }, text: "Sous le seuil, ton aventurier mange seul : le plat choisi, sinon le meilleur, sinon une ration achetée 5 or si l’achat automatique est actif.", potions: Object.keys(D.potions).map((id) => { const k = drinkSlot(id), on = s[k].left > 0 && s[k].id === id, repeat = s[NEXT[k]] === id; return { id, icon: id, name: nameOf(id), kind: k, n: have(s, id), text: describe(D.potions[id]).join(", "), active: on, left: on ? s[k].left : 0, repeat, button: button(s, "potion", repeat ? (k === "feast" ? k : null) : id) }; }) }),
     compagnons: (s) => ({ team: s.team.map((id) => heroView(s, id)), list: Object.keys(heroes).map((id) => heroView(s, id)), scrolls: have(s, "scroll"), summon: button(s, "summon"), odds: [["Rare", 100 - D.summon.epic - D.summon.legend], ["Épique", D.summon.epic], ["Légendaire", D.summon.legend]].map(([name, n]) => ({ name, percent: n })), pity: D.summon.pity - s.pity, first: !s.calls, target: heroView(s, s.target), factions: pages.heros(s).factions }),
     mondes: (s) => worlds.map((w, i) => { const why = placeWhy(s, { kind: "world", w: i, i: 0 }); return { id: i, name: w.name, line: w.line, land: i, level: w.level, open: !why, why, beaten: s.bosses[i] > 0, kills: s.worldKills[i], targets: why ? [] : [...w.foes, w.boss.key].map((_, j) => targetView(s, { kind: "world", w: i, i: j })) }; }),
-    donjons: (s) => Object.entries(caves).map(([key, c]) => { const why = placeWhy(s, { kind: "cave", key, depth: 1 }); return { id: key, name: c.name, land: c.land, rule: c.rule, reward: c.reward, open: !why, why, depth: s.caves[key], target: why ? null : targetView(s, { kind: "cave", key, depth: s.caves[key] }), previous: why || s.caves[key] < 2 ? null : targetView(s, { kind: "cave", key, depth: s.caves[key] - 1 }), sets: key === "relics" && !why ? Object.keys(families).map((id) => ({ id, name: families[id].name, clsName: classes[families[id].cls].name, tier: families[id].tier, owned: slots.filter((x) => s.gear[id + "-" + x.key]).length, chosen: s.relicSet === id, button: button(s, "relicSet", id) })) : [] }; }),
+    donjons: (s) => Object.entries(caves).map(([key, c]) => { const why = placeWhy(s, { kind: "cave", key, depth: 1 }); return { id: key, name: c.name, land: c.land, rule: c.rule, reward: c.reward, open: !why, why, depth: s.caves[key], target: why ? null : targetView(s, { kind: "cave", key, depth: s.caves[key] }), previous: why || s.caves[key] < 2 ? null : targetView(s, { kind: "cave", key, depth: s.caves[key] - 1 }), sets: key === "relics" && !why ? caveSets.map((id) => ({ id, name: families[id].name, clsName: classes[families[id].cls].name, tier: families[id].tier, owned: slots.filter((x) => s.gear[id + "-" + x.key]).length, chosen: s.relicSet === id, button: button(s, "relicSet", id) })) : [] }; }),
     contrats: (s) => ({ open: won(s) >= D.contracts.open, done: s.contracts, contract: s.contract && { foe: s.contract.foe, icon: "m-" + s.contract.foe, name: foes[s.contract.foe].name, world: worlds[s.contract.w].name, n: s.contract.total - s.contract.left, of: s.contract.total, gold: contractGold(s.contract), shards: D.contracts.shards, scroll: (s.contracts + 1) % D.contracts.scroll === 0, go: button(s, "go", { kind: "world", w: s.contract.w, i: worlds[s.contract.w].foes.indexOf(s.contract.foe) }) }, change: button(s, "contract"), changeCost: s.contract ? 100 : 0, target: heroView(s, s.target) }),
     boutique: (s) => ({ gold: s.gold, items: Object.entries(goods).map(([id, g]) => { const k = id.startsWith("tool-") && id.slice(5), next = k && D.tools[s.tools[k]]; return { id, icon: k ? "tool-" + k : id === "ration10" ? "ration" : id, name: k ? `${skills[k].tool} ${(next ?? D.tools.at(-1)).name}` : { ration: "Ration", ration10: "10 rations", scroll: "Parchemin d’invocation", caravan: "Caravane" }[id], text: k ? `${skills[k].name} : ${D.toolSpeed} % de temps en moins. Rang ${s.tools[k]} / ${D.tools.length}.` : { ration: "Rend 30 PV.", ration10: "Rendent 30 PV chacune.", scroll: `Le prix monte de ${Math.round(D.summon.grow * 100 - 100)} % à chaque achat.`, caravan: `Absences comptées jusqu’à ${D.rest.caravan} h au lieu de ${D.rest.hours}.` }[id], cost: k && !next ? [] : priced(s, g.cost(s)), button: button(s, "buy", id) }; }) }),
     objectifs: (s) => ({ current: goalView(s), done: s.goal, count: D.goals.length, next: D.goals.slice(s.goal + 1, s.goal + 4).map((g) => g.text) }),
-    journal: (s) => ({ log: s.log, total: s.total, falls: s.falls, level: heroLevel(s), hours: s.caravan ? D.rest.caravan : D.rest.hours, bestiary: Object.keys(foes).map((k) => ({ id: k, icon: "m-" + k, name: s.kills[k] ? foes[k].name : "???", kills: s.kills[k] ?? 0, cls: foes[k].cls, text: foes[k].text ?? "", drop: nameOf(foes[k].mat) })), guardians: [...worlds, ...Object.values(caves)].map((w) => ({ id: w.boss.key, icon: "m-" + w.boss.key, name: s.kills[w.boss.key] ? w.boss.name : "???", kills: s.kills[w.boss.key] ?? 0 })), gear: Object.keys(s.gear).length, gearTotal: Object.keys(PIECES).length }),
+    journal: (s) => ({ log: s.log, total: s.total, falls: s.falls, level: heroLevel(s), hours: s.caravan ? D.rest.caravan : D.rest.hours, bestiary: Object.keys(foes).map((k) => ({ id: k, icon: "m-" + k, name: s.kills[k] ? foes[k].name : "???", kills: s.kills[k] ?? 0, cls: foes[k].cls, text: foes[k].text ?? "", drop: nameOf(foes[k].mat) })), guardians: [...worlds, ...Object.values(caves).filter((c) => c.boss.key)].map((w) => ({ id: w.boss.key, icon: "m-" + w.boss.key, name: s.kills[w.boss.key] ? w.boss.name : "???", kills: s.kills[w.boss.key] ?? 0 })), gear: Object.keys(s.gear).length, gearTotal: Object.keys(PIECES).length }),
   };
-  const HIDDEN = { fury: "de fureur", fifth: "% sur la 5e frappe", defToAtk: "% de défense en attaque", shield: "% des PV en bouclier", gold: "% d’or", mats: "% de dépouilles", mastery: "% de maîtrise", rankCost: "% sur le coût des rangs", keep_forge: "% de matériaux épargnés" };
-  function describe2(mods) {
-    const label = (k) => LABELS[k] ?? HIDDEN[k] ?? (k.startsWith("double_") ? "% de double : " : "% de vitesse : ") + skills[k.split("_")[1]].name;
-    return Object.entries(mods).map(([k, n]) => `${n > 0 ? "+" : "−"}${dec(Math.abs(n))} ${label(k)}`).join(", ");
+  function socketView(s, id) {
+    const g = s.gear[id]?.g ?? [], stock = Object.keys(D.gems).flatMap((k) => [3, 2, 1].map((n) => k + n)).filter((x) => have(s, x));
+    return Array.from({ length: socketsOf(id) }, (_, at) => ({ at, gem: g[at] ? { id: g[at], icon: g[at], name: nameOf(g[at]), text: describe(gemMods(g[at])).join(", ") } : null, remove: g[at] ? button(s, "unsocket", { piece: id, at }) : null, choices: stock.map((gem) => ({ id: gem, icon: gem, name: nameOf(gem), n: have(s, gem), text: describe(gemMods(gem)).join(", "), button: button(s, "socket", { piece: id, at, gem }) })) }));
   }
+  // Où trouver une relique, dit au joueur.
+  function relicFrom(key) {
+    const place = [...worlds, ...Object.values(caves)].find((p) => p.boss.unique.includes(key)), deal = Object.entries(D.contracts.relics).find(([, k]) => k === key);
+    return place ? place.boss.name ?? place.name : deal ? `${deal[0]} contrats remplis` : "Ennemis d’élite" + (D.elites.relics.find(([k]) => k === key)[1] > 1 ? ` dès le niveau ${D.elites.relics.find(([k]) => k === key)[1]}` : "");
+  }
+  Object.assign(pages, {
+    commandes: (s) => ({ open: won(s) >= D.orders.open, why: won(s) >= D.orders.open ? "" : `S’ouvre après : ${worlds[D.orders.open - 1].boss.name}.`, done: s.delivered, nextScroll: D.orders.scroll - (s.delivered % D.orders.scroll), changeCost: D.orders.change, list: s.orders.map((o, i) => ({ id: o.id, icon: o.id, name: nameOf(o.id), have: have(s, o.id), n: o.n, gold: o.gold, xp: o.xp, skill: byId[o.id].skill, skillName: skills[byId[o.id].skill].name, ready: have(s, o.id) >= o.n, deliver: button(s, "deliver", i), change: button(s, "newOrder", i), craft: button(s, "craft", o.id) })) }),
+    collection: (s) => ({
+      bonus: showcase(s).length, text: "Chaque ensemble complet donne +1 % d’attaque, de défense et de PV, même au fond du sac.",
+      sets: Object.keys(families).map((id) => { const f = families[id], list = slots.map((x) => id + "-" + x.key).filter((x) => PIECES[x]); return { id, ...setText(id), clsName: f.cls === null ? "Toutes classes" : classes[f.cls].name, tier: f.tier, owned: list.filter((x) => s.gear[x]).length, of: list.length, done: ownsSet(s, id), pieces: list.map((x) => ({ id: x, icon: x, name: PIECES[x].name, owned: !!s.gear[x] })) }; }),
+      relics: Object.keys(uniques).map((k) => { const p = PIECES["relique-" + k], has = !!s.gear[p.id]; return { id: p.id, icon: p.icon, name: p.name, slot: slots[p.slot].name, tier: p.tier, owned: has, text: p.text, lore: has ? p.lore : "", from: relicFrom(k), tries: s.relicPity[k] ?? 0 }; }),
+      legends: Object.keys(D.legends).map((k) => { const p = PIECES["legende-" + k]; return { id: p.id, icon: p.icon, name: p.name, slot: slots[p.slot].name, clsName: p.cls === null ? "Toutes classes" : classes[p.cls].name, owned: !!s.gear[p.id], text: p.text, lore: p.lore, skill: byId[p.id].skill }; }),
+      treasures: pages.metiers(s).map((x) => ({ id: x.id, skill: x.name, ...x.treasure })), elites: s.elites,
+    }),
+  });
   const page = (s, name, arg) => (Object.hasOwn(pages, name) ? pages[name](complete(s), arg) : null);
 
   return { version: 2, actions: Object.keys(actions), create, act, can, tick, view: (s) => view(complete(s)), page, forecast: (s, place) => (placeWhy(s, place) ? null : targetView(s, place)), get lastEvents() { return lastEvents; }, data: D, pieces: PIECES };
@@ -1773,7 +2087,7 @@ globalThis.VeilleursClaude = (() => {
     ratio = (x, y) => n(x) + " / " + n(y);
   const src = (k) =>
     new URL(
-      (local.has(k) ? "images/" : k.startsWith("p-") ? "poses/" : "../") +
+      (local.has(k) ? "images/" : globalThis.VeilleursImages.has(k) ? "images/" : k.startsWith("p-") ? "poses/" : "../") +
         encodeURIComponent(k) +
         ".webp",
       base,
@@ -2080,7 +2394,7 @@ globalThis.VeilleursClaude = (() => {
       [x.two, x.four],
       (y, i) => "<p>" + (setLabels[i] != null ? b(n(setLabels[i]) + " pièces") + " · " : "") + esc(y) + "</p>",
     );
-  const gearInfo = (x) => small(x.stats.map(esc).join(" · ")) + small(esc(x.effect));
+  const gearInfo = (x) => small(x.stats.map(esc).join(" · ")) + small(esc(x.effect)) + (x.lore ? "<small><i>" + esc(x.lore) + "</i></small>" : "");
   function recipe(x) {
     return card(
       row(
@@ -2129,7 +2443,7 @@ globalThis.VeilleursClaude = (() => {
       card(job(x)) +
       (x.sets.length
         ? panes(
-            "Lingots",
+            esc(x.tabs?.[0] ?? "Lingots"),
             recipes,
             "Équipement",
             list(x.sets, (s) =>
