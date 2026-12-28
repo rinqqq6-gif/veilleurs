@@ -839,15 +839,15 @@ globalThis.VeilleursDonnees = (() => {
     ember: set("Fournaise", 0, 1, "croc", ["Hache du haut-fourneau", "Heaume de fonte", "Cuirasse de scories", "Grèves du fondeur", "Pendentif de coulée", "Anneau de braise"], "Coulée le dernier soir, avant que la Fonderie ne s’éteigne.", { atkPct: 8 }, { burn: 20 }, { techBurn: 200 }),
     hawk: set("Faucon", 1, 1, "dard", ["Arc du fauconnier", "Heaume aux aguets", "Gilet de plumes", "Bottes sans bruit", "Œil de faucon", "Bague de l’archer"], "Les guetteurs des mines la portaient. On ne les voyait jamais, eux.", { acc: 6 }, { crit: 10 }, { opener: 80 }),
     oracle: set("Oracle", 2, 1, "braise", ["Sceptre des présages", "Voile de l’Oracle", "Robe des murmures", "Bottines du temple", "Médaillon du troisième œil", "Sceau divinatoire"], "Elle avait tout prédit, sauf qu’on la croirait.", { combatXp: 10 }, { atkPct: 14 }, { crit: 8, critTech: 40 }),
-    frost: set("Glacier", 0, 2, "os", ["Marteau du Glacier", "Heaume de rime", "Plastron de glace bleue", "Solerets gelés", "Cœur de névé", "Anneau d’hiver"], "La glace ne fond pas. Elle attend.", { defPct: 14 }, { slowFoe: 12 }, { shield: 15, stun: 8, defToAtk: 15 }),
-    storm: set("Tempête", 1, 2, "crin", ["Javelot de foudre", "Casque de l’orage", "Veste des bourrasques", "Bottes du vent", "Collier de tonnerre", "Anneau d’éclair"], "L’éclair d’abord. Le bruit, c’est pour ceux qui restent.", { spd: 5 }, { spd: 12 }, { twice: 18 }),
-    void: set("Abîme", 2, 2, "ecto", ["Faux du vide", "Capuchon de l’Abîme", "Plastron sans fond", "Pas du néant", "Larme noire", "Anneau d’oubli"], "Regarde dedans. Il regarde aussi.", { critDmg: 25 }, { pierce: 25 }, { execute: 60 }),
-    blood: set("Sang", 0, 3, "insigne", ["Épée sanguine", "Heaume écarlate", "Cuirasse du bourreau", "Bottes rougies", "Fiole de sang", "Anneau du serment"], "Chaque tache est une promesse tenue.", { crit: 7 }, { leech: 7 }, { fury: 50, lastStand: 25 }),
-    thorn: set("Ronce", 1, 3, "epine", ["Arc de ronce", "Couronne d’épines", "Tunique vivante", "Racines mouvantes", "Bourgeon pourpre", "Anneau de liane"], "Elle repousse la nuit. Elle a déjà mangé trois propriétaires.", { hpPct: 12 }, { thorns: 30 }, { dodge: 8, riposte: 200 }),
-    dawn: set("Aurore", 2, 3, "albatre", ["Masse solaire", "Diadème de l’Aurore", "Cuirasse du premier matin", "Bottes d’or", "Soleil captif", "Anneau du zénith"], "Tissée la seule nuit où le soleil s’est levé deux fois.", { heal: 15 }, { atkPct: 18 }, { overheal: 40, vigor: 15 }),
-    giant: set("Géant", 0, 4, "eclat", ["Marteau-monde", "Crâne du premier roi", "Cuirasse des fondations", "Pas de montagne", "Cœur de roche", "Anneau du socle"], "Les Titans l’ont forgée pour un ami plus petit.", { atkPct: 6, hpPct: 10 }, { stun: 10 }, { fury: 80 }),
-    zephyr: set("Zéphyr", 1, 4, "eclat", ["Arc du dernier vent", "Masque sans visage", "Cape des hauteurs", "Bottes de l’air", "Souffle enclos", "Anneau de l’horizon"], "Tu ne le portes pas. C’est lui qui t’emmène.", { spd: 8 }, { dodge: 8, riposte: 150 }, { twice: 20 }),
-    eclipse: set("Éclipse", 2, 4, "eclat", ["Faux d’éclipse", "Couronne d’ombre", "Robe de minuit", "Sandales du dernier jour", "Lune morte", "Anneau du soleil noir"], "Sept minutes d’obscurité, gardées pour plus tard.", { crit: 10 }, { critDmg: 50 }, { tech: 60, techHeal: 10 }),
+    frost: set("Glacier", 0, 2, "os", ["Marteau du Glacier", "Heaume de rime", "Plastron de glace bleue", "Solerets gelés", "Cœur de névé", "Anneau d’hiver"], "La glace ne fond pas. Elle attend.", { defPct: 14 }, { slowFoe: 12 }, { shield: 15, stun: 8, defToAtk: 30 }),
+    storm: set("Tempête", 1, 2, "crin", ["Javelot de foudre", "Casque de l’orage", "Veste des bourrasques", "Bottes du vent", "Collier de tonnerre", "Anneau d’éclair"], "L’éclair d’abord. Le bruit, c’est pour ceux qui restent.", { spd: 5 }, { spd: 14 }, { crit: 12, twice: 35 }),
+    void: set("Abîme", 2, 2, "ecto", ["Faux du vide", "Capuchon de l’Abîme", "Plastron sans fond", "Pas du néant", "Larme noire", "Anneau d’oubli"], "Regarde dedans. Il regarde aussi.", { critDmg: 25 }, { pierce: 25 }, { atkPct: 15, execute: 60 }),
+    blood: set("Sang", 0, 3, "insigne", ["Épée sanguine", "Heaume écarlate", "Cuirasse du bourreau", "Bottes rougies", "Fiole de sang", "Anneau du serment"], "Chaque tache est une promesse tenue.", { crit: 7 }, { leech: 7 }, { atkPct: 15, fury: 60, lastStand: 25 }),
+    thorn: set("Ronce", 1, 3, "epine", ["Arc de ronce", "Couronne d’épines", "Tunique vivante", "Racines mouvantes", "Bourgeon pourpre", "Anneau de liane"], "Elle repousse la nuit. Elle a déjà mangé trois propriétaires.", { hpPct: 12 }, { thorns: 30 }, { atkPct: 25, dodge: 10, riposte: 300 }),
+    dawn: set("Aurore", 2, 3, "albatre", ["Masse solaire", "Diadème de l’Aurore", "Cuirasse du premier matin", "Bottes d’or", "Soleil captif", "Anneau du zénith"], "Tissée la seule nuit où le soleil s’est levé deux fois.", { heal: 15 }, { atkPct: 18 }, { atkPct: 20, overheal: 40, vigor: 25 }),
+    giant: set("Géant", 0, 4, "eclat", ["Marteau-monde", "Crâne du premier roi", "Cuirasse des fondations", "Pas de montagne", "Cœur de roche", "Anneau du socle"], "Les Titans l’ont forgée pour un ami plus petit.", { atkPct: 6, hpPct: 10 }, { stun: 10 }, { atkPct: 12, fury: 80 }),
+    zephyr: set("Zéphyr", 1, 4, "eclat", ["Arc du dernier vent", "Masque sans visage", "Cape des hauteurs", "Bottes de l’air", "Souffle enclos", "Anneau de l’horizon"], "Tu ne le portes pas. C’est lui qui t’emmène.", { spd: 8 }, { dodge: 8, riposte: 150 }, { twice: 45 }),
+    eclipse: set("Éclipse", 2, 4, "eclat", ["Faux d’éclipse", "Couronne d’ombre", "Robe de minuit", "Sandales du dernier jour", "Lune morte", "Anneau du soleil noir"], "Sept minutes d’obscurité, gardées pour plus tard.", { crit: 10 }, { critDmg: 50 }, { atkPct: 15, tech: 60, techHeal: 10 }),
   };
   // Tenues : quatre pièces, pour toutes les classes. Elles servent un but, pas une classe.
   const outfit = (name, at, look, cost, pieces, lore, two, four) => ({ name, cls: null, tier: 2, at, look, cost, pieces, lore, trade: true, bonuses: [[2, two], [4, four]] });
@@ -888,7 +888,7 @@ globalThis.VeilleursDonnees = (() => {
   // --- Reliques : uniques, trouvées et jamais fabriquées. Une arme relique s'accorde à la classe qui la porte. ------------
   const relic = (name, icon, slot, tier, mods, text, lore) => ({ name, icon, slot, tier, mods, text, lore });
   const uniques = {
-    etoile: relic("Étoile ardente", "star", 4, 1, { burn: 30 }, "Tes frappes brûlent : 30 % de ton attaque sur 3 s.", "Tombée dans la Fonderie une nuit sans lune. Encore chaude."),
+    etoile: relic("Étoile ardente", "star", 4, 1, { burn: 20 }, "Tes frappes brûlent : 20 % de ton attaque sur 3 s.", "Tombée dans la Fonderie une nuit sans lune. Encore chaude."),
     contremaitre: relic("Bague du contremaître", "u-contremaitre", 5, 1, { craftSpd: 8 }, "Tous les métiers vont 8 % plus vite.", "« Plus vite. » C’est tout ce qu’il a jamais dit."),
     egide: relic("Égide de vie", "shield", 2, 1, { killHeal: 6 }, "Chaque victoire rend 6 % des PV.", "Elle boit ce que les autres perdent."),
     lampe: relic("Casque à la flamme bleue", "u-lampe", 1, 1, { gems: 60, gold: 10 }, "+60 % de gemmes trouvées, +10 % d’or.", "La flamme bleuit près des belles pierres. Et du grisou."),
@@ -1068,10 +1068,10 @@ globalThis.VeilleursDonnees = (() => {
     ["outil", "Achète un outil", "8 % de temps en moins sur un métier, pour toujours.", "boutique", ["tools", 1], { gold: 200 }],
     ["voile", "Ouvre les Ruines du Voile", "L’équipement de rang II commence ici.", "combat", ["bosses", 3], { scroll: 1 }],
     ["donjon", "Vide un donjon", "Cinq ennemis, un gardien, un coffre.", "donjons", ["caves", 1], { scroll: 1 }],
-    ["quatre", "Porte 4 pièces d’un même ensemble", "Deux bonus d’ensemble s’ajoutent.", "heros", ["set", 4], { scroll: 1 }],
+    ["quatre", "Réunis 4 pièces d’un même ensemble", "Deux bonus d’ensemble s’ajoutent.", "heros", ["set", 4], { scroll: 1 }],
     ["trois", "Monte un compagnon à 3 étoiles", "Un exemplaire de plus, une étoile de plus.", "compagnons", ["star", 3], { scroll: 1 }],
     ["relique", "Porte une relique de gardien", "Dix victoires au plus sur le même gardien.", "heros", ["unique", 1], { scroll: 1 }],
-    ["six", "Porte un ensemble complet", "Le bonus à 6 pièces change ta façon de frapper.", "heros", ["set", 6], { scroll: 1, gem2: 1 }],
+    ["six", "Réunis un ensemble complet", "Le bonus à 6 pièces change ta façon de frapper.", "heros", ["set", 6], { scroll: 1, gem2: 1 }],
     ["monde7", "Ouvre l’Arbre-monde", "L’équipement de rang III commence ici.", "combat", ["bosses", 6], { scroll: 1 }],
     ["tresor", "Trouve un trésor de métier", "Un par métier. Il faut travailler longtemps.", "metiers", ["treasures", 1], { scroll: 1 }],
     ["metier40", "Atteins le niveau 40 dans un métier", "Les dernières ressources approchent.", "metiers", ["craftLevel", 40], { scroll: 1 }],
@@ -1833,7 +1833,7 @@ globalThis.VeilleursClaude = (() => {
       case "team": return [s.team.length, a];
       case "rank": return [Math.max(0, ...Object.values(s.gear).map((g) => g.r)), a];
       case "contracts": return [s.contracts, a];
-      case "set": return [Math.max(0, ...s.outfits.flatMap((o) => Object.values(setsOf(s, o)))), a];
+      case "set": return [Math.max(...Object.keys(families).map((fam) => slots.filter((x) => s.gear[fam + "-" + x.key]).length)), a];
       case "tools": return [Object.values(s.tools).reduce((x, y) => x + y, 0), a];
       case "caves": return [s.cleared, a];
       case "star": return [Math.max(...Object.values(s.heroes)), a];
