@@ -12,6 +12,7 @@ html,body{margin:0;height:100%;background:#0b0710;overflow:hidden;touch-action:n
 </style></head><body>
 <canvas id="jeu" tabindex="-1"></canvas>
 <div id="attente" role="status"><span id="texte">Chargement des deux combats…</span><i><b id="barre"></b></i></div>
+<script>WebAssembly.promising=undefined; // sinon Unity plante au premier doigt posé (SuspendError, Chrome Android)</script>
 <script src="Build/Web.loader.js"></script>
 <script>
 const E=id=>document.getElementById(id);
