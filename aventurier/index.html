@@ -909,15 +909,15 @@
   }
 }
 
-/* Raccord : l'alerte se pose sur la scène, le bouton de technique ne bouge pas sous le doigt ; la bande du bas garde sa hauteur ; les dégâts qui s'envolent ne se coupent pas au milieu d'un mot. */
-.vh .controls .warning,.vh .controls .warning:has(span:not(:empty)){position:absolute;top:auto;bottom:calc(100% + 100px);left:4px;right:4px;border-radius:8px;box-shadow:0 2px 12px #000}.vh .tasks{min-height:60px}.vh .tasks .grow{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vh .float{width:max-content;overflow-wrap:normal;text-wrap:balance}</style></head><body><div id="app"></div>
+/* Raccord : l'alerte se pose sur la scène, le bouton de technique ne bouge pas sous le doigt ; la bande du bas garde sa hauteur ; les dégâts qui s'envolent ne se coupent pas au milieu d'un mot ; mêmes couleurs de rareté que l’équipement, en attendant Codex. */
+.vh .controls .warning,.vh .controls .warning:has(span:not(:empty)){position:absolute;top:auto;bottom:calc(100% + 100px);left:4px;right:4px;border-radius:8px;box-shadow:0 2px 12px #000}.vh .tasks{min-height:60px}.vh .tasks .grow{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vh .float{width:max-content;overflow-wrap:normal;text-wrap:balance}.vh .rare2{border-color:#82cafd}.vh .rare3{border-color:#d397ff}.vh .rare4{border-color:#ffb13b;box-shadow:inset 0 0 26px #ffb83b40,0 0 9px #ffc65a66}</style></head><body><div id="app"></div>
 <script>globalThis.VeilleursImages=new Set([]);</script>
 <script>// Les Veilleurs, règles v2 : tout ce qui se règle est ici. Aucun calcul, aucune page. À charger avant moteur.js.
 globalThis.VeilleursDonnees = (() => {
   // --- Niveaux ---------------------------------------------------------------------------------------------
   const levels = { max: 60, first: 40, grow: 1.13, fight: 6, craft: 12, fade: 10, least: 5 }; // XP du niveau n au suivant : first × grow^(n-1). fight, craft : écart de niveau toléré, puis -fade % d'XP par niveau de trop
   // Essai accéléré : ces trois nombres sont à ramener vers 1 pour une vraie sortie.
-  const pace = { combatXp: 2, craftXp: 4.5, luck: 2 };
+  const pace = { combatXp: 1.8, craftXp: 4.5, luck: 2 };
 
   // open : nombre de gardiens de monde à vaincre. perk : ce que chaque tranche de 10 niveaux apporte à l'aventurier.
   const skills = {
@@ -1130,6 +1130,8 @@ globalThis.VeilleursDonnees = (() => {
     eternel: { name: "Anneau du serment éternel", icon: "l-eternel", slot: 5, cls: null, skill: "jewel", need: 52, mods: { oath: 25 }, text: "Les passifs de combat de ton équipe sont 25 % plus forts.", lore: "Il n’a pas de début. On a vérifié.", cost: { bar4: 6, diamond2: 1, gem2: 8, eclat: 14 } },
   };
 
+  // Une seule échelle pour tout le jeu, compagnons (rarity 1 à 4) et équipement (quality 0 à 3).
+  const rarities = ["Commun", "Rare", "Unique", "Légendaire"];
   // --- Personnages : un passif de combat et un talent de métier chacun, tous différents. [valeur à 1 étoile, gain par étoile] ---
   const factions = [{ name: "Ordre", text: "+10 % de défense", mods: { defPct: 10 }, icon: "camp-empire" }, { name: "Primordiaux", text: "+8 % de vitesse", mods: { spd: 8 }, icon: "camp-sylvestres" }, { name: "Corruption", text: "+8 % d’attaque", mods: { atkPct: 8 }, icon: "camp-demons" }];
   const hero = (name, faction, rarity, passive, talent) => ({ name, faction, rarity, passive: { name: passive[0], text: passive[1], mod: passive[2], value: passive[3], step: passive[4] }, talent: { name: talent[0], text: talent[1], mod: talent[2], value: talent[3], step: talent[4] } });
@@ -1145,9 +1147,9 @@ globalThis.VeilleursDonnees = (() => {
     nox: hero("Nox", 2, 2, ["Moisson", "Ta technique se charge {n} % plus vite.", "tech", 25, 8], ["Érudit", "La maîtrise monte {n} % plus vite.", "mastery", 25, 10]),
     maelle: hero("Maëlle", 1, 2, ["Œil de faucon", "+{n} % de coups critiques.", "crit", 8, 2], ["Forestière", "{n} % de chances de couper deux bois.", "double_wood", 10, 4]),
     ignes: hero("Ignès", 1, 2, ["Brasier", "Tes frappes brûlent : {n} % de ton attaque sur 3 s.", "burn", 24, 6], ["Souffleuse", "La forge travaille {n} % plus vite.", "speed_forge", 10, 4]),
-    varek: hero("Varek", 2, 3, ["Vampire", "Te rend {n} % des dégâts infligés.", "leech", 8, 1.5], ["Chasseur", "+{n} % de chances d’obtenir une dépouille.", "mats", 15, 6]),
-    sora: hero("Sora", 0, 3, ["Tueuse de titans", "+{n} % de dégâts contre les gardiens.", "boss", 18, 5], ["Meneuse", "+{n} % d’expérience de combat.", "combatXp", 10, 3]),
-    azra: hero("Azra", 2, 3, ["Pacte", "+{n} % d’attaque, mais 8 % de PV en moins.", "pact", 15, 3], ["Tailleuse", "La couture va {n} % plus vite.", "speed_sew", 10, 4]),
+    varek: hero("Varek", 2, 4, ["Vampire", "Te rend {n} % des dégâts infligés.", "leech", 8, 1.5], ["Chasseur", "+{n} % de chances d’obtenir une dépouille.", "mats", 15, 6]),
+    sora: hero("Sora", 0, 4, ["Tueuse de titans", "+{n} % de dégâts contre les gardiens.", "boss", 18, 5], ["Meneuse", "+{n} % d’expérience de combat.", "combatXp", 10, 3]),
+    azra: hero("Azra", 2, 4, ["Pacte", "+{n} % d’attaque, mais 8 % de PV en moins.", "pact", 15, 3], ["Tailleuse", "La couture va {n} % plus vite.", "speed_sew", 10, 4]),
     lothaire: hero("Lothaire", 0, 3, ["Serment d’acier", "Un bouclier de {n} % de tes PV face à chaque ennemi.", "shield", 8, 2], ["Contremaître", "La mine va {n} % plus vite.", "speed_mine", 10, 4]),
     solene: hero("Solène", 0, 3, ["Clarté", "+{n} points de précision.", "acc", 12, 3], ["Préceptrice", "+{n} % d’expérience de métier.", "craftXp", 10, 3]),
     vesper: hero("Vesper", 2, 3, ["Pas de l’ombre", "{n} % de chances d’esquiver un coup.", "dodge", 7, 2], ["Joaillière", "{n} % de chances de tailler deux gemmes.", "double_jewel", 10, 4]),
@@ -1167,8 +1169,18 @@ globalThis.VeilleursDonnees = (() => {
     link("sora", "lothaire", "Avant-garde", { boss: 8, shield: 5 }), link("azra", "varek", "Pacte écarlate", { atkPct: 8, leech: 1 }), link("azra", "kael", "Double fond", { burn: 12, critDmg: 15 }), link("nox", "vesper", "Nuit sans lune", { tech: 15, dodge: 3 }), link("ignes", "solene", "Flamme claire", { atkPct: 5, craftXp: 8 }),
   ];
   const avatars = ["aldric", "elise", "brom"];
-  const stars = { max: 6, shards: [8, 12, 20] }; // Un exemplaire de plus donne une étoile. shards : fragments pour un exemplaire, par rareté.
-  const summon = { epic: 30, legend: 10, pity: 20, gold: 600, grow: 1.2, drop: 0.3, bossDrop: 4 }; // drop : % de chances de parchemin par victoire, avant l'accélération.
+  // Le don de l'aventurier choisi : lui seul l'a, jamais un compagnon. Il grandit après 3 puis 7 gardiens. kit : ce qu'il a en poche au départ.
+  const origins = {
+    aldric: { name: "La Muraille", role: "Combat", best: "Idéal pour vaincre les gardiens.", kit: { ration: 10 }, steps: [
+      [0, { revive: 25, defPct: 8 }, "Se relève une fois par adversaire, avec {revive} % de ses PV. +{defPct} % de défense."], [3, { hpPct: 12 }, "+{hpPct} % de PV."], [7, { boss: 15 }, "+{boss} % de dégâts contre les gardiens."]] },
+    elise: { name: "La Guérisseuse", role: "Endurance", best: "Idéale pour les longues absences.", kit: { dish1: 8 }, steps: [
+      [0, { regen: 0.5, heal: 20 }, "Regagne {regen} % de ses PV par seconde en combat. +{heal} % sur tous les soins."], [3, { potion: 50 }, "Potions et festins durent {potion} % de plus."], [7, { overheal: 40 }, "{overheal} % de chaque soin devient aussi un bouclier."]] },
+    brom: { name: "Le Maître d’œuvre", role: "Métiers", best: "Idéal pour fabriquer et s’équiper vite.", kit: { ore1: 12 }, steps: [
+      [0, { craftSpd: 12, craftRank: 1 }, "Tous les métiers vont {craftSpd} % plus vite. Chaque pièce fabriquée sort avec {craftRank} rang de plus."], [3, { doubleAll: 6 }, "{doubleAll} % de chances de tout produire en double."], [7, { labor: 12 }, "+{labor} % d’attaque tant qu’un métier travaille."]] },
+  };
+  const swap = 5000; // Or pour changer d'aventurier en cours de partie, multiplié à chaque fois. Le premier changement est offert.
+  const stars = { max: 6, shards: [8, 12, 16, 20] }; // Un exemplaire de plus donne une étoile. shards : fragments pour un exemplaire, par rareté.
+  const summon = { odds: [55, 30, 11, 4], pity: 20, batch: 10, gold: 600, grow: 1.2, drop: 0.3, bossDrop: 4 }; // drop : % de chances de parchemin par victoire, avant l'accélération.
 
   // --- Ennemis ---------------------------------------------------------------------------------------------------
   // cls : sa classe dans le triangle. Les nombres multiplient les valeurs de base de son niveau. f : nom féminin.
@@ -1194,7 +1206,7 @@ globalThis.VeilleursDonnees = (() => {
     kinds: [["enragé", "enragée", { ms: 0.65, atk: 1.05, hp: 1.6 }], ["colossal", "colossale", { hp: 3, atk: 1.1 }], ["cuirassé", "cuirassée", { hp: 1.6, def: 2.2 }], ["maudit", "maudite", { hp: 1.8, burn: 40 }]],
   };
   // unique : [relique, victoires garanties]. gear, foeGear : % de chances d'équipement, avant l'accélération.
-  const boss = { hp: 5.5, atk: 1.15, def: 1.15, ms: 2800, every: 4, windup: 2600, heavy: 2.1, broken: 3000, xp: 7, gold: 8, kills: 5, unique: [[5, 10], [2, 25]], gear: 10, foeGear: 0.25 };
+  const boss = { hp: 6, atk: 1.15, def: 1.15, ms: 2800, every: 4, windup: 2600, heavy: 2.1, broken: 3000, xp: 7, gold: 8, kills: 5, unique: [[5, 10], [2, 25]], gear: 10, foeGear: 0.25 };
   const shards = { level: 35, elite: 35, boss: 20, gem: 30 }; // gem : % de chances d'une gemme brute sur une élite ou un gardien. Éclats primordiaux : % de chances sur une élite et sur un gardien, à partir de ce niveau
   // Mondes : level du premier ennemi, le suivant a 2 niveaux de plus, le gardien 4.
   const world = (name, line, level, foes, key, bossName, cls, unique, charge) => ({ name, line, level, foes, boss: { key, name: bossName, cls, unique, charge } });
@@ -1249,7 +1261,7 @@ globalThis.VeilleursDonnees = (() => {
     ["lingot", "Fonds 4 lingots de fer", "À la Forge : deux minerais donnent un lingot.", "metiers", ["made", "bar1", 4], { gold: 30 }],
     ["crocs", "Bats 6 molosses de suie", "Leurs crocs tiendront ta première arme.", "combat", ["kill", "hound", 6], { ration: 5 }],
     ["arme", "Fabrique ta première arme", "Hache : tu encaisses. Arc : tu vas vite. Bâton : tu frappes fort. L’arme fait la classe.", "metiers", ["armed"], { scroll: 1 }],
-    ["appel", "Appelle un compagnon", "Un parchemin amène un compagnon. Le premier est épique.", "compagnons", ["calls", 1], { gold: 40 }],
+    ["appel", "Appelle un compagnon", "Un parchemin amène un compagnon. Le premier est rare.", "compagnons", ["calls", 1], { gold: 40 }],
     ["equipe", "Place un compagnon à tes côtés", "Chacun a son passif de combat et son talent de métier.", "compagnons", ["team", 1], { ration: 5 }],
     ["piece", "Fabrique une deuxième pièce", "Chaque ensemble a des bonus à 2, 4 et 6 pièces.", "metiers", ["forged", 2], { gold: 60 }],
     ["colosse", "Bats le Colosse de fer", "Sa quatrième attaque est chargée : ta technique la brise.", "combat", ["bosses", 1], { scroll: 1, gold: 60 }],
@@ -1266,7 +1278,7 @@ globalThis.VeilleursDonnees = (() => {
     ["donjon", "Vide un donjon", "Cinq ennemis, un gardien, un coffre.", "donjons", ["caves", 1], { scroll: 1 }],
     ["quatre", "Réunis 4 pièces d’un même ensemble", "Deux bonus d’ensemble s’ajoutent.", "heros", ["set", 4], { scroll: 1 }],
     ["trois", "Monte un compagnon à 3 étoiles", "Un exemplaire de plus, une étoile de plus.", "compagnons", ["star", 3], { scroll: 1 }],
-    ["relique", "Porte une relique de gardien", "Dix victoires au plus sur le même gardien.", "heros", ["unique", 1], { scroll: 1 }],
+    ["relique", "Porte un objet unique de gardien", "Dix victoires au plus sur le même gardien.", "heros", ["unique", 1], { scroll: 1 }],
     ["six", "Réunis un ensemble complet", "Le bonus à 6 pièces change ta façon de frapper.", "heros", ["set", 6], { scroll: 1, gem2: 1 }],
     ["monde7", "Ouvre l’Arbre-monde", "L’équipement de rang III commence ici.", "combat", ["bosses", 6], { scroll: 1 }],
     ["tresor", "Trouve un trésor de métier", "Un par métier. Il faut travailler longtemps.", "metiers", ["treasures", 1], { scroll: 1 }],
@@ -1278,7 +1290,7 @@ globalThis.VeilleursDonnees = (() => {
     ["profondeur", "Vide un donjon à la profondeur 10", "Chaque profondeur est plus dure et mieux payée.", "donjons", ["depth", 10], { scroll: 3 }],
   ].map(([id, text, hint, page, test, prize]) => ({ id, text, hint, page, test, prize }));
 
-  return { levels, pace, skills, items, kinds, heals, potions, potionFights, actions, gems, sockets, finds, mastery, tools, toolSpeed, treasures, treasureHours, classes, bare, start, triangle, postures, slots, tiers, makeshift, makeshiftCost, families, base, trait, bars, mats, ranks, gearNeed, uniques, legends, factions, heroes, lines, links, avatars, stars, summon, foes, bestiary, elites, boss, shards, worlds, chapters, caves, contracts, orders, rest, goals };
+  return { levels, pace, skills, items, kinds, heals, potions, potionFights, actions, gems, sockets, finds, mastery, tools, toolSpeed, treasures, treasureHours, classes, bare, start, triangle, postures, slots, tiers, makeshift, makeshiftCost, families, base, trait, bars, mats, ranks, gearNeed, uniques, legends, factions, rarities, heroes, lines, links, avatars, origins, swap, stars, summon, foes, bestiary, elites, boss, shards, worlds, chapters, caves, contracts, orders, rest, goals };
 })();
 </script>
 <script>// Les Veilleurs, règles v2. Ni page, ni stockage, ni horloge : la page passe les secondes écoulées à tick().
@@ -1302,7 +1314,7 @@ globalThis.VeilleursClaude = (() => {
 
   // --- Pièces d'équipement -------------------------------------------------------------------------------------
   // quality : 0 de fortune, 1 ensemble, 2 relique (trouvée), 3 légendaire (forgé).
-  const PIECES = {}, QUALITY = ["De fortune", "Ensemble", "Relique", "Légendaire"];
+  const PIECES = {};
   const addPiece = (id, p) => (PIECES[id] = { id, icon: id, family: null, cls: null, mods: {}, trait: {}, boost: 1, text: "", lore: "", quality: 1, maxRank: D.ranks.max, ...p });
   for (const [id, w] of Object.entries(D.makeshift)) addPiece(id, { name: w.name, slot: 0, tier: 0, cls: w.cls, lore: w.lore, quality: 0, maxRank: D.ranks.fortune });
   for (const [fam, f] of Object.entries(families)) (f.at ?? [0, 1, 2, 3, 4, 5]).forEach((slot, i) => {
@@ -1338,8 +1350,9 @@ globalThis.VeilleursClaude = (() => {
   const ownsSet = (s, fam) => slots.every((x) => !PIECES[fam + "-" + x.key] || s.gear[fam + "-" + x.key]);
   const showcase = (s) => Object.keys(families).filter((fam) => ownsSet(s, fam));
   const armed = (s) => Object.keys(s.gear).some((id) => !PIECES[id].slot);
+  const gifts = (s, id = s.avatar) => D.origins[id].steps.filter(([at]) => won(s) >= at);
   function sources(s) {
-    const list = [], worn = s.outfits[s.cls].filter(Boolean), special = (k) => worn.reduce((n, id) => n + sum(PIECES[id].mods, k), 0), oath = 1 + special("oath") / 100;
+    const list = gifts(s).map(([, mods]) => ["Don · " + D.origins[s.avatar].name, mods]), worn = s.outfits[s.cls].filter(Boolean), special = (k) => worn.reduce((n, id) => n + sum(PIECES[id].mods, k), 0), oath = 1 + special("oath") / 100;
     for (const id of crew(s)) {
       const h = heroes[id], st = starsOf(s, id), n = power(h.passive, st) * oath;
       list.push([h.name + " · " + h.passive.name, h.passive.mod === "pact" ? { atkPct: n, hpPct: -8 } : { [h.passive.mod]: n }], [h.name + " · " + h.talent.name, { [h.talent.mod]: power(h.talent, st) }]);
@@ -1395,7 +1408,7 @@ globalThis.VeilleursClaude = (() => {
     bosses: worlds.map(() => 0), worldKills: worlds.map(() => 0), kills: {}, total: 0, falls: 0, losses: 0, elites: 0, relicPity: {},
     caves: { relics: 1, scrolls: 1, gold: 1, xp: 1, arena: 1 }, cleared: 0, arena: 0, relicSet: "ember", contract: null, contracts: 0, orders: [], delivered: 0,
     craft: null, made: {}, mastery: {}, forged: 0, notebook: false, errands: [], work: {}, treasures: {}, tools: Object.fromEntries(CRAFTS.map((k) => [k, 0])), caravan: false,
-    goal: 0, log: [], seed: 1, rest: 0, breath: 1000,
+    goal: 0, log: [], seed: 1, rest: 0, breath: 1000, kit: false, swaps: 0,
   });
   function create() {
     const s = { ...base(), seed: Math.floor(Math.random() * 4294967296) };
@@ -1463,19 +1476,19 @@ globalThis.VeilleursClaude = (() => {
     const g = (s.gear[id] ??= { n: 0, r: 0 });
     g.n++;
     if (g.n === 1) dirty(s); // Un ensemble complet compte même au fond du sac.
-    tell("gear", { id, first: g.n === 1 });
-    say(s, `${["Fabriqué", "Trouvé", "Relique", "Légendaire"][PIECES[id].quality]} : ${PIECES[id].name}.`);
+    tell("gear", { id, first: g.n === 1, rarity: PIECES[id].quality + 1 });
+    say(s, `${["Fabriqué", "Trouvé", "Unique", "Légendaire"][PIECES[id].quality]} : ${PIECES[id].name}.`);
   }
   function addHero(s, id) {
     const st = starsOf(s, id);
     if (st >= D.stars.max) {
-      tell("shards", { id, target: s.target, n: 2 * heroes[id].rarity });
+      tell("shards", { id, target: s.target, n: 2 * heroes[id].rarity, rarity: heroes[id].rarity });
       return addShards(s, 2 * heroes[id].rarity);
     }
     s.heroes[id] = st + 1;
     dirty(s);
     say(s, st ? `${heroes[id].name} passe à ${st + 1} étoiles.` : `${heroes[id].name} te rejoint.`);
-    tell("hero", { id, stars: st + 1 });
+    tell("hero", { id, stars: st + 1, first: !st, rarity: heroes[id].rarity });
   }
   const shardNeed = (id) => D.stars.shards[heroes[id].rarity - 1];
   function addShards(s, n) {
@@ -1808,7 +1821,7 @@ globalThis.VeilleursClaude = (() => {
     s.craft = { id: a.id, left: timeOf(s, a), total: 0 };
     s.craft.total = s.craft.left;
   }
-  const craftRank = (s, a) => (PIECES[a.id].tier ? clamp(Math.floor((lvl(s, a.skill) - a.need) / D.ranks.craft), 0, D.ranks.craftMax) : 0);
+  const craftRank = (s, a) => Math.min(PIECES[a.id].maxRank, (PIECES[a.id].tier ? clamp(Math.floor((lvl(s, a.skill) - a.need) / D.ranks.craft), 0, D.ranks.craftMax) : 0) + sum(sheet(s), "craftRank"));
   function finish(s) {
     let a = actionOf(s.craft.id);
     const m = sheet(s), n = lucky(s, doubleOf(s, a)) ? 2 : 1;
@@ -2039,18 +2052,23 @@ globalThis.VeilleursClaude = (() => {
     }
   };
   const goalWhy = (s) => { const g = D.goals[s.goal]; if (!g) return "Tous les objectifs sont remplis."; const [n, of] = goalValue(s, g.test); return n >= of ? "" : `${nb(Math.min(n, of))} / ${nb(of)}`; };
+  const swapCost = (s) => (s.total ? D.swap * s.swaps : 0);
   const actions = {
     profile: [(s, a) => {
       const name = String(a?.name ?? s.name).trim();
       if (!name || [...name].length > 16 || /[<>&"\p{C}]/u.test(name)) return "Choisis un nom de 1 à 16 caractères, sans < > & ni guillemets.";
       if (!D.avatars.includes(a?.avatar ?? s.avatar)) return "Personnage inconnu.";
-      return whole(a?.faction ?? s.faction, 3) ? inCave(s) : "Faction inconnue.";
+      if (!whole(a?.faction ?? s.faction, 3)) return "Faction inconnue.";
+      return inCave(s) || ((a?.avatar ?? s.avatar) === s.avatar ? "" : lacking(s, { gold: swapCost(s) }));
     }, (s, a) => {
+      if (s.total && (a.avatar ?? s.avatar) !== s.avatar) s.gold -= swapCost(s), s.swaps++;
       s.name = String(a.name ?? s.name).trim();
       s.avatar = a.avatar ?? s.avatar;
       s.faction = a.faction ?? s.faction;
       s.heroes[s.avatar] ??= 1;
       s.team = s.team.filter((id) => id !== s.avatar);
+      if (!s.kit && !s.total) pay(s, D.origins[s.avatar].kit, 1);
+      s.kit = true;
       changed(s);
     }],
     cls: [(s, n) => (!whole(n, 3) ? "Classe inconnue." : inCave(s) || ((n === s.cls && armed(s)) || weaponFor(s, n) ? "" : `Fabrique d’abord une arme d${n === 1 ? "’Archer" : "e " + classes[n].name}.`)), (s, n) => {
@@ -2136,14 +2154,20 @@ globalThis.VeilleursClaude = (() => {
       changed(s);
     }],
     target: [(s, id) => (typeof id !== "string" || !Object.hasOwn(heroes, id) ? "Compagnon inconnu." : starsOf(s, id) >= D.stars.max ? "Déjà à 6 étoiles." : ""), (s, id) => (s.target = id)],
-    summon: [(s) => (have(s, "scroll") ? "" : "Aucun parchemin."), (s) => {
-      give(s, "scroll", -1);
-      const roll = random(s) * 100, first = !s.calls;
-      s.calls++;
-      s.pity++;
-      const rarity = first ? 2 : s.pity >= D.summon.pity || roll < D.summon.legend ? 3 : roll < D.summon.legend + D.summon.epic ? 2 : 1;
-      if (rarity === 3) s.pity = 0;
-      addHero(s, among(s, Object.keys(heroes).filter((id) => heroes[id].rarity === rarity && id !== s.avatar)));
+    // n : plusieurs appels d'un coup, dix au plus.
+    summon: [(s, n = 1) => (!n || !whole(n, D.summon.batch + 1) ? "Nombre d’appels inconnu." : have(s, "scroll") >= n ? "" : n > 1 ? `Il te faut ${n} parchemins.` : "Aucun parchemin."), (s, n = 1) => {
+      while (n--) {
+        give(s, "scroll", -1);
+        let roll = random(s) * 100, rarity = 4;
+        const first = !s.calls;
+        s.calls++;
+        s.pity++;
+        while (rarity > 1 && (roll -= D.summon.odds[rarity - 1]) >= 0) rarity--;
+        if (first) rarity = 2;
+        else if (s.pity >= D.summon.pity) rarity = 4;
+        if (rarity === 4) s.pity = 0;
+        addHero(s, among(s, Object.keys(heroes).filter((id) => heroes[id].rarity === rarity && id !== s.avatar)));
+      }
     }],
     contract: [(s) => (won(s) < D.contracts.open ? `S’ouvre après : ${worlds[D.contracts.open - 1].boss.name}.` : s.contract ? lacking(s, { gold: 100 }) : ""), (s) => (s.contract && (s.gold -= 100), newContract(s))],
     deliver: [(s, i) => (whole(i, s.orders.length) ? lacking(s, { [s.orders[i].id]: s.orders[i].n }) : "Commande inconnue."), (s, i) => {
@@ -2220,7 +2244,7 @@ globalThis.VeilleursClaude = (() => {
     killHeal: "% des PV rendus par victoire", revive: "% des PV au relèvement", dodge: "% d’esquive", guard: "% de dégâts évités", regen: "% des PV par seconde", execute: "% de dégâts sous 35 % des PV adverses", tech: "% de charge de technique", boss: "% de dégâts contre les gardiens",
     opener: "% de dégâts à la première frappe", streak: "% d’attaque par victoire d’affilée (15 victoires au plus)", vigor: "% de dégâts tant que l’ennemi a plus de la moitié de ses PV", lastStand: "% de dégâts reçus en moins sous la moitié de tes PV", techHeal: "% des PV rendus par technique", techBurn: "% d’attaque en brûlure par technique", twice: "% de chances de frapper deux fois", riposte: "% de riposte après une esquive", greed: "% d’attaque au plus, selon ton or", overheal: "% de chaque soin aussi en bouclier", critTech: "% de charge de technique par critique", stun: "% de chances de figer l’ennemi",
     fury: "% de dégâts au plus bas de tes PV", fifth: "% de dégâts toutes les cinq frappes", defToAtk: "% de la défense en attaque", shield: "% des PV en bouclier", oath: "% sur les passifs d’équipe", labor: "% d’attaque quand un métier travaille",
-    gold: "% d’or", mats: "% de dépouilles", elite: "% d’ennemis d’élite", hunt: "% de prises doubles en contrat", gems: "% de gemmes trouvées", craftSpd: "% de vitesse de métier", doubleAll: "% de chances de production double", mastery: "% de maîtrise", potion: "% de durée des potions et festins", rankCost: "% de moins pour renforcer", keep_forge: "% de matériaux épargnés à la forge",
+    gold: "% d’or", mats: "% de dépouilles", elite: "% d’ennemis d’élite", hunt: "% de prises doubles en contrat", gems: "% de gemmes trouvées", craftSpd: "% de vitesse de métier", doubleAll: "% de chances de production double", mastery: "% de maîtrise", potion: "% de durée des potions et festins", rankCost: "% de moins pour renforcer", keep_forge: "% de matériaux épargnés à la forge", craftRank: "rang sur chaque pièce fabriquée",
   }, PLAIN = { even: "Plus aucun désavantage de classe", factions: "Bonus des trois factions" };
   const labelOf = (k) => LABELS[k] ?? (k.startsWith("double_") ? "% de chances de double en " : "% de vitesse en ") + skills[k.split("_")[1]].name;
   const describe = (mods) => Object.entries(mods).map(([k, n]) => PLAIN[k] ?? `${n > 0 ? "+" : "−"}${dec(Math.abs(n))}${labelOf(k)[0] === "%" ? "\u00a0" : " "}${labelOf(k)}`);
@@ -2252,7 +2276,7 @@ globalThis.VeilleursClaude = (() => {
   function pieceView(s, id) {
     const p = PIECES[id], g = s.gear[id] ?? { n: 0, r: 0 }, fam = p.family && families[p.family];
     const g0 = g.g ?? [], count = socketsOf(id);
-    return { id, name: p.name, icon: p.icon, slot: p.slot, tier: p.tier, tierName: D.tiers[p.tier], quality: p.quality, qualityName: QUALITY[p.quality], unique: !!p.unique, legend: !!p.legend, family: p.family, familyName: fam?.name ?? null, owned: g.n, rank: g.r, maxRank: p.maxRank, worn: s.outfits[s.cls][p.slot] === id, stats: describe(pieceStats(id, g.r)), effect: p.text, lore: p.lore, need: D.gearNeed[p.tier], gems: Array.from({ length: count }, (_, i) => (g0[i] ? { id: g0[i], icon: g0[i], name: nameOf(g0[i]), text: describe(gemMods(g0[i])).join(", ") } : null)) };
+    return { id, name: p.name, icon: p.icon, slot: p.slot, tier: p.tier, tierName: D.tiers[p.tier], quality: p.quality, qualityName: D.rarities[p.quality], rarity: p.quality + 1, unique: !!p.unique, legend: !!p.legend, family: p.family, familyName: fam?.name ?? null, owned: g.n, rank: g.r, maxRank: p.maxRank, worn: s.outfits[s.cls][p.slot] === id, stats: describe(pieceStats(id, g.r)), effect: p.text, lore: p.lore, need: D.gearNeed[p.tier], gems: Array.from({ length: count }, (_, i) => (g0[i] ? { id: g0[i], icon: g0[i], name: nameOf(g0[i]), text: describe(gemMods(g0[i])).join(", ") } : null)) };
   }
   const STATS = [["atk", "Attaque"], ["def", "Défense"], ["hp", "PV"], ["acc", "Précision", " %"], ["crit", "Critique", " %"], ["critDmg", "Dégâts critiques", " %"], ["ms", "Une frappe toutes les", " s"]];
   const statsOf = (m) => STATS.map(([k, name, unit = ""]) => ({ id: k, name, unit, value: k === "ms" ? Math.round(m[k] / 10) / 100 : m[k] }));
@@ -2270,7 +2294,7 @@ globalThis.VeilleursClaude = (() => {
   function heroView(s, id) {
     const h = heroes[id], st = starsOf(s, id), full = st >= D.stars.max;
     return {
-      id, name: h.name, faction: h.faction, factionName: D.factions[h.faction].name, rarity: h.rarity, rarityName: ["Rare", "Épique", "Légendaire"][h.rarity - 1], stars: st, owned: st > 0, avatar: s.avatar === id, active: s.team.includes(id),
+      id, name: h.name, faction: h.faction, factionName: D.factions[h.faction].name, rarity: h.rarity, rarityName: D.rarities[h.rarity - 1], stars: st, owned: st > 0, avatar: s.avatar === id, active: s.team.includes(id),
       line: D.lines[id], links: D.links.filter((x) => x.pair.includes(id)).map((x) => { const other = x.pair.find((y) => y !== id); return { id: other, name: x.name, withName: heroes[other].name, owned: !!starsOf(s, other), text: describe(x.mods).join(", "), on: linksOf(s).includes(x) }; }),
       passive: fill(h.passive, st), talent: fill(h.talent, st), next: full || !st ? null : { stars: st + 1, passive: fill(h.passive, st + 1).text, talent: fill(h.talent, st + 1).text },
       shards: s.shards[id] ?? 0, shardNeed: shardNeed(id), targeted: s.target === id, aim: button(s, "target", id),
@@ -2291,11 +2315,26 @@ globalThis.VeilleursClaude = (() => {
       current: JSON.stringify(cleanPlace(s.place)) === JSON.stringify(cleanPlace(place)), button: button(s, "go", place),
     };
   }
+  // Où un objectif emmène, et le bouton qui l'avance tout de suite s'il y en a un.
+  function goalStep(s, g) {
+    const [what, a] = g.test, skill = what === "made" ? byId[a].skill : what === "skillMade" ? a : what === "armed" ? "forge" : null, boss = what === "bosses" && worlds[a - 1];
+    const now = what === "made" ? ["Lancer", button(s, "craft", a)] : what === "kill" ? ["Chasser", button(s, "go", huntPlace(s, a))] : what === "kills" && !s.fight ? ["Combattre", button(s, "fight")] : boss ? ["Défier", button(s, "go", { kind: "world", w: a - 1, i: boss.foes.length })] : what === "calls" ? ["Invoquer", button(s, "summon")] : null;
+    return { go: skill ? { page: "metier", arg: skill } : { page: g.page }, step: now && { label: now[0], ...now[1] } };
+  }
+  // Les quêtes suivies, trois au plus : l'objectif, le contrat, la commande la plus avancée.
+  function questsView(s) {
+    const g = goalView(s), c = s.contract && pages.contrats(s).contract, o = s.orders.map((x, i) => ({ ...x, i, have: have(s, x.id) })).sort((x, y) => y.have / y.n - x.have / x.n)[0], line = (kind, name, icon, text, n, of, go, step) => ({ kind, name, icon, text, n: Math.min(n, of), of, done: n >= of, go, step });
+    return [
+      g && line("objectif", "Objectif", { combat: "ui-campagne", metiers: "forge", heros: "ui-heros", compagnons: "ui-invocation", contrats: "contract", donjons: "ui-campagne", boutique: "gold" }[g.page], g.text, g.n, g.of, g.go, g.done ? { label: "Récupérer", ...g.button } : g.step),
+      c && line("contrat", "Contrat", c.icon, c.name, c.n, c.of, { page: "contrats" }, { label: "Chasser", ...c.go }),
+      o && line("commande", "Commande", o.id, nameOf(o.id), o.have, o.n, { page: "commandes" }, o.have >= o.n ? { label: "Livrer", ...button(s, "deliver", o.i) } : { label: "Fabriquer", ...button(s, "craft", o.id) }),
+    ].filter(Boolean);
+  }
   function goalView(s) {
     const g = D.goals[s.goal];
     if (!g) return null;
     const [n, of] = goalValue(s, g.test);
-    return { index: s.goal, count: D.goals.length, text: g.text, hint: g.hint, page: g.page, n: Math.min(n, of), of, done: n >= of, prize: Object.entries(g.prize).map(([id, k]) => ({ id, icon: id, name: nameOf(id), n: k })), button: button(s, "claim") };
+    return { ...goalStep(s, g), index: s.goal, count: D.goals.length, text: g.text, hint: g.hint, page: g.page, n: Math.min(n, of), of, done: n >= of, prize: Object.entries(g.prize).map(([id, k]) => ({ id, icon: id, name: nameOf(id), n: k })), button: button(s, "claim") };
   }
   // Toujours à l'écran : en-tête, combat, métier en cours, objectif, pastilles.
   function view(s) {
@@ -2311,7 +2350,7 @@ globalThis.VeilleursClaude = (() => {
         team: s.team.map((id) => ({ id, name: heroes[id].name, stars: starsOf(s, id), passive: fill(heroes[id].passive, starsOf(s, id)) })),
       },
       craft: a ? { id: a.id, icon: a.gear ? PIECES[a.id].icon : a.id, name: nameOf2(a.id), skill: a.skill, skillName: skills[a.skill].name, part: 1 - s.craft.left / s.craft.total, seconds: s.craft.total / 1000, have: a.gear ? s.gear[a.id]?.n ?? 0 : have(s, a.id), for: s.errands.length ? { id: s.errands[0].back, name: nameOf2(s.errands[0].back), icon: PIECES[s.errands[0].back]?.icon ?? s.errands[0].back } : null, bar: xpBar(s, a.skill), stop: button(s, "stopCraft") } : null,
-      goal: goalView(s), badges: { heros: best || (!!emptySocket(s) && !!bestGem(s)), commandes: s.orders.some((o) => have(s, o.id) >= o.n), metiers: !s.craft, compagnons: have(s, "scroll") > 0, combat: !f, objectif: !!D.goals[s.goal] && !goalWhy(s) }, log: s.log.slice(0, 1)[0] ?? "",
+      goal: goalView(s), quests: questsView(s), badges: { heros: best || (!!emptySocket(s) && !!bestGem(s)), commandes: s.orders.some((o) => have(s, o.id) >= o.n), metiers: !s.craft, compagnons: have(s, "scroll") > 0, combat: !f, objectif: !!D.goals[s.goal] && !goalWhy(s) }, log: s.log.slice(0, 1)[0] ?? "",
     };
   }
   const nextRank = (s, key, boss) => D.bestiary[boss ? "boss" : "foe"].find((n) => (s.kills[key] ?? 0) < n) ?? null;
@@ -2321,9 +2360,9 @@ globalThis.VeilleursClaude = (() => {
   }
   const pages = {
     heros: (s) => ({
-      name: s.name, avatar: heroView(s, s.avatar), level: heroLevel(s), stats: statsOf(sheet(s)), sources: sources(s).filter(([, m]) => Object.keys(m).length).map(([from, m]) => ({ from, text: describe(m).join(", ") })), skills: [...COMBAT, "guard", "life"].map((k) => xpBar(s, k)),
+      name: s.name, avatar: heroView(s, s.avatar), origin: originView(s, s.avatar), level: heroLevel(s), stats: statsOf(sheet(s)), sources: sources(s).filter(([, m]) => Object.keys(m).length).map(([from, m]) => ({ from, text: describe(m).join(", ") })), skills: [...COMBAT, "guard", "life"].map((k) => xpBar(s, k)),
       classes: classes.map((c, i) => ({ id: i, key: c.key, name: c.name, text: c.text, tech: moveAt(i, lvl(s, c.key)), nextTech: c.tech.ups.find((u) => lvl(s, c.key) < u.need) ?? null, level: lvl(s, c.key), active: s.cls === i && armed(s), button: button(s, "cls", i) })), postures: D.postures.map((p, i) => ({ id: i, name: p.name, text: p.text, active: s.posture === i, button: button(s, "posture", i) })),
-      slots: slots.map((x, i) => ({ id: i, key: x.key, name: x.name, piece: s.outfits[s.cls][i] && pieceView(s, s.outfits[s.cls][i]), choices: Object.keys(s.gear).filter((id) => PIECES[id].slot === i && s.gear[id].n > 0 && (PIECES[id].cls === null || PIECES[id].cls === s.cls)).sort((a, b) => score(s, b) - score(s, a)) })),
+      slots: slots.map((x, i) => ({ id: i, key: x.key, name: x.name, ...slotAdvice(s, i), piece: s.outfits[s.cls][i] && pieceView(s, s.outfits[s.cls][i]), choices: Object.keys(s.gear).filter((id) => PIECES[id].slot === i && s.gear[id].n > 0 && (PIECES[id].cls === null || PIECES[id].cls === s.cls)).sort((a, b) => score(s, b) - score(s, a)) })),
       sets: setView(s), factions: D.factions.map((x, i) => ({ id: i, name: x.name, icon: x.icon, text: x.text, on: s.faction === i || s.team.some((id) => heroes[id].faction === i) })), best: button(s, "best"),
     }),
     piece: (s, id) => (isGear(s, id) ? { ...pieceView(s, id), compare: tryOn(s, id), set: PIECES[id].family && setText(PIECES[id].family), sockets: socketView(s, id), equip: button(s, "equip", id), unequip: button(s, "unequip", PIECES[id].slot), rankUp: s.gear[id].r >= PIECES[id].maxRank ? null : { cost: priced(s, rankCost(s, id)), stats: describe(pieceStats(id, s.gear[id].r + 1)), button: button(s, "rank", id) }, melt: button(s, "melt", id) } : null),
@@ -2339,7 +2378,8 @@ globalThis.VeilleursClaude = (() => {
     },
     sac: (s) => ({ items: Object.keys(items).filter((id) => have(s, id)).map((id) => ({ id, icon: id, name: items[id][0], kind: D.kinds[items[id][1]], n: have(s, id), price: items[id][2], gem: isGem(id) ? describe(gemMods(id)).join(", ") : "", heal: D.heals[id] ?? 0, effect: D.potions[id] ? describe(D.potions[id]).join(", ") : isGem(id) ? "À sertir : " + describe(gemMods(id)).join(", ") : "", usedFor: Object.values(byId).filter((a) => a.cost[id] && !skillWhy(s, a.skill)).slice(0, 4).map((a) => nameOf2(a.id)) })), gear: Object.keys(s.gear).filter((id) => s.gear[id].n > 0).map((id) => pieceView(s, id)).sort((a, b) => b.tier - a.tier || a.slot - b.slot), total: Object.keys(PIECES).length }),
     provisions: (s) => ({ hp: s.hp, maxHp: sheet(s).hp, thresholds: [20, 40, 60].map((n) => ({ value: n, active: s.threshold === n, button: button(s, "threshold", n) })), meals: Object.keys(D.heals).map((id) => ({ id, icon: id, name: nameOf(id), n: have(s, id), heal: Math.round(D.heals[id] * (1 + sum(sheet(s), "heal") / 100)), chosen: s.meal === id, button: button(s, "meal", s.meal === id ? null : id) })), eat: button(s, "eat"), buy: [button(s, "buy", "ration"), button(s, "buy", "ration10")], autobuy: { on: s.shop, ...button(s, "autobuy") }, text: "Sous le seuil, ton aventurier mange seul : le plat choisi, sinon le meilleur, sinon une ration achetée 5 or si l’achat automatique est actif.", potions: Object.keys(D.potions).map((id) => { const k = drinkSlot(id), on = s[k].left > 0 && s[k].id === id, repeat = s[NEXT[k]] === id; return { id, icon: id, name: nameOf(id), kind: k, n: have(s, id), text: describe(D.potions[id]).join(", "), active: on, left: on ? s[k].left : 0, repeat, button: button(s, "potion", repeat ? (k === "feast" ? k : null) : id) }; }) }),
-    compagnons: (s) => ({ team: s.team.map((id) => heroView(s, id)), list: Object.keys(heroes).map((id) => heroView(s, id)), scrolls: have(s, "scroll"), summon: button(s, "summon"), odds: [["Rare", 100 - D.summon.epic - D.summon.legend], ["Épique", D.summon.epic], ["Légendaire", D.summon.legend]].map(([name, n]) => ({ name, percent: n })), pity: D.summon.pity - s.pity, first: !s.calls, target: heroView(s, s.target), factions: pages.heros(s).factions }),
+    // list : équipe, puis recrutés du plus rare au plus commun, puis à recruter, et l'aventurier en dernier. count ne compte que les compagnons.
+    compagnons: (s) => ({ team: s.team.map((id) => heroView(s, id)), list: Object.keys(heroes).map((id) => heroView(s, id)).sort((a, b) => a.avatar - b.avatar || b.active - a.active || b.owned - a.owned || (a.owned ? b.rarity - a.rarity || b.stars - a.stars : a.rarity - b.rarity)), count: countView(s), scrolls: have(s, "scroll"), summon: button(s, "summon"), summonMany: have(s, "scroll") > 1 ? { n: Math.min(D.summon.batch, have(s, "scroll")), ...button(s, "summon", Math.min(D.summon.batch, have(s, "scroll"))) } : null, odds: D.summon.odds.map((n, i) => ({ rarity: i + 1, name: D.rarities[i], percent: n })), pity: D.summon.pity - s.pity, first: !s.calls, target: heroView(s, s.target), factions: pages.heros(s).factions }),
     mondes: (s) => worlds.map((w, i) => { const why = placeWhy(s, { kind: "world", w: i, i: 0 }); return { id: i, name: w.name, line: s.bosses[i] ? w.after : w.line, land: i, level: w.level, open: !why, why, beaten: s.bosses[i] > 0, kills: s.worldKills[i], targets: why ? [] : [...w.foes, w.boss.key].map((_, j) => targetView(s, { kind: "world", w: i, i: j })) }; }),
     donjons: (s) => Object.entries(caves).map(([key, c]) => { const why = placeWhy(s, { kind: "cave", key, depth: 1 }); return { id: key, name: c.name, land: c.land, rule: c.rule, reward: c.reward, open: !why, why, depth: s.caves[key], target: why ? null : targetView(s, { kind: "cave", key, depth: s.caves[key] }), previous: why || s.caves[key] < 2 ? null : targetView(s, { kind: "cave", key, depth: s.caves[key] - 1 }), sets: key === "relics" && !why ? caveSets.map((id) => ({ id, name: families[id].name, clsName: classes[families[id].cls].name, tier: families[id].tier, owned: slots.filter((x) => s.gear[id + "-" + x.key]).length, chosen: s.relicSet === id, button: button(s, "relicSet", id) })) : [] }; }),
     contrats: (s) => ({ open: won(s) >= D.contracts.open, done: s.contracts, contract: s.contract && { kind: s.contract.kind ?? "foe", foe: s.contract.foe, icon: "m-" + s.contract.foe, name: s.contract.kind === "elite" ? "Ennemis d’élite" : s.contract.kind === "boss" ? worlds[s.contract.w].boss.name : foes[s.contract.foe].name, world: worlds[s.contract.w].name, n: s.contract.total - s.contract.left, of: s.contract.total, gold: contractGold(s.contract), shards: contractShards(s.contract), scroll: (s.contracts + 1) % D.contracts.scroll === 0, go: button(s, "go", { kind: "world", w: s.contract.w, i: s.contract.kind === "boss" ? worlds[s.contract.w].foes.length : worlds[s.contract.w].foes.indexOf(s.contract.foe) }) }, change: button(s, "contract"), changeCost: s.contract ? 100 : 0, target: heroView(s, s.target) }),
@@ -2351,12 +2391,77 @@ globalThis.VeilleursClaude = (() => {
     const g = s.gear[id]?.g ?? [], stock = Object.keys(D.gems).flatMap((k) => [3, 2, 1].map((n) => k + n)).filter((x) => have(s, x));
     return Array.from({ length: socketsOf(id) }, (_, at) => ({ at, gem: g[at] ? { id: g[at], icon: g[at], name: nameOf(g[at]), text: describe(gemMods(g[at])).join(", ") } : null, remove: g[at] ? button(s, "unsocket", { piece: id, at }) : null, choices: stock.map((gem) => ({ id: gem, icon: gem, name: nameOf(gem), n: have(s, gem), text: describe(gemMods(gem)).join(", "), button: button(s, "socket", { piece: id, at, gem }) })) }));
   }
+  function countView(s) {
+    const all = Object.keys(heroes).filter((id) => id !== s.avatar), mine = all.filter((id) => starsOf(s, id));
+    return { owned: mine.length, of: all.length, stars: mine.reduce((n, id) => n + starsOf(s, id), 0), starsOf: all.length * D.stars.max, rarities: D.rarities.map((name, i) => { const some = all.filter((id) => heroes[id].rarity === i + 1); return { rarity: i + 1, name, owned: some.filter((id) => starsOf(s, id)).length, of: some.length }; }) };
+  }
+  function originView(s, id) {
+    const o = D.origins[id];
+    return { name: o.name, role: o.role, best: o.best, steps: o.steps.map(([at, mods, text]) => ({ at, on: won(s) >= at, when: at ? `Après ${at} gardiens` : "Dès le départ", text: text.replace(/\{(\w+)\}/g, (_, k) => dec(mods[k])) })), kit: Object.entries(o.kit).map(([k, n]) => ({ id: k, icon: k, name: nameOf(k), n })) };
+  }
+  // Pour chaque emplacement : better, la pièce du sac qui ferait mieux ; idea, celle qu'il vaut la peine de fabriquer.
+  function slotAdvice(s, i) {
+    const worn = s.outfits[s.cls][i], better = advice(s)[i], level = lvl(s, classes[s.cls].key);
+    const plan = !armed(s) ? null : [4, 3, 2, 1].filter((t) => level >= D.gearNeed[t] && t > (worn ? PIECES[worn].tier : 0)).map((t) => byId[familyFor(s.cls, t) + "-" + slots[i].key]).find((a) => !s.gear[a.id] && !skillWhy(s, a.skill));
+    return { better: better && better !== worn ? { id: better, name: PIECES[better].name, icon: PIECES[better].icon } : null, idea: plan ? { id: plan.id, name: PIECES[plan.id].name, icon: PIECES[plan.id].icon, skill: plan.skill, skillName: skills[plan.skill].name, go: { page: "metier", arg: plan.skill }, button: button(s, "craft", plan.id) } : null };
+  }
+  // --- Où trouver une ressource ---
+  // L'endroit où chasser un ennemi : le plus avancé qui reste facile ou tenable, sinon le premier où il vit.
+  function huntPlace(s, key) {
+    const places = worlds.flatMap((w, i) => (w.foes.includes(key) ? [{ kind: "world", w: i, i: w.foes.indexOf(key) }] : []));
+    return places.filter((p) => !placeWhy(s, p) && forecast(s, p).verdict <= 1).at(-1) ?? places[0];
+  }
+  const span = (seconds) => (!Number.isFinite(seconds) ? "" : seconds < 60 ? `${Math.max(1, Math.ceil(seconds))} s` : seconds < 5400 ? plural(Math.round(seconds / 60), "min", "min") : `${Math.floor(seconds / 3600)} h ${String(Math.round((seconds % 3600) / 60)).padStart(2, "0")}`);
+  // Toutes les façons d'obtenir id, la plus directe d'abord. miss : combien il en manque, pour annoncer un temps.
+  function waysTo(s, id, miss) {
+    const list = [], r = byId[id], add = (kind, icon, title, text, why, go, x = {}) => list.push({ kind, icon, title, text, why, open: !why, go, label: "", button: null, seconds: null, cost: [], ...x });
+    const chance = (skill, percent, need) => { // Une trouvaille de métier : avec la meilleure récolte ouverte.
+      const a = D.actions.filter((x) => x.skill === skill && x.need >= need), best = a.filter((x) => lvl(s, skill) >= x.need).at(-1), gain = id.startsWith("gem") ? 1 + sum(sheet(s), "gems") / 100 : 1;
+      add("hasard", skill, skills[skill].name, `${String(Math.round(percent * gain * 100) / 100).replace(".", ",")} % de chances à chaque ${skill === "mine" ? "coup de pioche" : "récolte"}.`, skillWhy(s, skill) || (best ? "" : `${skills[skill].name} niveau ${Math.min(...a.map((x) => x.need))} requis.`), { page: "metier", arg: skill }, best && !skillWhy(s, skill) ? { label: "Y travailler", button: button(s, "craft", best.id), seconds: (timeOf(s, best) / 10 / (percent * gain)) * miss } : {});
+    };
+    if (r) {
+      const raw = skills[r.skill].kind === "recolte", why = skillWhy(s, r.skill) || (lvl(s, r.skill) < r.need ? `${skills[r.skill].name} niveau ${r.need} requis. Tu es niveau ${lvl(s, r.skill)}.` : "");
+      add(raw ? "recolte" : "atelier", r.skill, skills[r.skill].name, raw ? "Se récolte. Le métier travaille pendant que tu combats." : "Se fabrique avec :", why, { page: "metier", arg: r.skill }, { label: raw ? "Récolter" : "Fabriquer", button: button(s, "craft", id), seconds: r.gear ? null : (timeOf(s, r) / 1000 / (1 + doubleOf(s, r) / 100)) * miss, cost: priced(s, r.cost) });
+    }
+    for (const key of Object.keys(foes).filter((k) => foes[k].mat === id)) {
+      const place = huntPlace(s, key), x = forecast(s, place), rate = armed(s) ? Math.min(1, 0.55 * (1 + (sum(sheet(s), "mats") + rankOf(s, key) * D.bestiary.mats) / 100)) : 1;
+      add("chasse", "m-" + key, foes[key].name, `${worlds[place.w].name} · niveau ${x.foe.level} · ${x.verdictText.toLowerCase()}`, placeWhy(s, place), { page: "mondes" }, { label: "Chasser", button: button(s, "go", place), seconds: placeWhy(s, place) ? null : (3600 / x.perHour.kills / rate) * miss });
+    }
+    for (const skill of Object.keys(D.finds)) for (const [what, percent, need] of D.finds[skill]) if (what === id) chance(skill, percent, need);
+    const cave = (key, text) => add("donjon", "ui-campagne", caves[key].name, text, placeWhy(s, { kind: "cave", key, depth: 1 }), { page: "donjons" });
+    if (id === "gem" || id === "eclat") add("chasse", "ui-campagne", "Élites et gardiens", id === "gem" ? `${D.shards.gem} % de chances sur chacun.` : `Dès le niveau ${D.shards.level} : ${D.shards.elite} % sur une élite, ${D.shards.boss} % sur un gardien.`, id === "eclat" ? placeWhy(s, { kind: "world", w: worlds.findIndex((w) => w.level + 4 >= D.shards.level), i: 0 }) : "", { page: "mondes" });
+    if (id === "gem") cave("gold", "Deux gemmes brutes par coffre.");
+    if (id === "gem2") cave("gold", "Deux gemmes pures par coffre, dès la profondeur 5.");
+    if (id === "eclat") cave("arena", "Au moins un éclat par victoire.");
+    if (id === "scroll") {
+      cave("scrolls", "Un parchemin par coffre, davantage en profondeur.");
+      add("contrat", "contract", "Contrats de chasse", `Un parchemin tous les ${D.contracts.scroll} contrats.`, won(s) < D.contracts.open ? `S’ouvre après : ${worlds[D.contracts.open - 1].boss.name}.` : "", { page: "contrats" });
+      add("commande", "notebook", "Commandes", `Un parchemin toutes les ${D.orders.scroll} livraisons.`, won(s) < D.orders.open ? `S’ouvre après : ${worlds[D.orders.open - 1].boss.name}.` : "", { page: "commandes" });
+    }
+    if (id === "gold") {
+      add("chasse", "ui-campagne", "Combats", "Chaque victoire rapporte, les élites et les gardiens bien plus.", "", { page: "mondes" });
+      add("commande", "notebook", "Commandes", "Livre des ressources contre de l’or.", won(s) < D.orders.open ? `S’ouvre après : ${worlds[D.orders.open - 1].boss.name}.` : "", { page: "commandes" });
+      cave("gold", "Beaucoup d’or dans chaque coffre.");
+      add("vente", "ui-sac", "Sac", "Vends ce dont tu n’as plus besoin.", "", { page: "sac" });
+    }
+    if (Object.hasOwn(goods, id)) add("boutique", "gold", "Boutique", `${nb(goods[id].cost(s).gold)} or pièce.`, "", { page: "boutique" }, { label: "Acheter", button: button(s, "buy", id) });
+    return list.map((x) => ({ ...x, time: miss && x.seconds && !x.why ? `Environ ${span(x.seconds)}` : "" })).sort((a, b) => b.open - a.open);
+  }
   // Où trouver une relique, dit au joueur.
   function relicFrom(key) {
     const place = [...worlds, ...Object.values(caves)].find((p) => p.boss.unique.includes(key)), deal = Object.entries(D.contracts.relics).find(([, k]) => k === key);
     return place ? place.boss.name ?? place.name : deal ? `${deal[0]} contrats remplis` : "Ennemis d’élite" + (D.elites.relics.find(([k]) => k === key)[1] > 1 ? ` dès le niveau ${D.elites.relics.find(([k]) => k === key)[1]}` : "");
   }
   Object.assign(pages, {
+    // La fiche « où trouver ». x : le nom de la ressource, ou { id, need } avec la quantité voulue par la recette.
+    ressource: (s, x) => {
+      const id = x?.id ?? x;
+      if (id !== "gold" && (typeof id !== "string" || !Object.hasOwn(items, id))) return null;
+      const need = Number.isInteger(x?.need) && x.need > 0 ? x.need : 0, miss = Math.max(0, need - have(s, id));
+      return { id, icon: id, name: id === "gold" ? "Or" : nameOf(id), kind: id === "gold" ? "Monnaie" : D.kinds[items[id][1]], have: have(s, id), need, miss, ways: waysTo(s, id, miss), usedFor: Object.values(byId).filter((a) => a.cost[id] && !skillWhy(s, a.skill)).slice(0, 4).map((a) => nameOf2(a.id)) };
+    },
+    // Choix de l'aventurier, à la création comme dans le profil.
+    creation: (s) => ({ first: !s.total, swap: { cost: swapCost(s), text: !s.total ? "" : s.swaps ? `Changer d’aventurier coûte ${nb(swapCost(s))} or.` : "Ton premier changement d’aventurier est offert." }, characters: D.avatars.map((id) => ({ id, name: heroes[id].name, line: D.lines[id], chosen: s.avatar === id, origin: originView(s, id), passive: fill(heroes[id].passive, starsOf(s, id)), talent: fill(heroes[id].talent, starsOf(s, id)) })) }),
     commandes: (s) => ({ open: won(s) >= D.orders.open, why: won(s) >= D.orders.open ? "" : `S’ouvre après : ${worlds[D.orders.open - 1].boss.name}.`, done: s.delivered, nextScroll: D.orders.scroll - (s.delivered % D.orders.scroll), changeCost: D.orders.change, list: s.orders.map((o, i) => ({ id: o.id, icon: o.id, name: nameOf(o.id), have: have(s, o.id), n: o.n, gold: o.gold, xp: o.xp, skill: byId[o.id].skill, skillName: skills[byId[o.id].skill].name, ready: have(s, o.id) >= o.n, deliver: button(s, "deliver", i), change: button(s, "newOrder", i), craft: button(s, "craft", o.id) })) }),
     chroniques: (s) => ({ list: D.chapters.map((x, i) => { const open = !i || (i <= worlds.length ? s.bosses[i - 1] > 0 : s.arena > 0); return { id: i, land: i ? (worlds[i - 1] ? i - 1 : caves.arena.land) : 0, title: open ? x.title : "???", text: open ? x.text : i <= worlds.length ? `Bats : ${worlds[i - 1].boss.name}.` : "Remporte l’Arène.", open }; }) }),
     collection: (s) => ({
@@ -3797,7 +3902,7 @@ globalThis.VeilleursClaude = (() => {
   function data(p, a) {
     if (p === "report") return report;
     if (p === "combat") return {};
-    if (p === "creation" || p === "profil") return { ...V.page(s, "heros"), faction: s.faction };
+    if (p === "creation" || p === "profil") return { ...V.page(s, "heros"), ...V.page(s, "creation"), faction: s.faction };
     const d = V.page(s, p, a);
     if (p === "heros") d.gear = V.page(s, "sac").gear;
     if (p === "provisions") d.goods = V.page(s, "boutique").items;
@@ -3861,16 +3966,22 @@ globalThis.VeilleursClaude = (() => {
     if (r.report?.kills) say(`Pendant ton absence : ${r.report.kills} victoires, +${r.report.gold.toLocaleString("fr-FR")} or`);
   }
   app.addEventListener("click", (e) => {
-    const b = e.target.closest("[data-page],[data-act]");
+    const b = e.target.closest("[data-page],[data-act],[data-where]");
     if (!b || stopped) return;
+    if (b.dataset.where) return H.where?.(V.page(s, "ressource", { id: b.dataset.where, need: +b.dataset.need || 0 })); // Fiche « où trouver » : par-dessus l'écran, sans le quitter.
     const { page: to, act, arg } = b.dataset, value = arg === undefined ? undefined : JSON.parse(arg);
     if (to) return go(to, value);
-    const why = V.act(s, act, value), events = V.lastEvents.slice();
+    let why = V.act(s, act, value), events = V.lastEvents.slice();
     if (why) return say(why);
     if (act === "profile") created = true;
     save();
     if (act === "go" || (act === "profile" && page === "creation")) go("combat"); else if (act === "profile") go("heros"); else refresh();
     H.live(V.view(s));
+    if (act === "summon" && H.summon) { // L'animation d'invocation reçoit les résultats d'un bloc ; le reste s'annonce comme d'habitude.
+      const met = events.filter((x) => ["hero", "shards"].includes(x.type));
+      H.summon(met.map((x) => ({ ...x, name: V.data.heroes[x.id].name, rarityName: V.data.rarities[x.rarity - 1], targetName: x.target ? V.data.heroes[x.target].name : "" })));
+      events = events.filter((x) => !met.includes(x));
+    }
     events.forEach(H.event);
   });
   addEventListener("popstate", show);
