@@ -2073,8 +2073,591 @@
   }
 }
 
-/* Raccord : l'alerte se pose sur la scène, le bouton de technique ne bouge pas sous le doigt ; la bande du bas garde sa hauteur ; les dégâts qui s'envolent ne se coupent pas au milieu d'un mot ; mêmes couleurs de rareté que l’équipement, en attendant Codex ; à la création, rien d'autre à faire que choisir, et le bouton reste sous le pouce. */
-.vh .controls .warning,.vh .controls .warning:has(span:not(:empty)){position:absolute;top:auto;bottom:calc(100% + 100px);left:4px;right:4px;border-radius:8px;box-shadow:0 2px 12px #000}.vh .tasks{min-height:60px}.vh .tasks .grow{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vh .float{width:max-content;overflow-wrap:normal;text-wrap:balance}.vh .rare2{border-color:#82cafd}.vh .rare3{border-color:#d397ff}.vh .rare4{border-color:#ffb13b;box-shadow:inset 0 0 26px #ffb83b40,0 0 9px #ffc65a66}.vh[data-screen="creation"] :is(.quest,footer){visibility:hidden;height:0;min-height:0;padding:0;border:0;overflow:hidden}.vh[data-screen="creation"] .heading button{display:none}.vh[data-screen="creation"] .confirm{position:sticky;bottom:0;z-index:2}</style></head><body><div id="app"></div>
+/* Sac, équipement et album */
+.vh .controls .warning,
+.vh .controls .warning:has(span:not(:empty)) {
+  position: absolute;
+  top: auto;
+  bottom: calc(100% + 100px);
+  left: 4px;
+  right: 4px;
+  border-radius: 8px;
+  box-shadow: 0 2px 12px #000;
+}
+.vh .tasks {
+  min-height: 60px;
+}
+.vh .tasks .grow {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.vh .float {
+  width: max-content;
+  overflow-wrap: normal;
+  text-wrap: balance;
+}
+.vh .rare2 {
+  border-color: #82cafd;
+}
+.vh .rare3 {
+  border-color: #d397ff;
+}
+.vh .rare4 {
+  border-color: #ffb13b;
+  box-shadow:
+    inset 0 0 26px #ffb83b40,
+    0 0 9px #ffc65a66;
+}
+.vh[data-screen="creation"] :is(.quest, footer) {
+  visibility: hidden;
+  height: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+}
+.vh[data-screen="creation"] .heading button {
+  display: none;
+}
+.vh[data-screen="creation"] .confirm {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+}
+.vh[data-screen="heros"] .heading {
+  margin: 0;
+  height: 36px;
+}
+.vh[data-screen="heros"] .heading h1 {
+  padding: 5px;
+}
+.vh .outfit {
+  padding: 4px 7px;
+  grid-template-columns: 26% 48% 26%;
+  align-items: center;
+}
+.vh .outfit > img {
+  max-height: 174px;
+}
+.vh .outfit .slot {
+  padding: 1px;
+  margin: 3px 0;
+  height: 54px;
+}
+.vh .outfit .slot :is(img, .empty) {
+  display: block;
+  width: 100%;
+  height: 33px;
+  line-height: 33px;
+  margin: auto;
+}
+.vh .outfit .slot small {
+  margin: 0;
+  font-size: 12px;
+  line-height: 15px;
+}
+.vh .outfit ~ button[data-act="best"] {
+  margin: 4px 0;
+}
+.vh .vault {
+  padding-bottom: 8px;
+}
+.vh .capacity {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 54px;
+  background: linear-gradient(90deg, #2c3b4e, #0f1b30);
+  border-block: 1px solid #986d3a;
+  padding: 3px;
+}
+.vh .capacity button {
+  font-size: 12px;
+  padding: 4px;
+  min-width: 44px;
+}
+.vh .capacity .bagname {
+  flex: 1;
+  flex-wrap: nowrap;
+  text-align: left;
+  gap: 5px;
+  padding: 0;
+}
+.vh .capacity .bagname img {
+  width: 39px;
+}
+.vh .capacity .bagname .grow {
+  color: #ebe1ce;
+  font-weight: 400;
+}
+.vh .capacity [data-live="pack"] {
+  display: block;
+}
+.vh .capacity [data-live="pack"] b {
+  font-size: 14px;
+}
+.vh .capacity .meter {
+  height: 5px;
+  margin: 3px 0;
+}
+.vh .capacity .growbag {
+  color: #ffe7a4;
+  border-color: #e4b774;
+  background: linear-gradient(#735027, #422611);
+}
+.vh .capacity.full {
+  background: linear-gradient(90deg, #76172b, #281221);
+  border-color: #f57463;
+}
+.vh .capacity.full b,
+.vh .overfill,
+.vh .gains .bad {
+  color: #ff998b;
+}
+.vh .overfill {
+  text-align: center;
+  background: #3c0e18;
+  padding: 4px 2px;
+  font-size: 12px;
+}
+.vh .filters {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  margin: 5px 0 0;
+}
+.vh .filters button {
+  gap: 4px;
+  padding: 0 1px;
+  font-size: 12px;
+}
+.vh .filters button[aria-pressed="true"] {
+  border-color: #edba6d;
+  background: linear-gradient(#9b2434, #561020);
+  color: #fff3ce;
+}
+.vh .filtername {
+  font: italic 700 14px Georgia;
+  padding: 4px 0;
+  color: #ffdc92;
+}
+.vh .cells,
+.vh .locks,
+.vh .samples {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+}
+.vh .cell,
+.vh .vacant,
+.vh .locks button,
+.vh .samples button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  padding: 0;
+  width: 100%;
+  overflow: hidden;
+}
+.vh .cell {
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-touch-callout: none;
+  border: 2px solid var(--rim, #856644);
+  background: radial-gradient(ellipse at 50% 70%, #2b4257, #0a1221 80%);
+  box-shadow:
+    inset 0 0 0 2px #090e1980,
+    inset 0 -7px 10px #0007;
+}
+.vh .cell img {
+  width: 80%;
+  height: 80%;
+  position: absolute;
+  inset: 10%;
+  pointer-events: none;
+}
+.vh .cell b,
+.vh .cell i,
+.vh .cell strong,
+.vh .locks b {
+  position: absolute;
+  background: #060d19eb;
+  line-height: 1.2;
+  font-size: 12px;
+  font-style: normal;
+  color: #fff4d8;
+  border-radius: 4px;
+  padding: 1px 3px;
+}
+.vh .cell b,
+.vh .locks b {
+  bottom: 1px;
+  right: 1px;
+}
+.vh .cell i {
+  left: 1px;
+  top: 1px;
+  color: var(--rim);
+}
+.vh .cell strong {
+  right: 1px;
+  top: 1px;
+  font-size: 18px;
+  color: #90f4b4;
+}
+.vh .locks {
+  margin-top: 5px;
+}
+.vh .locks button {
+  border: 0;
+  box-shadow: none;
+  background: none;
+}
+.vh :is(.vacant, .locks button) img {
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  position: absolute;
+  inset: 0;
+}
+.vh .vacant {
+  opacity: 0.63;
+}
+.vh .locks button:nth-child(n + 6) {
+  display: none;
+}
+.vh .cell .tick {
+  position: absolute;
+  left: 2px;
+  bottom: 2px;
+  border-radius: 50%;
+  border: 1px solid #ffdc92;
+  background: #0a1322;
+  color: #fff3ca;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+}
+.vh .cell[aria-pressed="true"] {
+  border-color: #ffdb77;
+  box-shadow: inset 0 0 20px #ecaa46aa;
+}
+.vh .cell[aria-pressed="true"] .tick {
+  background: #9b1328;
+}
+.vh .cell.protected img {
+  opacity: 0.45;
+}
+.vh .sorting {
+  position: sticky;
+  top: 54px;
+  z-index: 2;
+  border: 1px solid #c78d4d;
+  padding: 4px 7px;
+  border-radius: 8px;
+  background: #0b1528;
+  box-shadow: 0 5px 17px #030816;
+}
+.vh[data-screen="sac"] .sorting {
+  top: 0;
+}
+.vh .sorting .row {
+  margin: 0;
+}
+.vh .sorting .row > button {
+  flex: auto;
+  font-size: 12px;
+}
+.vh .gains {
+  font-size: 12px;
+  max-height: 12dvh;
+  overflow: auto;
+}
+.vh .gains div {
+  margin-top: 3px;
+}
+.vh .upgrade {
+  background: radial-gradient(ellipse at top, #50412e, #101929);
+  border-color: #ffcb78;
+}
+.vh .baglinks {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 6px;
+}
+.vh .baglinks button {
+  flex: 1;
+  padding: 3px;
+  font-size: 12px;
+}
+.vh .baglinks [data-page="collection"] {
+  flex: 1.4;
+}
+.vh .ghost {
+  position: absolute;
+  inset: 0;
+  grid-row: 3;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+  background: #0e1a2a;
+  padding: 0 10px;
+}
+.vh .itempage .drawer {
+  max-height: 87%;
+}
+.vh .sheethead [data-page] {
+  flex-basis: auto;
+}
+.vh .honors {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+.vh .honor {
+  flex-direction: column;
+  justify-content: start;
+  padding: 5px;
+  gap: 2px;
+}
+.vh .honor b {
+  font-size: 12px;
+}
+.vh .honor small {
+  margin: auto 0 1px;
+}
+.vh .honor:not(.complete) img {
+  filter: saturate(0.6);
+}
+.vh .honor .meter {
+  height: 4px;
+  margin: 3px 0 0;
+}
+.vh .complete {
+  border-color: #ffcb66;
+  background: linear-gradient(135deg, #564029, #1d2027);
+  box-shadow:
+    inset 0 0 16px #f4b85247,
+    0 0 6px #ffa72b55;
+}
+.vh .honor.complete img {
+  filter: drop-shadow(0 0 5px #ffbd4970);
+}
+.vh[data-screen="collection"] .panes > .switch {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+}
+.vh[data-screen="collection"] .switch button {
+  font-size: 12px;
+  grid-column: span 2;
+}
+.vh[data-screen="collection"] .switch button:nth-child(n + 4) {
+  grid-column: span 3;
+}
+.vh .featToast {
+  position: absolute;
+  top: calc(108px + env(safe-area-inset-top));
+  left: 5%;
+  right: 5%;
+  z-index: 24;
+  pointer-events: none;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 14px;
+  border: 1px solid #ffce75;
+  border-radius: 12px;
+  background: radial-gradient(ellipse at left, #80461f, #18192c 75%);
+  box-shadow:
+    0 0 22px #ffc25666,
+    inset 0 0 0 3px #221315;
+  font: bold italic 18px Georgia;
+  animation: medal 2.5s both;
+}
+.vh .featToast img {
+  filter: drop-shadow(0 0 7px #ffbf5199);
+}
+@keyframes medal {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  10%,
+  90% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (max-width: 359px) {
+  .vh .cells,
+  .vh .locks,
+  .vh .samples {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .vh .locks button:nth-child(5) {
+    display: none;
+  }
+  .vh .capacity .bagname img {
+    width: 30px;
+  }
+  .vh .honors {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-height: 680px) {
+  .vh .outfit .slot {
+    height: 46px;
+    margin: 1px 0;
+  }
+  .vh .outfit .slot :is(img, .empty) {
+    height: 27px;
+    line-height: 27px;
+  }
+  .vh .outfit > img {
+    max-height: 138px;
+  }
+  .vh .sorting {
+    top: 46px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vh .featToast {
+    animation: none;
+  }
+}
+
+.vh[data-screen="collection"] .panes > div > details {
+  padding: 3px 8px;
+  margin: 4px 0;
+}
+.vh .samples .relic {
+  border: 1px solid var(--rim);
+}
+.vh .samples .relic img {
+  width: 85%;
+  height: 85%;
+  position: absolute;
+}
+.vh[data-screen="collection"] .samples {
+  padding-block: 5px;
+}
+.vh[data-screen="heros"] .outfit .slot {
+  margin: 2px 0;
+}
+@media (max-height: 680px) {
+  .vh[data-screen="heros"] .outfit {
+    display: grid;
+    grid-template-columns: 78px auto;
+    gap: 2px;
+    padding: 2px;
+    height: 106px;
+  }
+  .vh[data-screen="heros"] .outfit > div {
+    grid-column: 2;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2px;
+  }
+  .vh[data-screen="heros"] .outfit .slot {
+    margin: 0;
+    height: 48px;
+  }
+  .vh[data-screen="heros"] .outfit .slot small {
+    letter-spacing: -0.4px;
+  }
+  .vh[data-screen="heros"] .outfit > img {
+    grid-area: 1/1/3/2;
+    align-self: start;
+    height: 57px;
+  }
+  .vh[data-screen="heros"] .outfit ~ button[data-act="best"] {
+    position: relative;
+    display: block;
+    margin: -48px 0 4px 4px;
+    width: 75px;
+    min-height: 44px;
+    font-size: 12px;
+    padding: 2px;
+  }
+  .vh[data-screen="heros"] .capacity {
+    min-height: 48px;
+    padding: 1px;
+  }
+  .vh[data-screen="heros"] .filters {
+    margin-top: 2px;
+  }
+  .vh[data-screen="heros"] .filtername {
+    padding: 2px;
+  }
+  .vh[data-screen="heros"] .outfit .slot img {
+    height: 27px;
+  }
+  .vh[data-screen="heros"] .panes > div > .card {
+    margin: 1px 0;
+  }
+  .vh[data-screen="journal"] .card {
+    margin: 1px 0;
+  }
+  .vh .honors {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .vh .honor img {
+    width: 42px;
+    height: 42px;
+  }
+}
+.vh .sheethead button[data-page] {
+  width: auto;
+  min-width: 76px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.vh .tasks .grow [data-live="foeName"] {
+  display: block;
+  white-space: normal;
+  line-height: 1.05;
+}
+.vh .tasks .grow [data-live="taskState"] {
+  display: block;
+  line-height: 1.05;
+}
+.vh .tasks button {
+  padding-block: 3px;
+}
+.vh .tasks .work .grow {
+  white-space: normal;
+  line-height: 1.04;
+}
+@media (max-height: 680px) {
+  .vh[data-screen="heros"] .overfill {
+    font-size: 12px;
+    padding: 1px;
+  }
+  .vh[data-screen="heros"] .capacity.full ~ .filtername {
+    font-size: 12px;
+    padding: 0;
+  }
+  .vh[data-screen="heros"] .vault .cell,
+  .vh[data-screen="heros"] .vault .vacant,
+  .vh[data-screen="heros"] .locks button {
+    height: 63px;
+    aspect-ratio: auto;
+  }
+  .vh[data-screen="heros"] .cell img {
+    width: 80%;
+    height: 80%;
+  }
+  .vh[data-screen="heros"] main,
+  .vh[data-screen="journal"] main {
+    padding-bottom: 2px;
+  }
+}
+</style></head><body><div id="app"></div>
 <script>globalThis.VeilleursImages=new Set([]);</script>
 <script>// Les Veilleurs, règles v2 : tout ce qui se règle est ici. Aucun calcul, aucune page. À charger avant moteur.js.
 globalThis.VeilleursDonnees = (() => {
@@ -2164,24 +2747,24 @@ globalThis.VeilleursDonnees = (() => {
   };
   // --- Succès de la collection. test : [ce qu'on compte, combien, sortes d'objets]. Sans nombre : tout. places : agrandit le sac. ---
   const feats = [
-    { id: "curieux", name: "Curieux", icon: "ui-sac", text: "Découvre 20 objets différents.", test: ["found", 20], prize: { gold: 300 }, places: 2 },
-    { id: "collectionneur", name: "Collectionneur", icon: "ui-sac", text: "Découvre 50 objets différents.", test: ["found", 50], prize: { scroll: 2 }, places: 3 },
-    { id: "antiquaire", name: "Antiquaire", icon: "ui-sac", text: "Découvre 100 objets différents.", test: ["found", 100], prize: { scroll: 5 }, places: 4 },
-    { id: "conservateur", name: "Conservateur", icon: "ui-sac", text: "Découvre 160 objets différents.", test: ["found", 160], prize: { scroll: 10 }, places: 5 },
-    { id: "musee", name: "Le musée des Veilleurs", icon: "ui-sac", text: "Découvre tous les objets du jeu.", test: ["found"], prize: { scroll: 30, eclat: 20 }, places: 0 },
-    { id: "veines", name: "Toutes les veines", icon: "mine", text: "Découvre tous les minerais et tous les lingots.", test: ["kinds", 0, ["minerai", "lingot"]], prize: { gold: 5000 }, places: 1 },
-    { id: "foret", name: "L’herbier complet", icon: "herb", text: "Découvre tous les bois, plantes et fibres.", test: ["kinds", 0, ["bois", "plante"]], prize: { gold: 5000 }, places: 1 },
-    { id: "table", name: "La grande table", icon: "cook", text: "Découvre tous les poissons, plats et festins.", test: ["kinds", 0, ["poisson", "plat", "festin"]], prize: { gold: 5000 }, places: 1 },
-    { id: "fioles", name: "Le cabinet aux fioles", icon: "brew", text: "Découvre toutes les potions.", test: ["kinds", 0, ["potion"]], prize: { gold: 5000 }, places: 1 },
-    { id: "ecrin", name: "L’écrin", icon: "jewel", text: "Découvre toutes les gemmes.", test: ["kinds", 0, ["gemme"]], prize: { eclat: 3 }, places: 1 },
-    { id: "trophees", name: "Les trophées", icon: "contract", text: "Découvre toutes les dépouilles.", test: ["kinds", 0, ["depouille"]], prize: { scroll: 3 }, places: 1 },
-    { id: "vitrine", name: "Première vitrine", icon: "ui-heros", text: "Découvre un ensemble complet.", test: ["sets", 1], prize: { scroll: 2 }, places: 1 },
-    { id: "galerie", name: "La galerie", icon: "ui-heros", text: "Découvre cinq ensembles complets.", test: ["sets", 5], prize: { scroll: 5 }, places: 2 },
-    { id: "armurerie", name: "L’armurerie", icon: "ui-heros", text: "Découvre tous les ensembles.", test: ["sets"], prize: { scroll: 15, eclat: 10 }, places: 2 },
-    { id: "reliquaire", name: "Le reliquaire", icon: "shards", text: "Découvre dix reliques.", test: ["quality", 10, 2], prize: { scroll: 5 }, places: 1 },
-    { id: "saint", name: "Le trésor des gardiens", icon: "shards", text: "Découvre toutes les reliques.", test: ["quality", 0, 2], prize: { scroll: 15, eclat: 10 }, places: 0 },
-    { id: "legendes", name: "Les huit légendes", icon: "eclat", text: "Fabrique tous les légendaires.", test: ["quality", 0, 3], prize: { scroll: 20 }, places: 0 },
-    { id: "ateliers", name: "Les secrets des ateliers", icon: "notebook", text: "Trouve tous les trésors de métier.", test: ["treasures"], prize: { scroll: 5 }, places: 1 },
+    { id: "curieux", name: "Curieux", text: "Découvre 20 objets différents.", test: ["found", 20], prize: { gold: 300 }, places: 2 },
+    { id: "collectionneur", name: "Collectionneur", text: "Découvre 50 objets différents.", test: ["found", 50], prize: { scroll: 2 }, places: 3 },
+    { id: "antiquaire", name: "Antiquaire", text: "Découvre 100 objets différents.", test: ["found", 100], prize: { scroll: 5 }, places: 4 },
+    { id: "conservateur", name: "Conservateur", text: "Découvre 160 objets différents.", test: ["found", 160], prize: { scroll: 10 }, places: 5 },
+    { id: "musee", name: "Le musée des Veilleurs", text: "Découvre tous les objets du jeu.", test: ["found"], prize: { scroll: 30, eclat: 20 }, places: 0 },
+    { id: "veines", name: "Toutes les veines", text: "Découvre tous les minerais et tous les lingots.", test: ["kinds", 0, ["minerai", "lingot"]], prize: { gold: 5000 }, places: 1 },
+    { id: "foret", name: "L’herbier complet", text: "Découvre tous les bois, plantes et fibres.", test: ["kinds", 0, ["bois", "plante"]], prize: { gold: 5000 }, places: 1 },
+    { id: "table", name: "La grande table", text: "Découvre tous les poissons, plats et festins.", test: ["kinds", 0, ["poisson", "plat", "festin"]], prize: { gold: 5000 }, places: 1 },
+    { id: "fioles", name: "Le cabinet aux fioles", text: "Découvre toutes les potions.", test: ["kinds", 0, ["potion"]], prize: { gold: 5000 }, places: 1 },
+    { id: "ecrin", name: "L’écrin", text: "Découvre toutes les gemmes.", test: ["kinds", 0, ["gemme"]], prize: { eclat: 3 }, places: 1 },
+    { id: "trophees", name: "Les trophées", text: "Découvre toutes les dépouilles.", test: ["kinds", 0, ["depouille"]], prize: { scroll: 3 }, places: 1 },
+    { id: "vitrine", name: "Première vitrine", text: "Découvre un ensemble complet.", test: ["sets", 1], prize: { scroll: 2 }, places: 1 },
+    { id: "galerie", name: "La galerie", text: "Découvre cinq ensembles complets.", test: ["sets", 5], prize: { scroll: 5 }, places: 2 },
+    { id: "armurerie", name: "L’armurerie", text: "Découvre tous les ensembles.", test: ["sets"], prize: { scroll: 15, eclat: 10 }, places: 2 },
+    { id: "reliquaire", name: "Le reliquaire", text: "Découvre dix reliques.", test: ["quality", 10, 2], prize: { scroll: 5 }, places: 1 },
+    { id: "saint", name: "Le trésor des gardiens", text: "Découvre toutes les reliques.", test: ["quality", 0, 2], prize: { scroll: 15, eclat: 10 }, places: 0 },
+    { id: "legendes", name: "Les huit légendes", text: "Fabrique tous les légendaires.", test: ["quality", 0, 3], prize: { scroll: 20 }, places: 0 },
+    { id: "ateliers", name: "Les secrets des ateliers", text: "Trouve tous les trésors de métier.", test: ["treasures"], prize: { scroll: 5 }, places: 1 },
   ];
   // Trésors de métier : un par métier, trouvé en travaillant (en moyenne deux heures, quatre au plus). Toujours actif, sans emplacement.
   const treasureHours = 2;
@@ -3505,7 +4088,7 @@ globalThis.VeilleursClaude = (() => {
     const diff = (now, old) => Object.fromEntries([...new Set([...Object.keys(now), ...Object.keys(old)])].map((k) => [k, (now[k] ?? 0) - (old[k] ?? 0)]).filter(([, n]) => n));
     const lost = { n: s.spilled.n - b.spilled.n, gold: s.spilled.gold - b.spilled.gold };
     return {
-      spilled: lost, feats: D.feats.filter((x) => s.feats[x.id] && !b.feats.includes(x.id)).map((x) => ({ id: x.id, name: x.name, icon: x.icon })),
+      spilled: lost, feats: D.feats.filter((x) => s.feats[x.id] && !b.feats.includes(x.id)).map((x) => ({ id: x.id, name: x.name, icon: "feat-" + x.id })),
       seconds: Math.floor(seconds), capped, kills: s.total - b.total, falls: s.falls - b.falls, gold: s.gold - b.gold, contracts: s.contracts - b.contracts,
       items: Object.entries(diff(s.bag, b.bag)).map(([id, n]) => ({ id, name: nameOf(id), icon: id, n })),
       skills: Object.entries(diff(s.xp, b.xp)).map(([id, xp]) => ({ id, name: skills[id].name, xp, from: levelOf(b.xp[id] ?? 0), to: lvl(s, id) })),
@@ -3663,7 +4246,7 @@ globalThis.VeilleursClaude = (() => {
     mondes: (s) => worlds.map((w, i) => { const why = placeWhy(s, { kind: "world", w: i, i: 0 }); return { id: i, name: w.name, line: s.bosses[i] ? w.after : w.line, land: i, level: w.level, open: !why, why, beaten: s.bosses[i] > 0, kills: s.worldKills[i], targets: why ? [] : [...w.foes, w.boss.key].map((_, j) => targetView(s, { kind: "world", w: i, i: j })) }; }),
     donjons: (s) => Object.entries(caves).map(([key, c]) => { const why = placeWhy(s, { kind: "cave", key, depth: 1 }); return { id: key, name: c.name, land: c.land, rule: c.rule, reward: c.reward, open: !why, why, depth: s.caves[key], target: why ? null : targetView(s, { kind: "cave", key, depth: s.caves[key] }), previous: why || s.caves[key] < 2 ? null : targetView(s, { kind: "cave", key, depth: s.caves[key] - 1 }), sets: key === "relics" && !why ? caveSets.map((id) => ({ id, name: families[id].name, clsName: classes[families[id].cls].name, tier: families[id].tier, owned: slots.filter((x) => s.gear[id + "-" + x.key]).length, chosen: s.relicSet === id, button: button(s, "relicSet", id) })) : [] }; }),
     contrats: (s) => ({ open: won(s) >= D.contracts.open, done: s.contracts, contract: s.contract && { kind: s.contract.kind ?? "foe", foe: s.contract.foe, icon: "m-" + s.contract.foe, name: s.contract.kind === "elite" ? "Ennemis d’élite" : s.contract.kind === "boss" ? worlds[s.contract.w].boss.name : foes[s.contract.foe].name, world: worlds[s.contract.w].name, n: s.contract.total - s.contract.left, of: s.contract.total, gold: contractGold(s.contract), shards: contractShards(s.contract), scroll: (s.contracts + 1) % D.contracts.scroll === 0, go: button(s, "go", { kind: "world", w: s.contract.w, i: s.contract.kind === "boss" ? worlds[s.contract.w].foes.length : worlds[s.contract.w].foes.indexOf(s.contract.foe) }) }, change: button(s, "contract"), changeCost: s.contract ? 100 : 0, target: heroView(s, s.target) }),
-    boutique: (s) => ({ gold: s.gold, items: Object.entries(goods).map(([id, g]) => { const k = id.startsWith("tool-") && id.slice(5), next = k && D.tools[s.tools[k]]; return { id, icon: k ? "tool-" + k : { ration10: "ration", sac: "ui-sac" }[id] ?? id, name: k ? `${skills[k].tool} ${(next ?? D.tools.at(-1)).name}` : { sac: nextPack(s).name, ration: "Ration", ration10: "10 rations", scroll: "Parchemin d’invocation", notebook: "Carnet d’atelier", caravan: "Caravane" }[id], text: k ? `${skills[k].name} : ${D.toolSpeed} % de temps en moins. Rang ${s.tools[k]} / ${D.tools.length}.` : { sac: `${s.pack < D.pack.ranks.length ? `+${nextPack(s).add} places dans le sac.` : "Le plus grand sac."} ${usedOf(s)} / ${placesOf(s)} occupées.`, ration: "Rend 30 PV.", ration10: "Rendent 30 PV chacune.", scroll: `Le prix monte de ${Math.round(D.summon.grow * 100 - 100)} % à chaque achat.`, notebook: "Quand un matériau manque, ton aventurier va le chercher seul, puis reprend son ouvrage.", caravan: `Absences comptées jusqu’à ${D.rest.caravan} h au lieu de ${D.rest.hours}.` }[id], cost: (k && !next) || (id === "sac" && s.pack >= D.pack.ranks.length) ? [] : priced(s, g.cost(s)), button: button(s, "buy", id) }; }) }),
+    boutique: (s) => ({ gold: s.gold, items: Object.entries(goods).map(([id, g]) => { const k = id.startsWith("tool-") && id.slice(5), next = k && D.tools[s.tools[k]]; return { id, icon: k ? "tool-" + k : { ration10: "ration", sac: "sac-" + Math.min(s.pack + 1, D.pack.ranks.length) }[id] ?? id, name: k ? `${skills[k].tool} ${(next ?? D.tools.at(-1)).name}` : { sac: nextPack(s).name, ration: "Ration", ration10: "10 rations", scroll: "Parchemin d’invocation", notebook: "Carnet d’atelier", caravan: "Caravane" }[id], text: k ? `${skills[k].name} : ${D.toolSpeed} % de temps en moins. Rang ${s.tools[k]} / ${D.tools.length}.` : { sac: `${s.pack < D.pack.ranks.length ? `+${nextPack(s).add} places dans le sac.` : "Le plus grand sac."} ${usedOf(s)} / ${placesOf(s)} occupées.`, ration: "Rend 30 PV.", ration10: "Rendent 30 PV chacune.", scroll: `Le prix monte de ${Math.round(D.summon.grow * 100 - 100)} % à chaque achat.`, notebook: "Quand un matériau manque, ton aventurier va le chercher seul, puis reprend son ouvrage.", caravan: `Absences comptées jusqu’à ${D.rest.caravan} h au lieu de ${D.rest.hours}.` }[id], cost: (k && !next) || (id === "sac" && s.pack >= D.pack.ranks.length) ? [] : priced(s, g.cost(s)), button: button(s, "buy", id) }; }) }),
     objectifs: (s) => ({ current: goalView(s), done: s.goal, count: D.goals.length, next: D.goals.slice(s.goal + 1, s.goal + 4).map((g) => g.text) }),
     journal: (s) => ({ log: s.log, total: s.total, falls: s.falls, level: heroLevel(s), hours: s.caravan ? D.rest.caravan : D.rest.hours, bestiary: Object.keys(foes).map((k) => ({ id: k, icon: "m-" + k, name: s.kills[k] ? foes[k].name : "???", kills: s.kills[k] ?? 0, cls: foes[k].cls, text: [foes[k].text, rankText(s, k)].filter(Boolean).join(" "), rank: rankOf(s, k), next: nextRank(s, k), drop: nameOf(foes[k].mat) })), guardians: [...worlds, ...Object.values(caves).filter((c) => c.boss.key)].map((w) => ({ id: w.boss.key, icon: "m-" + w.boss.key, name: s.kills[w.boss.key] ? w.boss.name : "???", kills: s.kills[w.boss.key] ?? 0, text: rankText(s, w.boss.key, true), rank: rankOf(s, w.boss.key, true), next: nextRank(s, w.boss.key, true) })), gear: Object.keys(PIECES).filter((id) => known(s, id)).length, gearTotal: Object.keys(PIECES).length }),
   };
@@ -3683,7 +4266,7 @@ globalThis.VeilleursClaude = (() => {
   function meltView(s, id) {
     if (s.gear[id].n > 1) return { ...button(s, "melt", id), label: s.gear[id].n > 2 ? "Fondre les doubles" : "Fondre le double" };
     const x = clearView(s, id);
-    return { ...x, label: [x.label + " cette pièce", !x.why && x.gain, !x.why && x.warn].filter(Boolean).join(" · ") };
+    return { ...x, label: ["Fondre cette pièce", !x.why && x.gain, !x.why && x.warn].filter(Boolean).join(" · ") };
   }
   const GROUPS = [["gear", "Équipement", []], ["mats", "Matériaux", ["minerai", "bois", "plante", "lingot", "matiere", "depouille"]], ["food", "Provisions", ["poisson", "plat", "festin", "potion"]], ["gems", "Gemmes et rares", ["gemme", "precieux"]]];
   // Le contenu du sac, une case par place, dans l'ordre d'affichage.
@@ -3774,7 +4357,7 @@ globalThis.VeilleursClaude = (() => {
     chroniques: (s) => ({ list: D.chapters.map((x, i) => { const open = !i || (i <= worlds.length ? s.bosses[i - 1] > 0 : s.arena > 0); return { id: i, land: i ? (worlds[i - 1] ? i - 1 : caves.arena.land) : 0, title: open ? x.title : "???", text: open ? x.text : i <= worlds.length ? `Bats : ${worlds[i - 1].boss.name}.` : "Remporte l’Arène.", open }; }) }),
     collection: (s) => ({
       found: everything.filter((id) => known(s, id)).length, of: everything.length,
-      feats: D.feats.map((x) => { const [n, of] = featValue(s, x.test); return { id: x.id, name: x.name, icon: x.icon, text: x.text, n: Math.min(n, of), of, done: !!s.feats[x.id], places: x.places, prize: Object.entries(x.prize).map(([id, k]) => ({ id, icon: id, name: nameOf(id), n: k })) }; }),
+      feats: D.feats.map((x) => { const [n, of] = featValue(s, x.test); return { id: x.id, name: x.name, icon: "feat-" + x.id, text: x.text, n: Math.min(n, of), of, done: !!s.feats[x.id], places: x.places, prize: Object.entries(x.prize).map(([id, k]) => ({ id, icon: id, name: nameOf(id), n: k })) }; }),
       shelves: Object.entries(D.kinds).map(([kind, name]) => { const list = Object.keys(items).filter((id) => items[id][1] === kind).map((id) => ({ id, icon: id, name: items[id][0], found: known(s, id) })); return { id: kind, name, found: list.filter((x) => x.found).length, of: list.length, items: list }; }),
       bonus: showcase(s).length, text: "Chaque ensemble complet donne +1 % d’attaque, de défense et de PV, pour toujours, même si tu vends les pièces.",
       sets: Object.keys(families).map((id) => { const f = families[id], list = slots.map((x) => id + "-" + x.key).filter((x) => PIECES[x]); return { id, ...setText(id), clsName: f.cls === null ? "Toutes classes" : classes[f.cls].name, tier: f.tier, owned: list.filter((x) => known(s, x)).length, of: list.length, done: ownsSet(s, id), pieces: list.map((x) => ({ id: x, icon: x, name: PIECES[x].name, found: known(s, x), owned: !!s.gear[x] })) }; }),
@@ -3794,7 +4377,7 @@ globalThis.VeilleursClaude = (() => {
     V = globalThis.VeilleursClaude,
     D = V.data;
   const local = new Set(
-    "inv-portail inv-dos inv-parchemin inv-runes inv-commun inv-rare inv-unique inv-legendaire ui-equipement thorn-weapon thorn-helm thorn-armor thorn-boots thorn-amulet thorn-ring ore1 ore2 ore3 ore4 gem contract bar1 bar2 bar3 scroll shards caravan wood1 wood2 wood3 wood4 tool-wood tool-mine fish1 fish2 fish3 fish4 tool-fish tool-herb herb1 herb2 herb3 herb4 ration dish1 dish2 dish3 dish4 croc braise dard plume os ecto crin perle albatre epine insigne fourrure melee ranged magic force oeil hate pierre chance sagesse guard life mine wood fish herb forge cook brew posture-0 posture-1 posture-2 fortune-hache fortune-arc fortune-baton sew jewel notebook tool-forge tool-sew tool-cook tool-brew tool-jewel legende-helm coal resin flax silk fish5 gem2 leather1 leather2 leather3 cloth1 cloth2 cloth3 ruby1 sapphire1 emerald1 topaz1 amethyst1 diamond1 ruby2 sapphire2 emerald2 topaz2 amethyst2 diamond2 ruby3 sapphire3 emerald3 topaz3 amethyst3 diamond3 dish5 dish6 sang doree fureur titan feast1 feast2 feast3 feast4 primordial eclat onyx wood5 fish6 herb5 bar4 leather4 u-contremaitre u-lampe u-couchant u-linceul u-obole u-serment u-clef u-sceau u-plume u-epineuse u-conquerant u-blizzard u-main u-souche u-braisier u-premier u-colossale u-traqueur u-cor u-lauriers u-sable l-monde l-souffle l-astre l-mille l-veille l-ronde l-foyer l-eternel cloth4 t-mine t-wood t-fish t-herb t-forge t-sew t-cook t-brew t-jewel giant-weapon giant-helm giant-armor giant-boots giant-amulet giant-ring zephyr-weapon zephyr-helm zephyr-armor zephyr-boots zephyr-amulet zephyr-ring eclipse-weapon eclipse-helm eclipse-armor eclipse-boots eclipse-amulet eclipse-ring artisan-helm artisan-armor artisan-boots artisan-ring smuggler-helm smuggler-armor smuggler-boots smuggler-amulet watcher-helm watcher-armor watcher-boots watcher-amulet".split(
+    "sac-0 sac-1 sac-2 sac-3 sac-4 sac-5 sac-6 sac-7 sac-8 sac-9 sac-10 ui-collection feat-curieux feat-collectionneur feat-antiquaire feat-conservateur feat-musee feat-veines feat-foret feat-table feat-fioles feat-ecrin feat-trophees feat-vitrine feat-galerie feat-armurerie feat-reliquaire feat-saint feat-legendes feat-ateliers case-vide case-fermee inv-portail inv-dos inv-parchemin inv-runes inv-commun inv-rare inv-unique inv-legendaire ui-equipement thorn-weapon thorn-helm thorn-armor thorn-boots thorn-amulet thorn-ring ore1 ore2 ore3 ore4 gem contract bar1 bar2 bar3 scroll shards caravan wood1 wood2 wood3 wood4 tool-wood tool-mine fish1 fish2 fish3 fish4 tool-fish tool-herb herb1 herb2 herb3 herb4 ration dish1 dish2 dish3 dish4 croc braise dard plume os ecto crin perle albatre epine insigne fourrure melee ranged magic force oeil hate pierre chance sagesse guard life mine wood fish herb forge cook brew posture-0 posture-1 posture-2 fortune-hache fortune-arc fortune-baton sew jewel notebook tool-forge tool-sew tool-cook tool-brew tool-jewel legende-helm coal resin flax silk fish5 gem2 leather1 leather2 leather3 cloth1 cloth2 cloth3 ruby1 sapphire1 emerald1 topaz1 amethyst1 diamond1 ruby2 sapphire2 emerald2 topaz2 amethyst2 diamond2 ruby3 sapphire3 emerald3 topaz3 amethyst3 diamond3 dish5 dish6 sang doree fureur titan feast1 feast2 feast3 feast4 primordial eclat onyx wood5 fish6 herb5 bar4 leather4 u-contremaitre u-lampe u-couchant u-linceul u-obole u-serment u-clef u-sceau u-plume u-epineuse u-conquerant u-blizzard u-main u-souche u-braisier u-premier u-colossale u-traqueur u-cor u-lauriers u-sable l-monde l-souffle l-astre l-mille l-veille l-ronde l-foyer l-eternel cloth4 t-mine t-wood t-fish t-herb t-forge t-sew t-cook t-brew t-jewel giant-weapon giant-helm giant-armor giant-boots giant-amulet giant-ring zephyr-weapon zephyr-helm zephyr-armor zephyr-boots zephyr-amulet zephyr-ring eclipse-weapon eclipse-helm eclipse-armor eclipse-boots eclipse-amulet eclipse-ring artisan-helm artisan-armor artisan-boots artisan-ring smuggler-helm smuggler-armor smuggler-boots smuggler-amulet watcher-helm watcher-armor watcher-boots watcher-amulet".split(
       " ",
     ),
   );
@@ -3854,7 +4437,11 @@ globalThis.VeilleursClaude = (() => {
   const bind = (key, x) => '<span data-live="' + key + '">' + x + "</span>",
     bar = (part, key = "", c = "") =>
       '<span class="meter ' + c + '"><i data-bar="' + key + '" style="transform:scaleX(' + part + ')"></i></span>';
-  const loot = (a) => list(a, (x) => img(x.icon, 24) + " " + n(x.n) + " " + esc(x.name) + " "),
+  const loot = (a) =>
+      list(
+        a,
+        (x) => img(x.icon, 24) + " " + n(x.n) + " " + esc(x.id === "ration" && x.n > 1 ? "Rations" : x.name) + " ",
+      ),
     cls = (i) => img(D.classes[i]?.key, 23);
   const tabs = {
     combat: ["Combat", "ui-campagne"],
@@ -3866,8 +4453,8 @@ globalThis.VeilleursClaude = (() => {
   const routes = {
     combat: ["mondes", "donjons", "contrats", "commandes", "provisions"],
     metiers: ["metier"],
-    heros: ["piece", "collection", "profil", "profile", "creation"],
-    sac: ["boutique", "journal", "chroniques", "objectifs"],
+    heros: ["piece", "profil", "profile", "creation"],
+    sac: ["collection", "boutique", "journal", "chroniques", "objectifs"],
   };
   const topTab = (p) => Object.keys(routes).find((k) => routes[k].includes(p)) || p;
   function header(v) {
@@ -3969,8 +4556,16 @@ globalThis.VeilleursClaude = (() => {
           "</div>"
       : "";
   }
-  const openSheet = (id, html, cl = "linebtn") =>
-    '<button class="' + cl + '" data-sheet="' + esc(id) + '">' + html + "</button>";
+  const openSheet = (id, html, cl = "linebtn", label = "") =>
+    "<button " +
+    (label ? 'aria-label="' + esc(label) + '" ' : "") +
+    'class="' +
+    cl +
+    '" data-sheet="' +
+    esc(id) +
+    '">' +
+    html +
+    "</button>";
   const sheet = (id, title, html) =>
     '<section hidden class="veil" data-detail="' +
     esc(id) +
@@ -4426,7 +5021,7 @@ globalThis.VeilleursClaude = (() => {
       "</div></div>" +
       options +
       btn(x.best, "Équiper le meilleur", "wide silk") +
-      link("sac", img("ui-sac") + "Sac · " + ratio(x.bag.places.used, x.bag.places.of) + " places", undefined, "wide");
+      inventory(x.bag, "heros");
     const choices = (a, key) =>
       list(a, (y) =>
         itemLine(
@@ -4690,67 +5285,342 @@ globalThis.VeilleursClaude = (() => {
       ["Festins", drinks("feast")],
     ]);
   }
-  const bagNav = () => row(link("sac", "Sac") + link("boutique", "Boutique") + link("journal", "Journal"));
-  function sac(x) {
-    const kinds = [...new Set(x.items.map((y) => y.kind))];
-    const items = list(
-      kinds,
-      (k) =>
-        h(esc(k)) +
-        '<div class="grid">' +
-        list(
-          x.items.filter((y) => y.kind === k),
-          (y) =>
-            '<button data-item="' +
-            y.id +
-            '" aria-label="' +
-            esc(y.name) +
-            '">' +
-            img(y.icon, 42) +
-            n(y.n) +
-            "</button>",
-        ) +
-        "</div>" +
-        list(
-          x.items.filter((y) => y.kind === k),
-          (y) =>
-            '<section hidden class="card" data-detail="' +
-            y.id +
-            '">' +
-            h(esc(y.name)) +
-            esc(y.effect) +
-            (y.heal ? n(y.heal) + " PV" : "") +
-            small(y.usedFor.map(esc).join(" · ")) +
-            img("gold") +
-            n(y.price) +
-            " par objet" +
-            row(
-              list([...new Set([1, 10, y.n])], (q) =>
-                btn({ act: "sell", arg: { id: y.id, n: q }, why: y.reasons?.[q] }, "Vendre " + n(q)),
-              ),
-            ) +
-            "</section>",
+  const bagNav = () =>
+    '<div class="baglinks">' +
+    link("boutique", "Boutique") +
+    link("collection", img("ui-collection", 26) + "Collection") +
+    link("journal", "Journal") +
+    "</div>";
+
+  // Les seules données conservées ici sont celles de l'interaction en cours.
+  let ui, holding, expansion, returnTo, backdrop;
+  const groups = { all: "ui-sac", gear: "ui-equipement", mats: "ore1", food: "ration", gems: "ruby2" };
+  const slotsText = (k) => n(k) + (k === 1 ? " place" : " places");
+  function bagMeter(p) {
+    return b(ratio(p.used, p.of) + " places") + bar(Math.min(1, p.used / p.of), "capacity", p.full ? "red" : "");
+  }
+  function expandSheet(p) {
+    const y = p.next;
+    return sheet(
+      "expand",
+      "Agrandir le sac",
+      row(img("sac-" + p.rank, 54) + col(b(esc(p.name)) + small("Rang " + ratio(p.rank, p.maxRank)))) +
+        (y
+          ? card(
+              row(img("sac-" + (p.rank + 1), 74) + col(h(esc(y.name)) + b("+" + slotsText(y.add)))) +
+                cost(y.cost) +
+                btn(y.button, "Agrandir", "wide silk"),
+              "upgrade",
+            )
+          : h("Rang maximum")) +
+        small(esc(p.text)) +
+        fold(
+          "D’où viennent mes places",
+          list(p.from, (z) => row(col(esc(z.name)) + b(n(z.n)))),
         ),
     );
-    return (
-      bagNav() +
-      panes(
-        "Objets",
-        card(row(h(ratio(x.places.used, x.places.of) + " places") + (x.places.next ? link("boutique", "Agrandir") : "")) + small(esc(x.places.text))) + (items || card("Sac vide")),
-        "Équipement",
-        h(ratio(x.places.used, x.places.of) + " places") +
-          list(x.gear, (y) =>
-            link(
-              "piece",
-              jewelFrame(y, 46) +
-                col(b(esc(y.name)) + (y.worn ? " ✓" : "") + " × " + n(y.owned) + quality(y) + lore(y)),
-              y.id,
-              "wide left",
+  }
+  function objectSheet(y) {
+    const prices = [...new Set([1, 10, y.n])];
+    return sheet(
+      "item-" + y.id,
+      y.name,
+      row(
+        img(y.icon, 68) +
+          col(b(esc(y.kind)) + " × " + n(y.n) + small(esc(y.effect)) + (y.heal ? n(y.heal) + " PV" : "")),
+      ) +
+        (y.usedFor?.length ? small(y.usedFor.map(esc).join(" · ")) : "") +
+        row(img("gold") + n(y.price) + " par objet") +
+        row(
+          list(prices, (q) =>
+            btn(
+              {
+                act: "sell",
+                arg: { id: y.id, n: q },
+                why: y.reasons?.[q] || ui.data.cells.find((t) => t.id === y.id)?.clear.why,
+              },
+              q === y.n ? "Tout vendre" : "Vendre " + n(q),
             ),
           ),
-      )
+        ) +
+        '<button class="wide" data-where="' +
+        esc(y.id) +
+        '" data-need="0">Où trouver cet objet ?</button>',
     );
   }
+  function cell(t) {
+    const mark = ui.selected.has(t.id),
+      locked = ui.sort && t.clear.why;
+    const attrs = ui.sort
+      ? ' aria-pressed="' + mark + '"'
+      : t.kind === "piece"
+        ? ' data-page="piece"' + arg(t.id)
+        : ' data-sheet="item-' + esc(t.id) + '"';
+    return (
+      '<button id="bag-' +
+      esc(t.id) +
+      '" data-cell="' +
+      esc(t.id) +
+      '" data-group="' +
+      t.group +
+      '" class="cell r' +
+      t.rarity +
+      (locked ? " protected" : "") +
+      '" aria-label="' +
+      esc(t.name) +
+      " × " +
+      n(t.n) +
+      (t.rank ? " · Rang " + n(t.rank) : "") +
+      '"' +
+      attrs +
+      ">" +
+      img(t.icon, 52) +
+      (t.n > 1 ? "<b>" + n(t.n) + "</b>" : "") +
+      (t.rank ? "<i>+" + n(t.rank) + "</i>" : "") +
+      (t.better ? '<strong aria-label="Amélioration">↑</strong>' : "") +
+      (ui.sort ? '<span class="tick">' + (mark ? "✓" : locked ? "–" : "") + "</span>" : "") +
+      "</button>"
+    );
+  }
+  function selection() {
+    if (!ui.sort) return "";
+    const chosen = ui.data.cells.filter((x) => ui.selected.has(x.id) && !x.clear.why);
+    const warn = chosen.some((x) => x.clear.warn);
+    const caption = "Vider " + slotsText(chosen.length);
+    const signature = JSON.stringify(chosen.map((t) => [t.id, t.clear.warn, t.clear.gain]));
+    const confirmed = ui.signature === signature;
+    if (!confirmed) ui.signature = null;
+    return (
+      '<div class="sorting">' +
+      row(
+        col(chosen.length ? b(slotsText(chosen.length)) : "Coche les cases à vider") +
+          (chosen.length
+            ? warn && !confirmed
+              ? "<button data-verify>" + caption + "</button>"
+              : btn(
+                  { act: "clear", arg: chosen.map((t) => t.id) },
+                  confirmed ? "Confirmer la perte" : caption,
+                  "silk",
+                )
+            : "") +
+          "<button data-sort>Annuler</button>",
+      ) +
+      '<div class="gains">' +
+      list(
+        chosen,
+        (t) =>
+          "<div>" +
+          esc(t.name) +
+          " · " +
+          esc(t.clear.gain) +
+          (t.clear.warn ? ' <strong class="bad">' + esc(t.clear.warn) + "</strong>" : "") +
+          "</div>",
+      ) +
+      "</div></div>"
+    );
+  }
+  function packContents() {
+    const x = ui.data,
+      p = x.places,
+      all = ui.filter === "all";
+    const shown = all ? x.cells : x.cells.filter((t) => t.group === ui.filter);
+    const spaces = all
+      ? Array.from(
+          { length: p.free },
+          (_, i) => '<span class="vacant" id="vacant-' + i + '">' + img("case-vide", 56) + "</span>",
+        ).join("")
+      : "";
+    const locks =
+      all && p.next
+        ? '<div class="locks">' +
+          Array.from(
+            { length: Math.min(5, p.next.add) },
+            (_, i) =>
+              '<button data-sheet="expand" aria-label="Agrandir de ' +
+              slotsText(p.next.add) +
+              '">' +
+              img("case-fermee", 56) +
+              (i === 0 ? b("+" + n(p.next.add)) : "") +
+              "</button>",
+          ).join("") +
+          "</div>"
+        : "";
+    return (
+      '<div class="capacity' +
+      (p.full ? " full" : "") +
+      '">' +
+      openSheet(
+        "expand",
+        img("sac-" + p.rank, 44) + col(esc(p.name) + '<span data-live="pack">' + bagMeter(p) + "</span>"),
+        "bagname plain",
+      ) +
+      (p.next ? openSheet("expand", "Agrandir", "growbag") : "") +
+      "<button data-sort>" +
+      (ui.sort ? "Fin" : "Trier") +
+      "</button></div>" +
+      '<div class="overfill" ' +
+      (p.full ? "" : "hidden") +
+      ">Sac plein : le butin en trop est vendu.</div>" +
+      '<div class="filters">' +
+      list(
+        x.groups,
+        (g) =>
+          '<button data-filter="' +
+          g.id +
+          '" aria-label="' +
+          esc(g.name) +
+          " · " +
+          n(g.n) +
+          '" aria-pressed="' +
+          (ui.filter === g.id) +
+          '">' +
+          img(groups[g.id], 23) +
+          n(g.n) +
+          "</button>",
+      ) +
+      "</div>" +
+      '<div class="filtername">' +
+      esc(x.groups.find((g) => g.id === ui.filter)?.name) +
+      "</div>" +
+      selection() +
+      '<div class="cells">' +
+      list(shown, cell) +
+      spaces +
+      "</div>" +
+      locks +
+      (!shown.length && !all
+        ? '<button data-filter="all" class="wide">Aucun objet ici · Tout afficher</button>'
+        : "") +
+      expandSheet(p) +
+      list(x.items, objectSheet)
+    );
+  }
+  function inventory(x, route) {
+    if (!x) return link("sac", "Ouvrir le sac", undefined, "wide");
+    if (!ui || ui.route !== route)
+      ui = { route, filter: route === "heros" ? "gear" : "all", sort: false, selected: new Set() };
+    // Pendant un contact, conserver la géométrie jusqu'au relâchement.
+    if (!(holding && ui.data)) ui.data = x;
+    if (expansion && x.places.rank > expansion.rank) {
+      ui.filter = "all";
+      ui.sort = false;
+      ui.selected.clear();
+      const old = expansion;
+      expansion = null;
+      requestAnimationFrame(() => {
+        const fresh = [...document.querySelectorAll(".vh .vault .vacant")].slice(-old.add);
+        if (!fresh.length) return;
+        fresh[0].scrollIntoView({ block: "center" });
+        if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+          fresh.forEach((el, i) =>
+            el.animate(
+              [
+                { opacity: 0, transform: "scale(.42)" },
+                { opacity: 1, transform: "scale(1.05)" },
+                { opacity: 1, transform: "scale(1)" },
+              ],
+              { duration: 380, delay: i * 65, fill: "backwards" },
+            ),
+          );
+      });
+    }
+    for (const id of ui.selected)
+      if (!ui.data.cells.some((t) => t.id === id && !t.clear.why)) ui.selected.delete(id);
+    return '<section class="vault">' + packContents() + "</section>";
+  }
+  function refreshPack() {
+    const el = one("main .vault");
+    if (el) el.innerHTML = packContents();
+  }
+  function chooseCell(t) {
+    if (t.clear.why) {
+      notice(esc(t.clear.why), 3400);
+      return;
+    }
+    ui.sort = true;
+    ui.signature = null;
+    if (ui.selected.has(t.id)) ui.selected.delete(t.id);
+    else ui.selected.add(t.id);
+    refreshPack();
+  }
+  function packClick(e, el, d) {
+    if (d.page === "piece") {
+      const v = one("main");
+      returnTo = { page: v.closest(".vh").dataset.screen, scroll: v.scrollTop };
+      backdrop = v.cloneNode(true);
+      backdrop.querySelectorAll(".veil").forEach((y) => y.remove());
+      backdrop.querySelectorAll("[id]").forEach((y) => y.removeAttribute("id"));
+    }
+    if (d.page === "sac" && d.arg === JSON.stringify("expand"))
+      requestAnimationFrame(() => one(".vault [data-sheet=expand]")?.click());
+    if (d.act === "buy" && d.arg === JSON.stringify("sac") && ui?.data.places.next)
+      expansion = { rank: ui.data.places.rank, add: ui.data.places.next.add };
+    if (!el.closest(".vault") || !ui) return false;
+    if ("sort" in d) {
+      ui.sort = !ui.sort;
+      ui.selected.clear();
+      ui.signature = null;
+      refreshPack();
+      return true;
+    }
+    if (d.filter) {
+      ui.filter = d.filter;
+      refreshPack();
+      return true;
+    }
+    if ("verify" in d) {
+      const chosen = ui.data.cells.filter((x) => ui.selected.has(x.id));
+      ui.signature = JSON.stringify(chosen.map((t) => [t.id, t.clear.warn, t.clear.gain]));
+      refreshPack();
+      return true;
+    }
+    if (d.cell && ui.sort) {
+      const t = ui.data.cells.find((x) => x.id === d.cell);
+      if (t) chooseCell(t);
+      return true;
+    }
+    if (d.act === "clear") {
+      ui.selected.clear();
+      ui.signature = null;
+      ui.sort = false;
+    }
+    return false;
+  }
+  function releaseCell() {
+    if (!holding) return;
+    clearTimeout(holding.timer);
+    holding = null;
+  }
+  document.addEventListener("pointerdown", (e) => {
+    const button = e.target.closest(".vh .vault [data-cell]");
+    if (!button || !ui || !e.isPrimary) return;
+    releaseCell();
+    const t = ui.data.cells.find((x) => x.id === button.dataset.cell);
+    holding = { x: e.clientX, y: e.clientY };
+    if (!ui.sort)
+      holding.timer = setTimeout(() => {
+        if (!holding || !button.isConnected) return;
+        holding.long = true;
+        if (t.clear.why) {
+          ui.sort = true;
+          notice(esc(t.clear.why), 3400);
+          refreshPack();
+        } else chooseCell(t);
+      }, 520);
+  });
+  document.addEventListener("pointermove", (e) => {
+    if (holding && Math.hypot(e.clientX - holding.x, e.clientY - holding.y) > 10) releaseCell();
+  });
+  document.addEventListener("pointerup", releaseCell);
+  document.addEventListener("pointercancel", releaseCell);
+  window.addEventListener("blur", releaseCell);
+  document.addEventListener("contextmenu", (e) => {
+    if (e.target.closest(".vault .cell")) e.preventDefault();
+  });
+  function sac(x) {
+    return bagNav() + inventory(x, "sac");
+  }
+
   const boutique = (x) =>
     bagNav() +
     list(x.items, (y) =>
@@ -4786,9 +5656,7 @@ globalThis.VeilleursClaude = (() => {
       [
         "Journal",
         bagNav() +
-          row(
-            link("objectifs", "Objectifs") + link("collection", "Collection") + link("chroniques", "Chroniques"),
-          ) +
+          row(link("objectifs", "Objectifs") + link("chroniques", "Chroniques")) +
           card(
             n(x.total) +
               " victoires · " +
@@ -4893,9 +5761,11 @@ globalThis.VeilleursClaude = (() => {
           small(n(r.elites) + " élites · " + n(r.contracts) + " contrats") +
           img("gold") +
           n(r.gold) +
-          small(esc(r.craftStopped)),
+          small(esc(r.craftStopped)) +
+          (r.spilled?.n ? link("sac", "Agrandir le sac", "expand", "wide") : ""),
       ) +
       (r.capped ? link("boutique", img("caravan") + "Limite atteinte · Caravane", undefined, "wide") : "") +
+      list(r.feats, (t) => card(img("feat-" + t.id, 48) + b("Succès · " + esc(t.name)))) +
       list(r.treasures, (t) => card(img(t.icon, 52) + b("Trésor · " + esc(t.name)))) +
       list(r.skills, (y) =>
         card(img(y.id) + esc(y.name) + " · " + n(y.from) + " → " + n(y.to) + " · " + n(y.xp) + " XP"),
@@ -4912,8 +5782,13 @@ globalThis.VeilleursClaude = (() => {
         row(
           img("notebook", 52) +
             col(
-              b(n(x.done) + " commandes livrées") +
-                small(img("scroll", 22) + "Parchemin dans " + n(x.nextScroll) + " livraisons"),
+              b(n(x.done) + (x.done === 1 ? " commande livrée" : " commandes livrées")) +
+                small(
+                  img("scroll", 22) +
+                    "Parchemin dans " +
+                    n(x.nextScroll) +
+                    (x.nextScroll === 1 ? " livraison" : " livraisons"),
+                ),
             ),
         ) + esc(x.why),
       ) +
@@ -4922,7 +5797,10 @@ globalThis.VeilleursClaude = (() => {
           resource({ ...t, ok: t.ready }) +
             bar(Math.min(1, t.have / t.n)) +
             row(img("gold") + n(t.gold) + col(img(t.skill, 26) + n(t.xp) + " XP · " + esc(t.skillName))) +
-            row(btn(t.deliver, "Livrer", "silk") + btn(t.craft, "Fabriquer")) +
+            row(
+              btn(t.deliver, "Livrer", "silk") +
+                btn(t.craft, D.skills[t.skill]?.kind === "recolte" ? "Récolter" : "Fabriquer"),
+            ) +
             btn(t.change, "Remplacer · " + n(x.changeCost) + img("gold", 23), "wide"),
           t.ready ? "current" : "",
         ),
@@ -4962,34 +5840,138 @@ globalThis.VeilleursClaude = (() => {
     );
   };
   function collection(x) {
-    const sections = [
-      [
-        "Ensembles",
-        list(x.sets, (s) =>
-          fold(
-            img(s.pieces[0].icon, 38, s.owned ? "" : "shadow") +
-              col(b(esc(s.name)) + " · " + ratio(s.owned, s.of) + (s.done ? " ✓" : "") + small(esc(s.clsName))),
-            list(s.pieces, (p) => {
-              const label = img(p.icon, 37, p.owned ? "" : "shadow") + col(esc(p.name) + (p.owned ? " ✓" : ""));
-              return p.owned ? link("piece", label, p.id, "wide left") : row(label);
-            }) + bonuses(s),
-          ),
-        ),
-      ],
-      ["Reliques", list(x.relics, (y) => gallery(y, 2))],
-      ["Légendaires", list(x.legends, (y) => gallery(y, 3))],
-      ["Trésors", list(x.treasures, treasure)],
-    ];
-    return (
-      card(b("Bonus actuel · " + n(x.bonus) + " %") + small(esc(x.text))) +
-      '<div class="panes"><div class="shelves">' +
+    const feats = [...x.feats].sort((a, b) => Number(a.done) - Number(b.done) || b.n / b.of - a.n / a.of);
+    const honors =
+      '<div class="honors">' +
       list(
-        sections,
-        ([label], i) => '<button data-pane="' + i + '" aria-pressed="' + (i === 0) + '">' + label + "</button>",
+        feats,
+        (t) =>
+          openSheet(
+            "feat-" + t.id,
+            img("feat-" + t.id, 54) +
+              b(esc(t.name)) +
+              (t.done ? small("✓ Acquis") : small(ratio(t.n, t.of)) + bar(t.n / t.of)),
+            "honor " + (t.done ? "complete" : ""),
+          ) +
+          sheet(
+            "feat-" + t.id,
+            t.name,
+            card(
+              row(
+                img("feat-" + t.id, 74) + col(esc(t.text) + small(ratio(t.n, t.of)) + (t.done ? "✓ Acquis" : "")),
+              ) +
+                bar(t.n / t.of) +
+                h(t.done ? "Récompense reçue" : "Récompense") +
+                loot(t.prize) +
+                (t.places ? row(img("ui-sac") + b("+" + slotsText(t.places))) : ""),
+              t.done ? "complete" : "",
+            ),
+          ),
       ) +
+      "</div>";
+    const shelves = list(x.shelves, (s) =>
+      fold(
+        img(s.items[0].icon, 36, s.items[0].found ? "" : "shadow") +
+          col(b(esc(s.name))) +
+          ratio(s.found, s.of) +
+          (s.found === s.of ? " ✓" : ""),
+        '<div class="samples">' +
+          list(
+            s.items,
+            (t) =>
+              '<button data-where="' +
+              esc(t.id) +
+              '" data-need="0" aria-label="' +
+              esc(t.name) +
+              '">' +
+              img(t.icon, 42, t.found ? "" : "shadow") +
+              "</button>",
+          ) +
+          "</div>",
+        false,
+        s.found === s.of ? "complete" : "",
+      ),
+    );
+    const sets =
+      card(b("Bonus actuel · " + n(x.bonus) + " %") + small(esc(x.text))) +
+      list(x.sets, (s) =>
+        fold(
+          img(s.pieces[0].icon, 38, s.pieces[0].found ? "" : "shadow") +
+            col(b(esc(s.name)) + " · " + ratio(s.owned, s.of) + (s.done ? " ✓" : "") + small(esc(s.clsName))),
+          list(s.pieces, (p) => {
+            const label =
+              img(p.icon, 37, p.found ? "" : "shadow") +
+              col(esc(p.name) + small(p.owned ? "En possession ✓" : p.found ? "Déjà découverte" : "À découvrir"));
+            return p.owned ? link("piece", label, p.id, "wide left") : row(label);
+          }) + bonuses(s),
+          false,
+          s.done ? "complete" : "",
+        ),
+      );
+    const display = (a, quality) =>
+      '<div class="samples">' +
+      list(
+        a,
+        (y) =>
+          openSheet("gallery-" + y.id, img(y.icon, 48, y.owned ? "" : "shadow"), "relic q" + quality, y.name) +
+          sheet("gallery-" + y.id, y.name, gallery(y, quality)),
+      ) +
+      "</div>";
+    const relics = h("Reliques") + display(x.relics, 2) + h("Légendaires") + display(x.legends, 3);
+    return (
+      row(img("ui-collection", 54) + col(b(ratio(x.found, x.of) + " objets découverts") + bar(x.found / x.of))) +
+      panels([
+        ["Succès", honors],
+        ["Ressources", shelves],
+        ["Ensembles", sets],
+        ["Reliques et légendaires", relics],
+        [
+          "Trésors",
+          list(
+            x.treasures,
+            (t) =>
+              openSheet(
+                "treasure-" + t.id,
+                img("t-" + t.id, 40, t.found ? "" : "shadow") +
+                  col(b(esc(t.skill)) + " · " + esc(t.name)) +
+                  (t.found ? "✓" : "›"),
+              ) + sheet("treasure-" + t.id, t.skill, treasure(t)),
+          ),
+        ],
+      ])
+    );
+  }
+  const featQueue = [];
+  let announcing = false;
+  function celebrate() {
+    if (announcing || !featQueue.length) return;
+    const host = one("aside");
+    if (!host) return;
+    announcing = true;
+    const t = featQueue.shift(),
+      el = document.createElement("div");
+    el.className = "featToast";
+    el.setAttribute("role", "status");
+    el.innerHTML = img("feat-" + t.id, 60) + col(b(esc(t.text)));
+    host.after(el);
+    setTimeout(() => {
+      el.remove();
+      announcing = false;
+      celebrate();
+    }, 2500);
+  }
+  function piecePanel(x) {
+    if (!x?.id) return piece(x);
+    const back = returnTo?.page || "heros";
+    return (
+      '<section class="veil itempage" data-detail="piece"><div role="dialog" class="drawer" aria-label="' +
+      esc(x.name) +
+      '"><div class="sheethead">' +
+      h("Équipement") +
+      link(back, "Fermer") +
       "</div>" +
-      list(sections, ([, content], i) => "<div " + (i ? "hidden" : "") + ">" + content + "</div>") +
-      "</div>"
+      piece(x) +
+      "</div></section>"
     );
   }
   function chroniques(x) {
@@ -5007,7 +5989,7 @@ globalThis.VeilleursClaude = (() => {
     contrats: "Contrats",
     provisions: "Provisions",
     metier: "Métiers",
-    heros: "Héros",
+    heros: "Équipement",
     piece: "Équipement",
     compagnons: "Compagnons",
     boutique: "Boutique",
@@ -5043,7 +6025,7 @@ globalThis.VeilleursClaude = (() => {
       ),
     metier,
     heros,
-    piece,
+    piece: piecePanel,
     compagnons,
     sac,
     boutique,
@@ -5056,6 +6038,43 @@ globalThis.VeilleursClaude = (() => {
   };
   function render(p, x, v) {
     const back = topTab(p);
+    const prior = document.querySelector(".vh")?.dataset.screen;
+    if (p !== prior && p !== "piece" && prior !== "piece") {
+      ui = null;
+      expansion = null;
+    }
+    if (p === "piece" && prior !== "piece") {
+      if (!returnTo || prior !== returnTo.page) {
+        returnTo = null;
+        backdrop = null;
+      }
+      if (backdrop)
+        requestAnimationFrame(() => {
+          const target = one("main");
+          if (!target || !one(".itempage") || !backdrop) return;
+          const copy = document.createElement("div");
+          copy.append(...backdrop.childNodes);
+          backdrop = null;
+          copy.inert = true;
+          copy.className = "ghost";
+          copy.querySelectorAll("[data-act],[data-page],[data-live]").forEach((y) => {
+            y.removeAttribute("data-act");
+            y.removeAttribute("data-page");
+            y.removeAttribute("data-live");
+          });
+          target.after(copy);
+          copy.scrollTop = returnTo?.scroll || 0;
+        });
+    }
+    if (prior === "piece" && p !== "piece" && returnTo) {
+      const info = returnTo;
+      returnTo = null;
+      if (info.page === p)
+        requestAnimationFrame(() => {
+          const main = one("main");
+          if (main) main.scrollTop = info.scroll;
+        });
+    }
     return (
       '<div class="vh" data-screen="' +
       p +
@@ -5101,6 +6120,14 @@ globalThis.VeilleursClaude = (() => {
       d = c.food;
     const work = one(".work");
     if (!work) return;
+    if (v.bag && one("main .vault") && !holding) {
+      const cap = one("main .capacity");
+      if (cap) {
+        cap.classList.toggle("full", v.bag.full);
+        one("main .overfill").hidden = !v.bag.full;
+        update("pack", bagMeter(v.bag));
+      }
+    }
     const q = one(".quest"),
       stamp = JSON.stringify([v.quests, v.goal?.hint, v.goal?.prize]);
     if (q && stamp !== q._stamp) {
@@ -5206,6 +6233,12 @@ globalThis.VeilleursClaude = (() => {
   // Le moteur fournit les décors même pour les chapitres fermés.
   const chapterLand = V.page(V.create(), "chroniques").list;
   function event(e) {
+    if (e.type === "feat") {
+      featQueue.push(e);
+      celebrate();
+      return;
+    }
+    if (e.type === "spill") return notice(img(V.pieces[e.id]?.icon || e.id, 38) + esc(e.text), 2900);
     let { type: k, id } = e,
       hero = D.heroes[id],
       value = n(e.n);
@@ -5362,6 +6395,7 @@ globalThis.VeilleursClaude = (() => {
   }
   function dismiss(el) {
     if (!el) return;
+    if (el.classList.contains("itempage")) return el.querySelector(".sheethead [data-page]").click();
     if (el.classList.contains("where")) el.remove();
     else el.hidden = true;
   }
@@ -5427,6 +6461,10 @@ globalThis.VeilleursClaude = (() => {
         notice(esc(d.why), 4400);
         return;
       }
+      if (packClick(e, el, d)) {
+        e.stopPropagation();
+        return;
+      }
       if ("quests" in d) return toggleQuest(el.closest(".quest"));
       if ("back" in d) return dismiss(el.closest(".veil"));
       if (d.sheet) {
@@ -5442,7 +6480,7 @@ globalThis.VeilleursClaude = (() => {
       }
       if (d.act || d.page) {
         const veil = el.closest(".veil");
-        if (veil)
+        if (veil && !veil.classList.contains("itempage"))
           setTimeout(() => {
             if (!veil.dataset.refused) dismiss(veil);
             delete veil.dataset.refused;
@@ -5759,7 +6797,7 @@ globalThis.VeilleursClaude = (() => {
 (() => {
   const V = VeilleursClaude, H = VeilleursHUD, slot = new URLSearchParams(location.search).get("partie"), KEY = "veilleurs.aventurier.v2" + (/^[2-9]$/.test(slot) ? "." + slot : ""), AWAY = 180, app = document.querySelector("#app");
   const SCREENS = "combat mondes donjons contrats commandes provisions metiers metier heros piece collection compagnons sac boutique journal chroniques objectifs profil creation report".split(" ");
-  let s, last = Date.now(), page, key, report = null, stopped = false, warned = false, created = false; // created : le nom et l'aventurier ont été choisis
+  let s, last = Date.now(), page, key, report = null, stopped = false, warned = false, from = "sac", created = false; // created : le nom et l'aventurier ont été choisis
   // ?partie=2 … 9 : une partie à part, la première n'est pas touchée.
   const tab = Math.random(); // Signe les sauvegardes : ouvrir un second onglet prévient toujours le premier.
   const say = (text) => H.event({ type: "message", text });
@@ -5793,13 +6831,14 @@ globalThis.VeilleursClaude = (() => {
     if (p === "combat") return {};
     if (p === "creation" || p === "profil") return { ...V.page(s, "heros"), ...V.page(s, "creation"), faction: s.faction };
     const d = V.page(s, p, a);
-    if (p === "heros") d.bag = V.page(s, "sac"), d.gear = d.bag.gear; // L'inventaire sous la tenue.
+    if (p === "heros") d.bag = data("sac"), d.gear = d.bag.gear; // L'inventaire sous la tenue.
     if (p === "provisions") d.goods = V.page(s, "boutique").items;
     if (p === "sac") for (const x of d.items) x.reasons = Object.fromEntries([1, 10, x.n].map((n) => [n, V.can(s, "sell", { id: x.id, n })]));
     return d;
   }
   // L'adresse porte l'écran : le bouton retour du téléphone marche tout seul.
   function go(p, a) {
+    if (p === "piece" && page !== "piece") from = page;
     const hash = "#" + p + (a === undefined ? "" : "/" + a);
     if (location.hash !== hash) history.pushState(null, "", hash);
     show();
@@ -5814,7 +6853,7 @@ globalThis.VeilleursClaude = (() => {
   function refresh() {
     if (["profil", "creation", "report"].includes(page)) return;
     const d = data(page, key), next = document.createElement("template");
-    if (!d) return go(page === "piece" ? "sac" : "combat"); // La pièce ouverte vient d'être fondue.
+    if (!d) return go(page === "piece" ? from : "combat"); // La pièce ouverte vient d'être fondue : retour d'où l'on vient.
     next.innerHTML = H.render(page, d, V.view(s));
     morph(app.querySelector("main"), next.content.querySelector("main"));
   }
