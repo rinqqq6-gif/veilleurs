@@ -1,24 +1,41 @@
-const key='aventurier-VE'+'366e5a01a2ac'
-const root=new URL('./',self.registration.scope).href
-const home=new URL('index.html',root).href
-self.addEventListener('install',e=>e.waitUntil((async()=>{
- const c=await caches.open(key)
- await c.addAll(['index.html','app.webmanifest','icone-180.png','icone-192.png','icone-512.png'].map(u=>new Request(new URL(u,root),{cache:'reload'})))
- await self.skipWaiting()
-})()))
-self.addEventListener('activate',e=>e.waitUntil((async()=>{
- for(const old of await caches.keys())if(old.startsWith('aventurier-VE')&&old!==key)await caches.delete(old)
- await self.clients.claim()
-})()))
-self.addEventListener('fetch',e=>{
- if(e.request.method!=='GET'||!e.request.url.startsWith(root))return
- e.respondWith((async()=>{
- const c=await caches.open(key)
- if(e.request.mode==='navigate'){
- const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),3000)
- try{const r=await fetch(e.request,{cache:'no-cache',signal:ctl.signal});if(r.ok)return r}catch{}finally{clearTimeout(timer)}
- return await c.match(home)||Response.error()
- }
- return await c.match(e.request,{ignoreSearch:true})||fetch(e.request)
- })())
-})
+// Jeu hors ligne : la page d'abord depuis le réseau, les images gardées une fois pour toutes. Rempli par assembler.mjs.
+const PAGE = "aventurier-page-bc50de261947", PICS = "aventurier-images", IMAGES = {"images/albatre.webp":"5efa25c9ce92","images/bar1.webp":"130fbec9f174","images/bar2.webp":"c9ece1e304b3","images/bar3.webp":"ad6800eaec9d","images/braise.webp":"0079c52ca78f","images/brew.webp":"78cd01ae0ff3","images/caravan.webp":"ab3539c57c2b","images/chance.webp":"aae9449f9835","images/contract.webp":"e4cc384c42d3","images/cook.webp":"18cf970503e2","images/crin.webp":"23648df31e34","images/croc.webp":"361336a88526","images/dard.webp":"fa118484727c","images/dish1.webp":"a4f7e8727d00","images/dish2.webp":"6b55d8433017","images/dish3.webp":"5b28d82cdd52","images/dish4.webp":"668b02329c8c","images/ecto.webp":"485c0791cd62","images/epine.webp":"067970cc2964","images/fish.webp":"7ae792cf5a77","images/fish1.webp":"719be8a9e742","images/fish2.webp":"f570d6adafe7","images/fish3.webp":"7ebb617e4448","images/fish4.webp":"4fd791eea164","images/force.webp":"91005843f180","images/forge.webp":"04a225b47db5","images/fourrure.webp":"a1518e1e93a1","images/gem.webp":"4fce2d0c01ff","images/guard.webp":"ffd2f168d57d","images/hate.webp":"59e28412a48d","images/herb.webp":"a6fac8e86be7","images/herb1.webp":"da88517b7124","images/herb2.webp":"2ff1393a6bb9","images/herb3.webp":"d89e8bf02e5d","images/herb4.webp":"28eff67fd5ee","images/insigne.webp":"c3d2eb79fccc","images/life.webp":"8a079a5ec35c","images/magic.webp":"306218f87afb","images/melee.webp":"3a2bfa5eb966","images/mine.webp":"3e4c35044180","images/oeil.webp":"8c2c0fd91964","images/ore1.webp":"7030494fc73f","images/ore2.webp":"6ce4a4a2c9ca","images/ore3.webp":"38eee4069c82","images/ore4.webp":"a18a3ea5b03d","images/os.webp":"05b5fd5c30c3","images/perle.webp":"d6be42f77c16","images/pierre.webp":"2ad5b6e1fd6b","images/plume.webp":"c1d3038bba66","images/posture-0.webp":"8133dc9aa527","images/posture-1.webp":"90e0e924c985","images/posture-2.webp":"332af6dfd303","images/ranged.webp":"43f868c6f706","images/ration.webp":"6040714b9d0e","images/sagesse.webp":"47b843eb1044","images/scroll.webp":"dc08a3a6f2c8","images/shards.webp":"c9ad2a5699b1","images/thorn-amulet.webp":"42ab0b9cdbc4","images/thorn-armor.webp":"42952eb285b8","images/thorn-boots.webp":"d84852d487d3","images/thorn-helm.webp":"adf590f42623","images/thorn-ring.webp":"274ff18f0f89","images/thorn-weapon.webp":"deb4d22a98c4","images/tool-fish.webp":"6782ee5c3e58","images/tool-herb.webp":"d13a64ed4034","images/tool-mine.webp":"be1cc87162bd","images/tool-wood.webp":"ad3312c3aecd","images/wood.webp":"8220272cc670","images/wood1.webp":"e209a6d37754","images/wood2.webp":"b58c934b0ccd","images/wood3.webp":"b275b4053e62","images/wood4.webp":"ccdf9e2c411e","poses/p-aldric.webp":"b183d81ad527","poses/p-ange.webp":"2d925131eaed","poses/p-archiviste.webp":"bf316cd99367","poses/p-brom.webp":"08c8b5ad5a7e","poses/p-caveau.webp":"03ccc5f69733","poses/p-coffre.webp":"d088c905045f","poses/p-colosse.webp":"96df8840b2fc","poses/p-diablotin.webp":"88c041e59497","poses/p-elise.webp":"506d6355c7e8","poses/p-filons.webp":"a0d771f3d7a6","poses/p-gargouille.webp":"e8785fb30dd6","poses/p-harpie.webp":"24034a6959ba","poses/p-hound.webp":"9082ff3f5228","poses/p-noye.webp":"9a3579f87f30","poses/p-paladin.webp":"460b7bc5ee02","poses/p-passeur.webp":"d42a5b368720","poses/p-roi.webp":"450ded8a9f43","poses/p-ronce.webp":"9a3de9709458","poses/p-ronces.webp":"c020cb78efe8","poses/p-scorpion.webp":"ad737cefbc08","poses/p-seigneur.webp":"d3f531dd7509","poses/p-skeleton.webp":"d1a7c26ff4b6","poses/p-souche.webp":"718a9399bfa2","poses/p-souverain.webp":"dfaaa8c7ba3a","poses/p-spectre.webp":"0c3f559f0134","poses/p-titan.webp":"a0dda3114ea3","poses/p-warlord.webp":"fa0370591e0c","poses/p-wolf.webp":"ee535b83d203","poses/p-yeti.webp":"30ddc4a35d49","../gold.webp":"18fd1715f9a7","../ui-heros.webp":"8f5aa625dc80","../ui-campagne.webp":"5de9e386b810","../ui-invocation.webp":"e2e86e3aec27","../ui-sac.webp":"550c72e7675d","../ui-soie.webp":"0a673802bc95","../ui-page.webp":"988f2847bbcf","../land3.webp":"0f72956603b4","../ember-weapon.webp":"889c8a3a7a9b","../ember-helm.webp":"ff889fc6d4c4","../ember-armor.webp":"83df3953f716","../ember-boots.webp":"63cc1e35dd4f","../ember-amulet.webp":"7bf5a24ab121","../ember-ring.webp":"1401ee3cec01","../hawk-weapon.webp":"af9a6eaea846","../hawk-helm.webp":"dcf78fb279a5","../hawk-armor.webp":"f8df70534add","../hawk-boots.webp":"b16da07d53e8","../hawk-amulet.webp":"38a78500ad20","../hawk-ring.webp":"86be08e03b39","../oracle-weapon.webp":"37e0a6d51c86","../oracle-helm.webp":"14c28a419650","../oracle-armor.webp":"89e32627222c","../oracle-boots.webp":"bec43b0a3b12","../oracle-amulet.webp":"e8fea7dc0e81","../oracle-ring.webp":"fb1058be58f8","../frost-weapon.webp":"e4d4a9247f09","../frost-helm.webp":"fd34f72dbc94","../frost-armor.webp":"a806eb524737","../frost-boots.webp":"3c66ce17a3b0","../frost-amulet.webp":"f8330e6c0288","../frost-ring.webp":"2395fd151cb1","../storm-weapon.webp":"cc86dc3e1eba","../storm-helm.webp":"b1523564ec95","../storm-armor.webp":"06d729c334ff","../storm-boots.webp":"315702c11a37","../storm-amulet.webp":"8886fac9fd0b","../storm-ring.webp":"8e3f82710ac7","../void-weapon.webp":"883ab44bea20","../void-helm.webp":"0947c36553d6","../void-armor.webp":"a550b7c0ed8a","../void-boots.webp":"d467732ef312","../void-amulet.webp":"7f1f72adaed4","../void-ring.webp":"9a898f4eceed","../blood-weapon.webp":"35276e42446e","../blood-helm.webp":"9619d68a0a6f","../blood-armor.webp":"6141d7d475a4","../blood-boots.webp":"b419ee13f653","../blood-amulet.webp":"9b109e63fd35","../blood-ring.webp":"81b5d6a58df6","../dawn-weapon.webp":"9fced83919ee","../dawn-helm.webp":"60c9856971d0","../dawn-armor.webp":"f5c265534719","../dawn-boots.webp":"fff32ae37a6d","../dawn-amulet.webp":"a49b90fbe207","../dawn-ring.webp":"926070f7ab73","../star.webp":"f8ef5f343cd3","../shield.webp":"b984ab388175","../fire.webp":"12a5b13d1327","../u-couronne.webp":"8cce656a4ee7","../u-bottes.webp":"a49b24e8ee0c","../u-cuirasse.webp":"b8d04ef83bb8","../u-ecorce.webp":"82a5b9672373","../u-seigneur.webp":"1502dc2070a4","../u-larme.webp":"fa0c87ef51cf","../u-coeur.webp":"4bfd9099c4e0","../ice.webp":"7c8f0b995bd2","../u-titan.webp":"addcf4e1b194","../camp-empire.webp":"7d090110d3c1","../camp-sylvestres.webp":"ab323a31480d","../camp-demons.webp":"79184a5b24a0","../f-aldric.webp":"821c0e05edf5","../c-aldric.webp":"15c14cc2d4f6","../f-brom.webp":"1fe1b9a65a17","../c-brom.webp":"aaa348ff1a0b","../f-elise.webp":"9db8a2d0da8b","../c-elise.webp":"07eac943acdf","../f-nyx.webp":"5a27ab84711d","../c-nyx.webp":"55dc7bb34287","../f-torvald.webp":"86942dd9cfe3","../c-torvald.webp":"f590afaad322","../f-kael.webp":"2d13031d6caa","../c-kael.webp":"13fc9240f5ef","../f-sylve.webp":"f0c7c507b133","../c-sylve.webp":"1149417608f6","../f-skarn.webp":"dadcbbae9792","../c-skarn.webp":"4933f1a5340c","../f-nox.webp":"be1b96f90906","../c-nox.webp":"f4043eb95c21","../f-maelle.webp":"99f678ba8738","../c-maelle.webp":"40d44f194c04","../f-ignes.webp":"9606d6b3fe53","../c-ignes.webp":"b85126590e14","../f-varek.webp":"d762ea7ecad8","../c-varek.webp":"149a07f8f05c","../f-sora.webp":"c6de9768731a","../c-sora.webp":"2869b511e209","../f-azra.webp":"89f0363e0083","../c-azra.webp":"3eb970bd1759","../f-lothaire.webp":"5f3d7c247725","../c-lothaire.webp":"5f219d2ab30c","../f-solene.webp":"eb9a4879ef5b","../c-solene.webp":"7752d2c01615","../f-vesper.webp":"5159d70c9ee1","../c-vesper.webp":"4d24fcd8b8f0","../m-hound.webp":"66eccc6d11c9","../m-diablotin.webp":"54e0bc485157","../m-scorpion.webp":"4defc312179b","../m-harpie.webp":"20b45d7c2740","../m-skeleton.webp":"27544df293e5","../m-spectre.webp":"2dd701969dfc","../m-wolf.webp":"25ec4c605357","../m-noye.webp":"cebf8782cb72","../m-gargouille.webp":"f4f446239eb0","../m-ronce.webp":"52776678b0a0","../m-warlord.webp":"5ee3e13f75ed","../m-yeti.webp":"9d5baeebb019","../m-colosse.webp":"d978ae0c2d27","../m-filons.webp":"c9673d76b16d","../m-ange.webp":"e3e314a7b45e","../m-roi.webp":"0f008a4630c4","../m-passeur.webp":"f08c2d159dee","../m-paladin.webp":"1a2901ab1374","../m-ronces.webp":"a64c83da109d","../m-seigneur.webp":"7ab3b4d6ebba","../m-souverain.webp":"c2242e16aa05","../m-titan.webp":"27f4fe546676","../m-caveau.webp":"1f7e6090a390","../m-archiviste.webp":"e19765fcc547","../m-coffre.webp":"987f88453bb5","../m-souche.webp":"fde2f1f9a250","../land0.webp":"af1c663812d8","../land1.webp":"1678ce8e1a1b","../land2.webp":"a9bd09c793b3","../land4.webp":"bab49f44459b","../land5.webp":"786091aef21d","../land6.webp":"c66901a90698","../land7.webp":"3c97e0b4aab7","../land8.webp":"795133ce0480","../land9.webp":"e9eef1343827","../land10.webp":"5343225a3267","../land11.webp":"d55fa3877b9a","../land12.webp":"b90a2f95d9f6","../land13.webp":"cfaae5b2106a"}; // chemin → empreinte
+const root = new URL("./", registration.scope).href, home = new URL("index.html", root).href;
+const pics = Object.fromEntries(Object.entries(IMAGES).map(([path, hash]) => [new URL(path, root).href, new URL(path, root).href + "?v=" + hash]));
+async function picture(url) {
+  const cache = await caches.open(PICS), kept = await cache.match(pics[url]);
+  if (kept) return kept;
+  const r = await fetch(pics[url]);
+  if (r.ok && r.headers.get("content-type")?.startsWith("image/")) await cache.put(pics[url], r.clone());
+  return r;
+}
+addEventListener("install", (e) => e.waitUntil((async () => {
+  const cache = await caches.open(PAGE);
+  await cache.addAll(["index.html", "app.webmanifest", "icone-180.png", "icone-192.png", "icone-512.png"].map((u) => new Request(new URL(u, root), { cache: "reload" })));
+  await skipWaiting();
+})()));
+addEventListener("activate", (e) => e.waitUntil((async () => {
+  for (const k of await caches.keys()) if (k.startsWith("aventurier-") && k !== PAGE && k !== PICS) await caches.delete(k);
+  const cache = await caches.open(PICS), good = new Set(Object.values(pics));
+  for (const r of await cache.keys()) if (!good.has(r.url)) await cache.delete(r);
+  await clients.claim();
+})()));
+// La page demande toutes les images une fois affichée : le jeu marche ensuite sans réseau.
+addEventListener("message", (e) => {
+  if (e.data !== "images") return;
+  const list = Object.keys(pics);
+  e.waitUntil(Promise.all(Array.from({ length: 4 }, async () => { while (list.length) await picture(list.shift()).catch(() => {}); })));
+});
+addEventListener("fetch", (e) => {
+  const url = e.request.url.split("#")[0];
+  if (e.request.method !== "GET") return;
+  if (pics[url]) return e.respondWith(picture(url));
+  if (!url.startsWith(root)) return;
+  e.respondWith((async () => {
+    const cache = await caches.open(PAGE);
+    if (e.request.mode !== "navigate") return (await cache.match(e.request, { ignoreSearch: true })) || fetch(e.request);
+    const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 3000);
+    try { const r = await fetch(e.request, { cache: "no-cache", signal: stop.signal }); if (r.ok) return r; } catch {} finally { clearTimeout(timer); }
+    return (await cache.match(home)) || Response.error();
+  })());
+});
