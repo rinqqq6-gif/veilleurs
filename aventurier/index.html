@@ -909,8 +909,1172 @@
   }
 }
 
-/* Raccord : l'alerte se pose sur la scène, le bouton de technique ne bouge pas sous le doigt ; la bande du bas garde sa hauteur ; les dégâts qui s'envolent ne se coupent pas au milieu d'un mot ; mêmes couleurs de rareté que l’équipement, en attendant Codex. */
-.vh .controls .warning,.vh .controls .warning:has(span:not(:empty)){position:absolute;top:auto;bottom:calc(100% + 100px);left:4px;right:4px;border-radius:8px;box-shadow:0 2px 12px #000}.vh .tasks{min-height:60px}.vh .tasks .grow{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vh .float{width:max-content;overflow-wrap:normal;text-wrap:balance}.vh .rare2{border-color:#82cafd}.vh .rare3{border-color:#d397ff}.vh .rare4{border-color:#ffb13b;box-shadow:inset 0 0 26px #ffb83b40,0 0 9px #ffc65a66}</style></head><body><div id="app"></div>
+/* Navigation et panneaux compacts */
+.vh {
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  --gold: #ffdc92;
+}
+.vh
+  :is(
+    button,
+    input,
+    small,
+    .lore,
+    .vitals,
+    .tasks button,
+    .stars,
+    .identity,
+    .heading button,
+    .land,
+    .job,
+    .row,
+    .heading,
+    .card,
+    summary,
+    .meter,
+    .tasks small,
+    .outfit small,
+    .goal,
+    .origin
+  ) {
+  font-size: 14px;
+}
+.vh
+  :is(
+    .identity,
+    .tasks button,
+    .tasks small,
+    .vitals,
+    .vitals b,
+    nav button,
+    small,
+    .controls button,
+    .controls small,
+    .arena [data-live="state"],
+    .qline,
+    .qline button,
+    .stars,
+    .counts,
+    .outfit small,
+    .outfit button,
+    .lore,
+    .trail button,
+    .tile,
+    .factions button,
+    .factions small
+  ) {
+  font-size: 12px;
+}
+.vh :is(h1, h2, .identity b, button.silk, .arena h1, .chapter h2) {
+  font:
+    bold italic 18px/1.1 Georgia,
+    serif;
+}
+.vh .float {
+  width: max-content;
+  overflow-wrap: normal;
+  text-wrap: balance;
+}
+.vh main {
+  animation: none;
+  padding-bottom: 6px;
+  scroll-padding-top: 55px;
+}
+.vh header {
+  padding: calc(2px + env(safe-area-inset-top)) 10px 2px;
+  gap: 6px;
+}
+.vh header img.face {
+  width: 40px;
+  height: 40px;
+}
+.vh header .meter {
+  height: 5px;
+  margin: 2px 0;
+}
+.vh header .identity b {
+  font-size: 14px;
+}
+.vh header .identity {
+  line-height: 1.15;
+}
+.vh header > .grow {
+  line-height: 1;
+  font-size: 12px;
+}
+.vh header > .grow img {
+  width: 19px;
+  height: 19px;
+}
+.vh nav {
+  display: grid;
+  grid-template-columns: 0.82fr 0.86fr 1.24fr 1.29fr minmax(44px, 0.61fr);
+}
+.vh nav button {
+  padding: 5px 0;
+  letter-spacing: -0.3px;
+  white-space: nowrap;
+}
+.vh .quest {
+  position: relative;
+  z-index: 5;
+  background: linear-gradient(100deg, #362338, #192945 65%, #0b172a);
+  border-bottom: 1px solid #ca9357;
+}
+.vh .qline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 7px;
+  min-height: 50px;
+}
+.vh .qline > span {
+  white-space: nowrap;
+  font-weight: bold;
+  text-align: center;
+}
+.vh .qline .qtitle {
+  flex: 1;
+  flex-wrap: nowrap;
+  text-align: left;
+  padding: 0;
+  color: #ffdf9a;
+}
+.vh .qline .meter {
+  height: 4px;
+}
+.vh .qline.won {
+  background: linear-gradient(100deg, #87531b, #583333);
+}
+.vh .qline button.silk {
+  font-size: 14px;
+}
+.vh .quests-more {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  background: #101d31;
+  box-shadow: 0 12px 30px #000b;
+  border-bottom: 1px solid #c89759;
+  padding: 3px 10px;
+  max-height: 62dvh;
+  overflow: auto;
+}
+.vh .quests-more .qline {
+  border-top: 1px solid #70553d;
+}
+.vh .info,
+.vh .teamIcon {
+  min-width: 44px;
+  padding: 3px;
+}
+.vh .linebtn {
+  width: 100%;
+  justify-content: space-between;
+  text-align: left;
+  margin: 4px 0;
+  padding: 4px 10px;
+  gap: 9px;
+  min-height: 48px;
+  flex-wrap: nowrap;
+}
+.vh .linebtn .grow {
+  color: #fff0ce;
+}
+.vh .linebtn .meter {
+  height: 4px;
+}
+.vh .mapbtn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  margin: 6px 0;
+}
+.vh .mapbtn > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 65px;
+  text-align: left;
+  padding: 9px 14px;
+  background:
+    linear-gradient(90deg, #050e20da, #10162544, #050a19bb),
+    var(--land) center/cover;
+  text-shadow: 0 1px 3px #000;
+}
+.vh .mapbtn b {
+  font: italic bold 18px Georgia;
+}
+.vh .veil {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  display: flex;
+  align-items: end;
+  background: #030916ad;
+  padding-top: env(safe-area-inset-top);
+}
+.vh .where {
+  z-index: 14;
+}
+.vh .drawer {
+  width: 100%;
+  max-height: 85%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid #c49356;
+  border-radius: 20px 20px 0 0;
+  background: linear-gradient(142deg, #1d3552, #091324 60%);
+  padding: 0 12px calc(14px + env(safe-area-inset-bottom));
+  box-shadow: 0 -16px 45px #0009;
+  animation: draw 0.2s ease-out;
+}
+.vh .sheethead {
+  position: sticky;
+  top: 0;
+  background: #17283f;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #89653e;
+  margin: 0 -12px 12px;
+  padding: 6px 12px;
+  z-index: 1;
+}
+.vh .sheethead button {
+  font-size: 18px;
+  width: 44px;
+}
+.vh aside:not(:empty) {
+  z-index: 22;
+  top: calc(104px + env(safe-area-inset-top));
+}
+.vh button.cost {
+  display: flex;
+  width: 100%;
+  text-align: left;
+}
+.vh button.cost.bad {
+  border-color: #f27a66;
+  color: #ff9985;
+}
+.vh .cost.bad b {
+  color: #ffa089;
+}
+.vh .panes:not(.inlay) > :first-child {
+  display: flex;
+  gap: 4px;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #101f33;
+  padding: 5px 0;
+  margin: 0;
+  flex-wrap: wrap;
+}
+.vh .panes:not(.inlay) > :first-child button {
+  flex: 1;
+  padding: 3px;
+}
+.vh .panes > .shelves button {
+  flex-basis: 45% !important;
+}
+.vh .switch [aria-pressed="true"],
+.vh .carousel [aria-pressed="true"],
+.vh .factions [aria-pressed="true"] {
+  background: linear-gradient(#953143, #5a111c);
+  border-color: #ffcd7a;
+}
+.vh .book,
+.vh .roster,
+.vh .counts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+.vh .tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: start;
+  padding: 2px;
+  gap: 2px;
+  position: relative;
+  border-color: var(--rim);
+  overflow: hidden;
+}
+.vh .tile img {
+  width: 100%;
+  height: 90px;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 5px;
+}
+.vh .tile i {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  background: #962133;
+  font: 600 12px "Segoe UI";
+  padding: 1px 4px;
+  color: #fff4dc;
+  border-radius: 4px;
+}
+.vh .tile .stars {
+  letter-spacing: 0;
+  font:
+    12px/1.25 "Segoe UI Symbol",
+    sans-serif;
+  white-space: nowrap;
+  color: var(--rim);
+}
+.vh .counts {
+  text-align: center;
+}
+.vh .counts span {
+  color: var(--rim);
+}
+.vh .book img {
+  height: 56px;
+  object-fit: contain;
+}
+.vh .book button {
+  justify-content: center;
+  min-height: 90px;
+}
+.vh .book small {
+  margin: 0;
+}
+.vh .r1,
+.vh .q0,
+.vh .rare1 {
+  --rim: #b7a284;
+}
+.vh .r2,
+.vh .q1,
+.vh .rare2 {
+  --rim: #82cafd;
+}
+.vh .r3,
+.vh .q2,
+.vh .rare3 {
+  --rim: #d397ff;
+}
+.vh .r4,
+.vh .q3,
+.vh .rare4 {
+  --rim: #ffb13b;
+}
+.vh :is(.rare1, .rare2, .rare3, .rare4, .slot, .jewel) {
+  border-color: var(--rim, #89653e);
+}
+.vh .outfit .slot {
+  position: relative;
+}
+.vh .slot strong {
+  position: absolute;
+  right: 2px;
+  top: 0;
+  font-size: 18px;
+  color: #98ffaf;
+}
+.vh .carousel {
+  touch-action: pan-y;
+}
+.vh .heroart {
+  text-align: center;
+  background:
+    radial-gradient(ellipse, #1d2c4590, #020712ac),
+    url(../land0.webp) center/cover;
+  border-radius: 14px;
+  border: 1px solid var(--edge);
+}
+.vh .heroart img {
+  height: clamp(115px, 21dvh, 200px);
+  width: 100%;
+}
+.vh .origin {
+  padding: 10px 6px;
+}
+.vh .origin p {
+  border-left: 3px solid #647897;
+  padding-left: 9px;
+}
+.vh .origin .unlocked {
+  border-color: #ffcf77;
+}
+.vh .factions,
+.vh .trail {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+.vh .factions button,
+.vh .trail button {
+  flex-direction: column;
+  padding: 4px 1px;
+}
+.vh .trail {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.vh .controls {
+  position: static;
+}
+.vh .arena h1 {
+  padding-top: 7px;
+}
+.vh .duel {
+  height: clamp(90px, 25dvh, 236px);
+}
+.vh .arena + .controls + .row > button {
+  padding: 2px;
+  font-size: 12px;
+}
+.vh .arena + .controls + .row {
+  align-items: stretch;
+}
+.vh .controls .start {
+  min-width: 23%;
+}
+.vh .storytext {
+  font: 18px/1.45 Georgia;
+}
+@keyframes draw {
+  from {
+    transform: translateY(60%);
+    opacity: 0.2;
+  }
+}
+@media (max-width: 365px) {
+  .vh .roster {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .vh .counts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .vh .trail button,
+  .vh nav button {
+    letter-spacing: -0.55px;
+  }
+  .vh .trail button:last-child {
+    letter-spacing: -0.8px;
+  }
+  .vh .controls .start {
+    font-size: 14px;
+  }
+  .vh .switch button {
+    font-size: 12px;
+  }
+  .vh .qline {
+    gap: 4px;
+  }
+}
+@media (max-height: 680px) {
+  .vh .duel {
+    height: clamp(68px, calc(100dvh - 494px), 130px);
+  }
+  .vh .arena h1 {
+    padding: 3px 0 0;
+  }
+  .vh .vitals {
+    padding: 0 7px 2px;
+  }
+  .vh .controls,
+  .vh .controls .row {
+    padding: 0;
+    margin: 3px 0;
+  }
+  .vh .trail img {
+    height: 20px;
+  }
+  .vh .tasks button {
+    padding: 2px;
+  }
+  .vh nav img {
+    height: 23px;
+  }
+  .vh .outfit .slot {
+    margin: 2px 0;
+    padding: 0;
+  }
+  .vh .slot img,
+  .vh .slot .empty {
+    height: 29px;
+    font-size: 18px;
+  }
+  .vh .outfit > img {
+    max-height: 155px;
+  }
+  .vh[data-screen="heros"] .heading {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vh .drawer {
+    animation: none;
+  }
+}
+
+.vh .controls .row > .info,
+.vh .row > .info,
+.vh .row > .teamIcon {
+  flex: 0 0 44px;
+}
+.vh .controls .row > button {
+  padding-inline: 3px;
+}
+.vh .controls .row > .tech {
+  flex: 1.55;
+}
+.vh .controls button.silk {
+  font-size: 14px;
+}
+.vh[data-screen="compagnons"] .row > button.silk {
+  font-size: 14px;
+  min-width: 76px;
+  padding: 3px;
+}
+.vh[data-screen="compagnons"] .row > button {
+  white-space: nowrap;
+}
+.vh[data-screen="compagnons"] .row > .teamIcon {
+  padding: 1px;
+}
+.vh .outfit button.slot {
+  border-color: var(--rim, #856540);
+}
+.vh .identity b,
+.vh .demo-open,
+.vh .qtitle,
+.vh input,
+.vh .factions button {
+  font-size: 14px;
+}
+.vh .quest .qtitle {
+  font-size: 12px;
+}
+.vh[data-screen="combat"] main {
+  display: flex;
+  flex-direction: column;
+}
+.vh[data-screen="combat"] .arena {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.vh .arena .duel {
+  height: auto;
+  flex: 1 1 0;
+  min-height: 56px;
+  position: relative;
+}
+.vh .arena .duel img {
+  position: absolute;
+  inset: 0 auto 0 1%;
+  max-height: 100%;
+}
+.vh .arena .duel .enemy {
+  left: auto;
+  right: 1%;
+}
+.vh .controls .warning:has(span:not(:empty)) {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  right: 0;
+  background: #730d1af5;
+}
+.vh[data-screen="combat"] .controls {
+  position: relative;
+}
+.vh .arena + .controls + .row,
+.vh .trail,
+.vh .controls {
+  flex-shrink: 0;
+}
+.vh .arena + .controls + .row img {
+  height: 25px;
+}
+.vh .arena + .controls + .row button {
+  gap: 2px;
+}
+.vh[data-screen="provisions"] .linebtn {
+  min-height: 44px;
+  padding: 2px 6px;
+  margin: 2px 0;
+}
+.vh[data-screen="provisions"] .linebtn img {
+  height: 32px;
+}
+.vh[data-screen="provisions"] .card {
+  padding: 2px 6px;
+  margin: 3px 0;
+}
+.vh[data-screen="provisions"] .card .row {
+  margin: 2px 0;
+}
+.vh[data-screen="provisions"] .row > .info {
+  flex-basis: 68px;
+}
+.vh[data-screen="provisions"] .wide {
+  margin: 3px 0;
+}
+.vh .panes > .switch {
+  margin: 0;
+}
+.vh .outfit .slot strong {
+  font: 700 18px Georgia;
+}
+@media (max-height: 680px) {
+  .vh .arena .duel {
+    min-height: 48px;
+  }
+  .vh .vitals .row {
+    align-items: flex-end;
+  }
+  .vh .vitals .grow img {
+    width: 16px;
+    height: 16px;
+  }
+  .vh .arena h1 {
+    font-size: 14px;
+  }
+  .vh .arena [data-live="state"] {
+    letter-spacing: 0;
+    font-size: 12px;
+  }
+  .vh .trail button {
+    gap: 1px;
+    padding: 2px 0;
+    letter-spacing: -0.7px;
+  }
+  .vh .arena + .controls + .row {
+    margin: 2px 0;
+  }
+  .vh .arena + .controls + .row button {
+    font-size: 12px;
+    padding: 0;
+    line-height: 1;
+  }
+  .vh .arena + .controls + .row img {
+    width: 21px;
+    height: 21px;
+  }
+  .vh .vitals .meter {
+    margin: 2px 0;
+  }
+  .vh .controls .row {
+    gap: 3px;
+  }
+  .vh .controls .row button {
+    padding: 2px;
+  }
+  .vh .controls .tech {
+    font-size: 12px;
+  }
+  .vh .arena .health,
+  .vh .arena .red {
+    height: 6px;
+  }
+  .vh .tasks img {
+    width: 22px;
+    height: 22px;
+  }
+  .vh .roster {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .vh .roster .tile img {
+    height: 61px;
+  }
+  .vh .tile b {
+    letter-spacing: -0.55px;
+  }
+  .vh .roster .stars {
+    letter-spacing: -1px;
+  }
+  .vh .mapbtn {
+    margin: 4px 0;
+  }
+  .vh .mapbtn > span {
+    min-height: 48px;
+    padding: 5px 8px;
+  }
+  .vh .mapbtn b {
+    font-size: 14px;
+  }
+  .vh .linebtn {
+    min-height: 44px;
+    margin: 2px 0;
+    padding: 2px 6px;
+  }
+  .vh .linebtn img {
+    height: 32px;
+  }
+  .vh .panes:not(.inlay) > :first-child {
+    padding: 1px 0;
+  }
+  .vh[data-screen="metiers"] .heading,
+  .vh[data-screen="journal"] .heading,
+  .vh[data-screen="provisions"] .heading {
+    display: none;
+  }
+  .vh[data-screen="metiers"] main {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    padding-top: 5px;
+    align-content: start;
+  }
+  .vh[data-screen="metiers"] .linebtn {
+    margin: 0;
+    gap: 4px;
+    font-size: 12px;
+    min-height: 54px;
+  }
+  .vh[data-screen="metiers"] .linebtn img {
+    width: 25px;
+    height: 25px;
+  }
+  .vh[data-screen="metiers"] .linebtn > .grow {
+    flex: 1.5;
+  }
+  .vh[data-screen="metier"] .panes > div > details {
+    padding: 0 5px;
+    margin: 2px 0;
+  }
+  .vh[data-screen="metier"] .panes > div > details summary {
+    font-size: 12px;
+  }
+  .vh .book {
+    gap: 2px;
+  }
+  .vh .book button {
+    min-height: 49px;
+    gap: 0;
+  }
+  .vh .book img {
+    height: 32px;
+  }
+  .vh .book small {
+    line-height: 1;
+  }
+  .vh[data-screen="journal"] main > .panes > div > .card {
+    padding: 5px;
+    margin: 3px 0;
+  }
+  .vh[data-screen="heros"] .panes > div > h2 {
+    font-size: 14px;
+    margin: 4px 0;
+  }
+  .vh[data-screen="heros"] .panes > div > .card {
+    padding: 3px 8px;
+    margin: 2px 0;
+  }
+  .vh[data-screen="heros"] .panes > div > .card .row {
+    margin: 1px 0;
+  }
+  .vh .panes > div > details.card {
+    padding: 0 8px;
+    margin: 3px 0;
+  }
+}
+
+.vh .ritual {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  overflow: hidden;
+  background: #050914;
+  isolation: isolate;
+  text-align: center;
+  touch-action: manipulation;
+}
+.vh .ritual > .dismiss {
+  position: absolute;
+  z-index: 9;
+  right: 10px;
+  top: calc(10px + env(safe-area-inset-top));
+  width: 44px;
+  height: 44px;
+  font-size: 18px;
+  border-radius: 50%;
+  background: #070d21df;
+}
+.vh .ritual .sky,
+.vh .abyss,
+.vh .column,
+.vh .ritual canvas {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.vh .ritual .sky {
+  background:
+    linear-gradient(#05081555, #070c1944, #040813),
+    url(../land3.webp) center/cover;
+}
+.vh .abyss {
+  background: radial-gradient(ellipse at 50% 43%, var(--rim), transparent 60%);
+  mix-blend-mode: screen;
+}
+.vh .column {
+  opacity: 0;
+  background: linear-gradient(90deg, transparent 12%, #ffb13b55, #fff5c3, #ffbf55aa, transparent 88%);
+}
+.vh .temple {
+  position: absolute;
+  inset: 3% 0 17%;
+  perspective: 850px;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  transform-style: preserve-3d;
+}
+.vh .temple > * {
+  grid-area: 1/1;
+  position: absolute;
+  object-fit: contain;
+}
+.vh .temple .portal {
+  height: 100%;
+  width: 112%;
+  max-width: none;
+  transform: translateZ(-130px);
+  filter: sepia(0.4);
+}
+.vh .temple .runes {
+  width: 102%;
+  height: auto;
+  max-width: none;
+  opacity: 0.65;
+  filter: grayscale(1);
+  mix-blend-mode: screen;
+}
+.vh .temple .rim2 {
+  opacity: 0;
+  filter: drop-shadow(0 0 5px var(--rim));
+}
+.vh .temple .scroll {
+  width: 42%;
+  height: auto;
+  opacity: 0;
+}
+.vh .rift {
+  height: 98%;
+  width: 90%;
+  opacity: 0;
+  background: linear-gradient(90deg, transparent, var(--rim), white, var(--rim), transparent);
+  clip-path: polygon(
+    55% 0,
+    45% 28%,
+    67% 23%,
+    53% 52%,
+    90% 39%,
+    60% 70%,
+    43% 100%,
+    45% 71%,
+    10% 65%,
+    44% 49%,
+    23% 38%
+  );
+}
+.vh .flight {
+  width: min(61%, 36dvh);
+  aspect-ratio: 2/3;
+  transform-style: preserve-3d;
+}
+.vh .turn,
+.vh .turn .front,
+.vh .turn img,
+.vh .shade {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 8%;
+}
+.vh .turn {
+  transform-style: preserve-3d;
+}
+.vh .turn .front,
+.vh .turn .reverse {
+  backface-visibility: hidden;
+  filter: drop-shadow(0 0 18px #030510);
+}
+.vh .turn .reverse {
+  transform: rotateY(180deg);
+  object-fit: fill;
+}
+.vh .turn .art,
+.vh .turn .shade {
+  inset: 9% 7%;
+  width: 86%;
+  height: 84%;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 5%;
+  background: #060d1b;
+}
+.vh .turn .shade {
+  opacity: 0;
+}
+.vh .turn .ornament {
+  object-fit: fill;
+}
+.vh .ritual canvas {
+  width: 100%;
+  height: 100%;
+}
+.vh .reveal {
+  position: absolute;
+  bottom: calc(10% + env(safe-area-inset-bottom));
+  width: 100%;
+  padding: 6px;
+  background: linear-gradient(90deg, transparent, #040816f5 20% 80%, transparent);
+}
+.vh .reveal h2,
+.vh .reveal small:first-child,
+.vh .prizes b {
+  color: var(--rim);
+}
+.vh .reveal small:first-child {
+  text-transform: uppercase;
+  letter-spacing: 3px;
+}
+.vh .reveal h2 {
+  margin: 4px 0;
+}
+.vh .ritual .advance {
+  position: absolute;
+  bottom: calc(1.7% + env(safe-area-inset-bottom));
+  left: 25%;
+  width: 50%;
+  background: #0e182bbc;
+}
+.vh .recap {
+  overflow: auto;
+  padding: calc(54px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom));
+  background: radial-gradient(ellipse at top, #262440, #080e18);
+}
+.vh .prizes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.vh .prizes > div {
+  border: 1px solid var(--rim);
+  border-radius: 8px;
+  padding: 5px 1px;
+}
+.vh .prizes b,
+.vh .prizes img.face {
+  display: block;
+  margin: auto;
+}
+.vh .prize {
+  position: absolute;
+  top: 23%;
+  width: 86%;
+  left: 7%;
+  text-align: center;
+  background: #101729f5;
+  padding: 10px;
+  box-shadow: 0 0 22px var(--rim);
+  border: 2px solid var(--rim);
+  border-radius: 10px;
+  z-index: 23;
+  pointer-events: none;
+  animation: draw 0.2s ease-out;
+}
+.vh .prize b {
+  color: var(--rim);
+}
+@media (prefers-reduced-motion: reduce) {
+  .vh .prize {
+    animation: none;
+  }
+}
+.vh[data-screen="provisions"] .heading {
+  margin-bottom: 0;
+}
+.vh[data-screen="provisions"] .panes > .switch {
+  padding-block: 2px;
+}
+.vh .outfit .slot .empty {
+  color: var(--gold);
+}
+@media (max-height: 680px) {
+  .vh[data-screen="boutique"] .heading,
+  .vh[data-screen="metier"] .heading {
+    display: none;
+  }
+  .vh[data-screen="metier"] .panes > div > details.card {
+    margin: 1px 0;
+  }
+  .vh[data-screen="journal"] main > .panes > div > .card {
+    padding: 3px;
+    margin: 2px 0;
+  }
+  .vh[data-screen="heros"] .switch + div + div {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    padding-top: 5px;
+  }
+  .vh[data-screen="heros"] .switch + div + div :is(h2, button:first-child) {
+    grid-column: span 2;
+  }
+  .vh[data-screen="heros"] .switch + div + div .linebtn {
+    font-size: 12px;
+    padding: 2px;
+    gap: 2px;
+    margin: 0;
+  }
+  .vh[data-screen="heros"] .switch + div + div .linebtn img {
+    width: 24px;
+  }
+  .vh[data-screen="provisions"] .panes > div:not(:first-child) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3px;
+  }
+  .vh[data-screen="provisions"] .panes .linebtn {
+    margin: 0;
+    font-size: 12px;
+    gap: 2px;
+    min-height: 44px;
+    padding: 2px;
+  }
+  .vh[data-screen="provisions"] .linebtn img {
+    width: 23px;
+  }
+  .vh[data-screen="provisions"] .panes > div > :is(.card, .row, .wide) {
+    grid-column: 1/-1;
+  }
+  .vh[data-screen="provisions"] .card .row {
+    margin: 0;
+  }
+  .vh[data-screen="provisions"] .card {
+    padding: 0;
+  }
+}
+
+.vh .sheethead button {
+  flex: 0 0 44px;
+}
+.vh .teamrow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-block: 6px;
+  flex-wrap: wrap;
+}
+.vh .teamrow button.silk {
+  flex: 1;
+  font-size: 14px;
+  min-width: 76px;
+}
+.vh .teamrow .multi {
+  font-size: 12px;
+}
+.vh .ritual.r3 .rim2 {
+  filter: hue-rotate(60deg) drop-shadow(0 0 12px #a547ff);
+}
+.vh .ritual.r4 .rim2 {
+  filter: grayscale(1) sepia(1) saturate(4) drop-shadow(0 0 12px #ffbd55);
+}
+.vh .ritual .turn .shade img {
+  object-fit: cover;
+  filter: brightness(0.08) contrast(2);
+}
+.vh .ritual.r4 .shade {
+  background: radial-gradient(#ffe49b, #4e2112);
+}
+.vh .quest .qtitle,
+.vh .quest .qline button {
+  line-height: 1.15;
+}
+.vh .controls .info {
+  min-width: 44px;
+}
+.vh .heroart,
+.vh .heroart img {
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.vh .teamrow .multi {
+  white-space: nowrap;
+}
+.vh .sheethead h2 {
+  flex: 1;
+}
+.vh .chapter,
+.vh .drawer,
+.vh .chapter small,
+.vh .origin,
+.vh .prizes,
+.vh .reveal {
+  font-size: 14px;
+}
+.vh .float,
+.vh .float.big,
+.vh .chapter h2,
+.vh .outfit .empty {
+  font-size: 18px;
+}
+.vh .tasks button,
+.vh .tasks small,
+.vh .arena [data-live="state"],
+.vh .vitals,
+.vh .vitals b,
+.vh small,
+.vh nav button,
+.vh .stars {
+  font-size: 12px;
+}
+.vh .slot strong {
+  font: 700 18px Georgia;
+}
+@media (max-height: 680px) {
+  .vh[data-screen="provisions"] main {
+    padding-block: 0;
+  }
+  .vh[data-screen="provisions"] .panes > .switch {
+    padding: 0;
+  }
+  .vh[data-screen="provisions"] .panes .card {
+    margin: 0;
+  }
+  .vh[data-screen="metiers"] .linebtn {
+    display: grid;
+    grid-template-columns: 26px minmax(0, 1fr);
+    gap: 1px 5px;
+  }
+  .vh[data-screen="metiers"] .linebtn .grow {
+    font-size: 12px;
+    letter-spacing: -0.3px;
+  }
+  .vh[data-screen="metiers"] .linebtn img {
+    grid-row: span 2;
+  }
+  .vh[data-screen="metiers"] .meter {
+    margin: 2px 0;
+  }
+  .vh[data-screen="provisions"] .panes > .switch + div {
+    gap: 1px;
+  }
+  .vh .arena .vitals .row > .grow {
+    line-height: 1.08;
+  }
+  .vh .teamrow .multi {
+    padding-inline: 3px;
+  }
+}
+
+/* Raccord : l'alerte se pose sur la scène, le bouton de technique ne bouge pas sous le doigt ; la bande du bas garde sa hauteur ; les dégâts qui s'envolent ne se coupent pas au milieu d'un mot ; mêmes couleurs de rareté que l’équipement, en attendant Codex ; à la création, rien d'autre à faire que choisir, et le bouton reste sous le pouce. */
+.vh .controls .warning,.vh .controls .warning:has(span:not(:empty)){position:absolute;top:auto;bottom:calc(100% + 100px);left:4px;right:4px;border-radius:8px;box-shadow:0 2px 12px #000}.vh .tasks{min-height:60px}.vh .tasks .grow{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vh .float{width:max-content;overflow-wrap:normal;text-wrap:balance}.vh .rare2{border-color:#82cafd}.vh .rare3{border-color:#d397ff}.vh .rare4{border-color:#ffb13b;box-shadow:inset 0 0 26px #ffb83b40,0 0 9px #ffc65a66}.vh[data-screen="creation"] :is(.quest,footer){visibility:hidden;height:0;min-height:0;padding:0;border:0;overflow:hidden}.vh[data-screen="creation"] .heading button{display:none}.vh[data-screen="creation"] .confirm{position:sticky;bottom:0;z-index:2}</style></head><body><div id="app"></div>
 <script>globalThis.VeilleursImages=new Set([]);</script>
 <script>// Les Veilleurs, règles v2 : tout ce qui se règle est ici. Aucun calcul, aucune page. À charger avant moteur.js.
 globalThis.VeilleursDonnees = (() => {
@@ -2327,7 +3491,7 @@ globalThis.VeilleursClaude = (() => {
     return [
       g && line("objectif", "Objectif", { combat: "ui-campagne", metiers: "forge", heros: "ui-heros", compagnons: "ui-invocation", contrats: "contract", donjons: "ui-campagne", boutique: "gold" }[g.page], g.text, g.n, g.of, g.go, g.done ? { label: "Récupérer", ...g.button } : g.step),
       c && line("contrat", "Contrat", c.icon, c.name, c.n, c.of, { page: "contrats" }, { label: "Chasser", ...c.go }),
-      o && line("commande", "Commande", o.id, nameOf(o.id), o.have, o.n, { page: "commandes" }, o.have >= o.n ? { label: "Livrer", ...button(s, "deliver", o.i) } : { label: "Fabriquer", ...button(s, "craft", o.id) }),
+      o && line("commande", "Commande", o.id, nameOf(o.id), o.have, o.n, { page: "commandes" }, o.have >= o.n ? { label: "Livrer", ...button(s, "deliver", o.i) } : { label: skills[byId[o.id].skill].kind === "recolte" ? "Récolter" : "Fabriquer", ...button(s, "craft", o.id) }),
     ].filter(Boolean);
   }
   function goalView(s) {
@@ -2483,7 +3647,7 @@ globalThis.VeilleursClaude = (() => {
     V = globalThis.VeilleursClaude,
     D = V.data;
   const local = new Set(
-    "thorn-weapon thorn-helm thorn-armor thorn-boots thorn-amulet thorn-ring ore1 ore2 ore3 ore4 gem contract bar1 bar2 bar3 scroll shards caravan wood1 wood2 wood3 wood4 tool-wood tool-mine fish1 fish2 fish3 fish4 tool-fish tool-herb herb1 herb2 herb3 herb4 ration dish1 dish2 dish3 dish4 croc braise dard plume os ecto crin perle albatre epine insigne fourrure melee ranged magic force oeil hate pierre chance sagesse guard life mine wood fish herb forge cook brew posture-0 posture-1 posture-2 fortune-hache fortune-arc fortune-baton sew jewel notebook tool-forge tool-sew tool-cook tool-brew tool-jewel legende-helm coal resin flax silk fish5 gem2 leather1 leather2 leather3 cloth1 cloth2 cloth3 ruby1 sapphire1 emerald1 topaz1 amethyst1 diamond1 ruby2 sapphire2 emerald2 topaz2 amethyst2 diamond2 ruby3 sapphire3 emerald3 topaz3 amethyst3 diamond3 dish5 dish6 sang doree fureur titan feast1 feast2 feast3 feast4 primordial eclat onyx wood5 fish6 herb5 bar4 leather4 u-contremaitre u-lampe u-couchant u-linceul u-obole u-serment u-clef u-sceau u-plume u-epineuse u-conquerant u-blizzard u-main u-souche u-braisier u-premier u-colossale u-traqueur u-cor u-lauriers u-sable l-monde l-souffle l-astre l-mille l-veille l-ronde l-foyer l-eternel cloth4 t-mine t-wood t-fish t-herb t-forge t-sew t-cook t-brew t-jewel giant-weapon giant-helm giant-armor giant-boots giant-amulet giant-ring zephyr-weapon zephyr-helm zephyr-armor zephyr-boots zephyr-amulet zephyr-ring eclipse-weapon eclipse-helm eclipse-armor eclipse-boots eclipse-amulet eclipse-ring artisan-helm artisan-armor artisan-boots artisan-ring smuggler-helm smuggler-armor smuggler-boots smuggler-amulet watcher-helm watcher-armor watcher-boots watcher-amulet".split(
+    "inv-portail inv-dos inv-parchemin inv-runes inv-commun inv-rare inv-unique inv-legendaire ui-equipement thorn-weapon thorn-helm thorn-armor thorn-boots thorn-amulet thorn-ring ore1 ore2 ore3 ore4 gem contract bar1 bar2 bar3 scroll shards caravan wood1 wood2 wood3 wood4 tool-wood tool-mine fish1 fish2 fish3 fish4 tool-fish tool-herb herb1 herb2 herb3 herb4 ration dish1 dish2 dish3 dish4 croc braise dard plume os ecto crin perle albatre epine insigne fourrure melee ranged magic force oeil hate pierre chance sagesse guard life mine wood fish herb forge cook brew posture-0 posture-1 posture-2 fortune-hache fortune-arc fortune-baton sew jewel notebook tool-forge tool-sew tool-cook tool-brew tool-jewel legende-helm coal resin flax silk fish5 gem2 leather1 leather2 leather3 cloth1 cloth2 cloth3 ruby1 sapphire1 emerald1 topaz1 amethyst1 diamond1 ruby2 sapphire2 emerald2 topaz2 amethyst2 diamond2 ruby3 sapphire3 emerald3 topaz3 amethyst3 diamond3 dish5 dish6 sang doree fureur titan feast1 feast2 feast3 feast4 primordial eclat onyx wood5 fish6 herb5 bar4 leather4 u-contremaitre u-lampe u-couchant u-linceul u-obole u-serment u-clef u-sceau u-plume u-epineuse u-conquerant u-blizzard u-main u-souche u-braisier u-premier u-colossale u-traqueur u-cor u-lauriers u-sable l-monde l-souffle l-astre l-mille l-veille l-ronde l-foyer l-eternel cloth4 t-mine t-wood t-fish t-herb t-forge t-sew t-cook t-brew t-jewel giant-weapon giant-helm giant-armor giant-boots giant-amulet giant-ring zephyr-weapon zephyr-helm zephyr-armor zephyr-boots zephyr-amulet zephyr-ring eclipse-weapon eclipse-helm eclipse-armor eclipse-boots eclipse-amulet eclipse-ring artisan-helm artisan-armor artisan-boots artisan-ring smuggler-helm smuggler-armor smuggler-boots smuggler-amulet watcher-helm watcher-armor watcher-boots watcher-amulet".split(
       " ",
     ),
   );
@@ -2548,7 +3712,7 @@ globalThis.VeilleursClaude = (() => {
   const tabs = {
     combat: ["Combat", "ui-campagne"],
     metiers: ["Métiers", "forge"],
-    heros: ["Héros", "ui-heros"],
+    heros: ["Équipement", "ui-equipement"],
     compagnons: ["Compagnons", "ui-invocation"],
     sac: ["Sac", "ui-sac"],
   };
@@ -2565,7 +3729,7 @@ globalThis.VeilleursClaude = (() => {
       "<header>" +
       link(
         "profil",
-        img("f-" + a.avatar, 48, "face") +
+        img("f-" + a.avatar, 40, "face") +
           col(
             b(esc(a.name)) +
               " · Niv. " +
@@ -2630,6 +3794,55 @@ globalThis.VeilleursClaude = (() => {
       "</nav></footer>"
     );
   }
+
+  const goto = (g, label = "Y aller", style = "") => (g ? link(g.page, label, g.arg, style) : "");
+  const questLine = (q, i) =>
+    '<div class="qline ' +
+    (q.done ? "won" : "") +
+    '">' +
+    (i
+      ? goto(q.go, img(q.icon, 29) + col(esc(q.text)), "plain qtitle")
+      : '<button data-quests class="plain qtitle" aria-expanded="false">' +
+        img(q.icon, 29) +
+        col(esc(q.text) + " ▾") +
+        "</button>") +
+    "<span>" +
+    ratio(q.n, q.of) +
+    bar(Math.min(1, q.n / q.of)) +
+    "</span>" +
+    (q.step ? btn(q.step, esc(q.step.label), q.done ? "silk" : "") : goto(q.go)) +
+    "</div>";
+  function quests(v) {
+    const q = v.quests || [];
+    return q.length
+      ? questLine(q[0], 0) +
+          '<div class="quests-more" hidden>' +
+          (v.goal ? row(col(small(esc(v.goal.hint)) + loot(v.goal.prize)) + link("objectifs", "Objectifs")) : "") +
+          list(q.slice(1), (x, i) => questLine(x, i + 1)) +
+          "</div>"
+      : "";
+  }
+  const openSheet = (id, html, cl = "linebtn") =>
+    '<button class="' + cl + '" data-sheet="' + esc(id) + '">' + html + "</button>";
+  const sheet = (id, title, html) =>
+    '<section hidden class="veil" data-detail="' +
+    esc(id) +
+    '"><div role="dialog" aria-label="' +
+    esc(title) +
+    '" class="drawer"><div class="sheethead">' +
+    h(esc(title)) +
+    '<button data-back aria-label="Fermer">×</button></div>' +
+    html +
+    "</div></section>";
+  const itemLine = (id, x, value, html) =>
+    openSheet(id, img(x.icon, 38) + col(esc(x.name)) + b(value) + " ›") + sheet(id, x.name, html);
+  const panels = (a) =>
+    '<div class="panes"><div class="switch">' +
+    list(a, ([t], i) => '<button data-pane="' + i + '" aria-pressed="' + (i === 0) + '">' + esc(t) + "</button>") +
+    "</div>" +
+    list(a, ([, html], i) => "<div " + (i ? "hidden" : "") + ">" + html + "</div>") +
+    "</div>";
+
   function goal(g) {
     return g
       ? card(
@@ -2703,25 +3916,36 @@ globalThis.VeilleursClaude = (() => {
           ? btn(t.button, esc(t.name) + bar(t.part, "tech"), "tech grow " + (t.ready ? "ready" : "")) +
             btn({ act: "auto" }, bind("auto", "Auto " + (t.auto ? "✓" : "–")))
           : link("metier", esc(t.name) + " · Forge", "forge")) +
+          openSheet("tech", '<span aria-label="Technique">?</span>', "info") +
           btn(c.start, bind("start", c.state === "arret" ? "Lancer" : "Arrêter"), "silk start"),
       ) +
-      small(esc(t.text)) +
       "</div>" +
+      sheet("tech", t.name, esc(t.text)) +
       row(
         link("provisions", img(d.icon) + bind("food", n(d.n) + " · " + n(d.threshold) + " %"), undefined, "food") +
           link("provisions", bind("potion", potion(c.potion))) +
           link("provisions", bind("feast", c.feast ? potion(c.feast) : "Festins")) +
           link("compagnons", list(c.team, (x) => img("f-" + x.id, 31, "face")) || "Équipe"),
       ) +
-      row(link("mondes", "Mondes") + link("donjons", "Donjons")) +
-      row(
-        link("contrats", "Contrats") +
+      '<div class="trail">' +
+      list(
+        [
+          ["mondes", "Mondes", "ui-campagne"],
+          ["donjons", "Donjons", "ui-donjons"],
+          ["contrats", "Contrats", "contract"],
+          ["commandes", "Commandes", "notebook"],
+        ],
+        ([p, name, icon]) =>
           link(
-            "commandes",
-            'Commandes<i data-badge="commandes" ' + (v.badges.commandes ? "" : "hidden") + "></i>",
+            p,
+            img(icon, 32) +
+              name +
+              (p === "commandes"
+                ? '<i data-badge="commandes" ' + (v.badges.commandes ? "" : "hidden") + "></i>"
+                : ""),
           ),
       ) +
-      goal(v.goal)
+      "</div>"
     );
   }
   const potion = (x) => (x ? img(x.icon) + n(x.left) + " combats" : "Potions");
@@ -2777,16 +4001,22 @@ globalThis.VeilleursClaude = (() => {
     );
   }
   const landscape = (x, text) => '<div class="land" ' + scene(x.land) + ">" + h(esc(x.name)) + text + "</div>";
-  const mondes = (a) =>
-    list(a, (w) =>
-      fold(
-        landscape(w, "Niv. " + n(w.level) + (w.beaten ? " · Vaincu ✓" : "") + small(esc(w.line)) + esc(w.why)),
-        list(w.targets, target),
-        w.targets.some((t) => t.current),
-        "map",
-      ),
+  const mapList = (a, detail) =>
+    list(
+      a,
+      (x) =>
+        openSheet(
+          "map" + x.id,
+          "<span " +
+            scene(x.land) +
+            ">" +
+            col(b(esc(x.name)) + (x.beaten ? " ✓" : "")) +
+            (x.chapter ? "Ch. " + n(x.chapter) : x.level ? "Niv. " + n(x.level) : "Prof. " + n(x.depth)) +
+            " ›</span>",
+          "mapbtn",
+        ) + sheet("map" + x.id, x.name, detail(x)),
     );
-
+  const mondes = (a) => mapList(a, (w) => esc(w.line) + small(esc(w.why)) + list(w.targets, target));
   const xp = (x) =>
     bar(x.part, "xp-" + x.id) + small(x.max ? "Maximum" : bind("xp-" + x.id, ratio(x.xp, x.need)) + " XP");
   const job = (x) =>
@@ -2804,21 +4034,20 @@ globalThis.VeilleursClaude = (() => {
     (x.tool ? img("tool-" + x.id, 24) + esc(x.tool.name) + " · Rang " + n(x.tool.rank) : "") +
     list(x.helpers, (y) => small(img("f-" + y.id, 25, "face") + b(esc(y.name)) + " · " + esc(y.text))) +
     small(esc(x.why));
-  const cost = (a) =>
-    list(
-      a,
-      (x) =>
-        '<div class="cost ' +
-        (x.ok ? "" : "bad") +
-        '">' +
-        img(x.icon, 27) +
-        esc(x.name) +
-        " " +
-        b(ratio(x.have, x.n)) +
-        (x.ok ? " ✓" : " ✕") +
-        "</div>",
-    );
-
+  const resource = (x, label) =>
+    '<button class="cost ' +
+    (x.ok ? "" : "bad") +
+    '" data-where="' +
+    esc(x.id) +
+    '" data-need="' +
+    esc(x.n) +
+    '">' +
+    img(x.icon, 26) +
+    col(esc(x.name)) +
+    b(label || ratio(x.have, x.n)) +
+    (x.ok ? " ✓" : " ?") +
+    "</button>";
+  const cost = (a) => list(a, (x) => resource(x));
   const lore = (x) => (x.lore ? '<p class="lore">' + esc(x.lore) + "</p>" : "");
   const bonuses = (x) =>
     lore(x) + list(x.bonuses, (y) => "<p>" + b(n(y.at) + " pièces") + " · " + esc(y.text) + "</p>");
@@ -2827,8 +4056,8 @@ globalThis.VeilleursClaude = (() => {
     x.maxRank == null ? "" : small(esc(x.qualityName) + " · Rang " + ratio(x.rank, x.maxRank));
   function jewelFrame(x, size) {
     return (
-      '<span class="jewel q' +
-      x.quality +
+      '<span class="jewel r' +
+      x.rarity +
       '">' +
       img(x.icon, size) +
       "<span>" +
@@ -2923,28 +4152,37 @@ globalThis.VeilleursClaude = (() => {
     y +
     "</div></div>";
   function metier(x) {
-    let recipes = list(x.actions, recipe);
+    const rows = (a) =>
+      list(a, (t) =>
+        itemLine("make-" + t.id, t, t.open ? bind("stock-" + t.id, n(t.have)) : "Niv. " + n(t.need), recipe(t)),
+      );
+    const intro =
+      openSheet(
+        "job",
+        img(x.icon, 40) +
+          col(b(esc(x.name)) + bar(x.part, "xp-" + x.id)) +
+          "Niv. " +
+          bind("lvl-" + x.id, n(x.level)) +
+          " ›",
+      ) + sheet("job", x.name, job(x) + treasure({ ...x.treasure, id: x.id, skill: x.name }));
     return (
-      card(job(x)) +
-      treasure({ ...x.treasure, id: x.id, skill: x.name }) +
+      intro +
       (x.sets.length
-        ? panes(
-            esc(x.tabs[0]),
-            recipes,
-            esc(x.tabs[1]),
-            list(x.sets, (s) =>
-              fold(
-                img(s.id + "-helm", 42) + col(b(esc(s.name)) + " · " + esc(s.clsName) + " · Rang " + n(s.tier)),
-                row(
-                  img(s.hunt.icon, 38) +
-                    col("Chasse · " + b(esc(s.hunt.name)) + small(s.hunt.foes.map(esc).join(" · "))),
-                ) +
-                  bonuses(s) +
-                  list(s.pieces, recipe),
+        ? panels([
+            [x.tabs[0], rows(x.actions)],
+            [
+              x.tabs[1],
+              list(x.sets, (s) =>
+                fold(
+                  img(s.id + "-helm", 32) + col(b(esc(s.name)) + " · " + esc(s.clsName)),
+                  row(img(s.hunt.icon, 38) + col(esc(s.hunt.name) + small(s.hunt.foes.map(esc).join(" · ")))) +
+                    bonuses(s) +
+                    rows(s.pieces),
+                ),
               ),
-            ),
-          )
-        : recipes)
+            ],
+          ])
+        : rows(x.actions))
     );
   }
   const select = (x) =>
@@ -2980,33 +4218,58 @@ globalThis.VeilleursClaude = (() => {
           "</b>",
       ),
     );
+  const origin = (o) =>
+    '<div class="origin">' +
+    b(esc(o.role) + " · " + esc(o.name)) +
+    small(esc(o.best)) +
+    list(
+      o.steps,
+      (s) =>
+        '<p class="' +
+        (s.on ? "unlocked" : "") +
+        '">' +
+        b((s.on ? "✓ " : "◇ ") + esc(s.when)) +
+        " · " +
+        esc(s.text) +
+        "</p>",
+    ) +
+    small("Départ · " + loot(o.kit)) +
+    "</div>";
   function heros(x, v) {
     const slot = (s) =>
-      '<button data-slot="' +
-      s.id +
-      '">' +
-      (s.piece ? jewelFrame(s.piece, 43) : '<span class="empty">＋</span>') +
-      small(esc(s.name)) +
-      "</button>";
-    const opts = list(
-      x.slots,
-      (s) =>
-        '<section hidden class="card" data-choices="' +
-        s.id +
-        '">' +
-        h(esc(s.name)) +
-        (list(s.choices, (id) => {
-          let g = x.gear?.find((z) => z.id === id) || V.pieces[id];
-          return link(
-            "piece",
-            jewelFrame(g, 40) + col(esc(g.name) + quality(g) + lore(g)) + (s.piece?.id === id ? " ✓" : ""),
-            id,
-            "wide",
-          );
-        }) || "Emplacement vide") +
-        "</section>",
-    );
-    return (
+      openSheet(
+        "slot" + s.id,
+        (s.better ? '<strong aria-label="Amélioration">↑</strong>' : "") +
+          (s.piece ? img(s.piece.icon, 42) : '<span class="empty">＋</span>') +
+          small(esc(s.name) + (s.piece ? " · " + n(s.piece.rank) : s.idea ? " ›" : "")),
+        "slot r" + (s.piece?.rarity || 0),
+      );
+    const options = list(x.slots, (s) => {
+      const y = s.idea;
+      return sheet(
+        "slot" + s.id,
+        s.name,
+        (y
+          ? card(
+              img(y.icon, 36) +
+                b("À fabriquer · " + esc(y.name)) +
+                " · " +
+                esc(y.skillName) +
+                row(goto(y.go, esc(y.skillName)) + btn(y.button, "Fabriquer", "silk")),
+            )
+          : "") +
+          (list(s.choices, (id) => {
+            const g = x.gear?.find((z) => z.id === id) || V.pieces[id];
+            return link(
+              "piece",
+              jewelFrame(g, 44) + col(b(esc(g.name)) + (g.worn ? " ✓" : "") + quality(g) + lore(g)),
+              id,
+              "wide left",
+            );
+          }) || "Emplacement vide"),
+      );
+    });
+    const gear =
       '<div class="outfit"><div>' +
       list(x.slots.slice(0, 3), slot) +
       "</div>" +
@@ -3014,29 +4277,50 @@ globalThis.VeilleursClaude = (() => {
       "<div>" +
       list(x.slots.slice(3), slot) +
       "</div></div>" +
-      opts +
+      options +
       btn(x.best, "Équiper le meilleur", "wide silk") +
-      link("collection", "Collection", undefined, "wide") +
-      list(x.sets, (s) =>
-        card(
-          b(esc(s.name)) +
-            " · " +
-            n(s.n) +
-            " pièces" +
-            lore(s) +
-            list(s.bonuses, (y) => small((y.on ? "✓ " : "◇ ") + n(y.at) + " pièces · " + esc(y.text))),
+      link("collection", "Collection", undefined, "wide");
+    const choices = (a, key) =>
+      list(a, (y) =>
+        itemLine(
+          key + y.id,
+          { icon: y.key || "posture-" + y.id, name: y.name },
+          (y.active ? "✓ " : "") + (y.level ? "Niv. " + n(y.level) : ""),
+          select(y),
         ),
-      ) +
-      h("Classes") +
-      list(x.classes, select) +
+      );
+    const classes =
+      openSheet("don", img("f-" + x.avatar.id, 36, "face") + col(b(esc(x.origin.name))) + " ›") +
+      sheet("don", x.origin.name, origin(x.origin)) +
+      h("Classes et techniques") +
+      choices(x.classes, "cls") +
       h("Postures") +
-      list(x.postures, select) +
-      card(h("Statistiques") + stats(x.stats)) +
-      card(list(x.skills, (y) => row(img(y.icon) + col(esc(y.name) + " · Niv. " + n(y.level) + xp(y))))) +
-      h("D’où viennent mes bonus") +
-      list(x.sources, (y) => card(b(esc(y.from)) + small(esc(y.text)))) +
-      link("profil", "Modifier le profil", undefined, "wide")
-    );
+      choices(x.postures, "pose");
+    const sums =
+      card(stats(x.stats)) +
+      list(
+        x.sets,
+        (s) =>
+          openSheet("set-" + s.id, esc(s.name) + " · " + n(s.n) + " pièces ›") +
+          sheet(
+            "set-" + s.id,
+            s.name,
+            lore(s) + list(s.bonuses, (t) => card((t.on ? "✓ " : "◇ ") + n(t.at) + " pièces · " + esc(t.text))),
+          ),
+      ) +
+      fold(
+        "D’où viennent mes bonus",
+        list(x.sources, (y) => card(b(esc(y.from)) + small(esc(y.text)))),
+      ) +
+      fold(
+        "Compétences",
+        list(x.skills, (y) => row(img(y.icon) + col(esc(y.name) + " · Niv. " + n(y.level) + xp(y)))),
+      );
+    return panels([
+      ["Équipement", gear],
+      ["Classe", classes],
+      ["Bilan", sums],
+    ]);
   }
   function piece(x) {
     if (!x?.id) return card("Aucune pièce équipée.") + link("metier", "Forge", "forge", "wide");
@@ -3101,27 +4385,47 @@ globalThis.VeilleursClaude = (() => {
     );
   }
   function compagnons(x) {
+    const c = x.count,
+      team = list(x.team, (y) => openSheet("ally-" + y.id, img("f-" + y.id, 36, "face"), "teamIcon"));
+    const odds =
+      list(x.odds, (y) => row(col(esc(y.name)) + n(y.percent) + " %")) +
+      small("Légendaire garanti dans " + n(x.pity) + " appels");
     return (
-      h("Équipe") +
-      row(
-        list(
-          x.team,
-          (y) => '<button data-member="' + y.id + '">' + img("f-" + y.id, 44, "face") + esc(y.name) + "</button>",
-        ) || "Équipe vide",
-      ) +
       card(
-        h("Invocation") +
-          list(x.odds, (y) => esc(y.name) + " " + n(y.percent) + " % ").trim() +
-          small("Légendaire garanti dans " + n(x.pity) + " appels") +
-          btn(x.summon, img("scroll") + " Invoquer", "wide silk"),
-        "summon",
+        row(col(b(ratio(c.owned, c.of) + " compagnons")) + "★ " + ratio(c.stars, c.starsOf)) +
+          bar(c.owned / c.of) +
+          '<div class="counts">' +
+          list(
+            c.rarities,
+            (t) => '<span class="r' + t.rarity + '">' + esc(t.name) + "<br>" + ratio(t.owned, t.of) + "</span>",
+          ) +
+          "</div>",
       ) +
-      h("Collection · " + n(x.list.length)) +
-      list(x.list, (y) => '<div id="member-' + y.id + '">' + companion(y) + "</div>")
+      '<div class="teamrow">' +
+      (team || small("Équipe vide")) +
+      btn(x.summon, "Invoquer", "silk") +
+      btn(x.summonMany, "Invoquer × " + n(x.summonMany?.n), "multi") +
+      openSheet("odds", "?", "info") +
+      "</div>" +
+      sheet("odds", "Invocation", odds) +
+      '<div class="roster">' +
+      list(
+        x.list.filter((y) => !y.avatar),
+        (y) =>
+          openSheet(
+            "ally-" + y.id,
+            img("c-" + y.id, 90, y.owned ? "" : "shadow") +
+              (y.active ? "<i>Équipe</i>" : "") +
+              b(esc(y.name)) +
+              stars(y.stars),
+            "tile r" + y.rarity,
+          ) + sheet("ally-" + y.id, y.name, companion(y)),
+      ) +
+      "</div>"
     );
   }
   function donjons(a) {
-    return list(a, (x) =>
+    return mapList(a, (x) =>
       card(
         landscape(x, "Profondeur " + n(x.depth)) +
           b(esc(x.rule.name)) +
@@ -3182,63 +4486,62 @@ globalThis.VeilleursClaude = (() => {
     );
   }
   function provisions(x) {
-    return (
+    const meal =
       card(
-        h("Repas · " + ratio(x.hp, x.maxHp) + " PV") +
-          esc(x.text) +
-          row(list(x.thresholds, (t) => btn(t.button, n(t.value) + " %" + (t.active ? " ✓" : "")))) +
-          list(x.meals, (t) =>
-            btn(
-              t.button,
-              img(t.icon) + esc(t.name) + " × " + n(t.n) + " · " + n(t.heal) + " PV" + (t.chosen ? " ✓" : ""),
-              "wide",
-            ),
-          ) +
-          btn(x.eat, "Manger maintenant", "wide silk") +
-          row(
-            list(x.buy, (t) =>
-              btn(
-                t,
-                "Acheter · " +
-                  esc(x.goods?.find((g) => g.id === t.arg)?.name || D.items[t.arg]?.[0] || "Lot de rations"),
-              ),
-            ),
-          ) +
-          btn(x.autobuy, "Achat automatique · " + (x.autobuy.on ? "Oui" : "Non"), "wide"),
+        row(
+          col(b(ratio(x.hp, x.maxHp) + " PV")) +
+            openSheet("repas", "Seuil · ?", "info") +
+            btn(x.eat, "Manger", "silk"),
+        ) +
+          sheet("repas", "Repas", esc(x.text)) +
+          row(list(x.thresholds, (t) => btn(t.button, n(t.value) + " %" + (t.active ? " ✓" : "")))),
       ) +
+      list(x.meals, (t) =>
+        btn(
+          t.button,
+          img(t.icon) + col(esc(t.name) + (t.chosen ? " ✓" : "")) + n(t.n) + " · " + n(t.heal) + " PV",
+          "linebtn",
+        ),
+      ) +
+      openSheet("supply", img("ration", 28) + "Rations et achat automatique ›") +
+      sheet(
+        "supply",
+        "Rations",
+        row(
+          list(x.buy, (t) => btn(t, "Acheter · " + esc(x.goods?.find((g) => g.id === t.arg)?.name || "Rations"))),
+        ) + btn(x.autobuy, "Achat automatique · " + (x.autobuy.on ? "Oui" : "Non"), "wide"),
+      );
+    const drinks = (k) =>
       list(
-        ["potion", "feast"],
-        (kind) =>
-          h(kind === "feast" ? "Festins" : "Potions") +
-          list(
-            x.potions.filter((t) => t.kind === kind),
-            (t) =>
-              card(
-                row(
-                  img(t.icon, 42) +
-                    col(
-                      b(esc(t.name)) +
-                        " × " +
-                        n(t.n) +
-                        small(esc(t.text)) +
-                        (t.active ? n(t.left) + " combats" : ""),
-                    ),
-                ) +
-                  btn(
-                    t.button,
-                    t.repeat
-                      ? "Désactiver le renouvellement"
-                      : t.active
-                        ? "Renouveler"
-                        : kind === "feast"
-                          ? "Servir et renouveler"
-                          : "Boire et renouveler",
-                    "wide",
-                  ),
-              ),
+        x.potions.filter((t) => t.kind === k),
+        (t) =>
+          itemLine(
+            t.id,
+            t,
+            t.active ? n(t.left) + " combats" : n(t.n),
+            card(
+              img(t.icon, 58) +
+                esc(t.text) +
+                small("Stock · " + n(t.n)) +
+                btn(
+                  t.button,
+                  t.repeat
+                    ? "Désactiver le renouvellement"
+                    : t.active
+                      ? "Renouveler"
+                      : k === "feast"
+                        ? "Servir et renouveler"
+                        : "Boire et renouveler",
+                  "wide silk",
+                ),
+            ),
           ),
-      )
-    );
+      );
+    return panels([
+      ["Repas", meal],
+      ["Potions", drinks("potion")],
+      ["Festins", drinks("feast")],
+    ]);
   }
   const bagNav = () => row(link("sac", "Sac") + link("boutique", "Boutique") + link("journal", "Journal"));
   function sac(x) {
@@ -3304,10 +4607,11 @@ globalThis.VeilleursClaude = (() => {
   const boutique = (x) =>
     bagNav() +
     list(x.items, (y) =>
-      card(
-        row(img(y.icon, 48) + col(b(esc(y.name)) + small(esc(y.text)))) +
-          cost(y.cost) +
-          btn(y.button, "Acheter", "wide silk"),
+      itemLine(
+        "buy-" + y.id,
+        y,
+        y.cost[0] ? img(y.cost[0].icon, 21) + n(y.cost[0].n) : "",
+        esc(y.text) + cost(y.cost) + btn(y.button, "Acheter", "wide silk"),
       ),
     );
   function journal(x) {
@@ -3331,58 +4635,99 @@ globalThis.VeilleursClaude = (() => {
                 ),
             ),
       );
-    return (
-      bagNav() +
-      row(link("objectifs", "Objectifs") + link("collection", "Collection")) +
-      link("chroniques", img("notebook") + "Chroniques", undefined, "wide") +
-      card(
-        n(x.total) +
-          " victoires · " +
-          n(x.falls) +
-          " chutes" +
-          small("Pièces trouvées · " + ratio(x.gear, x.gearTotal)),
-      ) +
-      fold("Bestiaire", list(x.bestiary, foe)) +
-      fold("Gardiens", list(x.guardians, foe)) +
-      h("Chronique") +
-      list(x.log, (l) => card(esc(l)))
-    );
-  }
-  function profil(x, v) {
-    let a = { name: v.hero.name, avatar: v.hero.avatar, faction: x.faction ?? undefined };
-    return card(
-      '<label>Nom<input name="name" value="' +
-        esc(a.name) +
-        '"></label>' +
-        h("Aventurier") +
-        row(
-          list(
-            D.avatars,
-            (k) =>
-              '<button data-avatar="' +
-              k +
-              '" aria-pressed="' +
-              (k === a.avatar) +
-              '">' +
-              img("f-" + k, 53, "face") +
-              esc(D.heroes[k].name) +
-              "</button>",
-          ),
-        ) +
-        h("Faction") +
+    return panels([
+      [
+        "Journal",
+        bagNav() +
+          row(
+            link("objectifs", "Objectifs") + link("collection", "Collection") + link("chroniques", "Chroniques"),
+          ) +
+          card(
+            n(x.total) +
+              " victoires · " +
+              n(x.falls) +
+              " chutes" +
+              small("Pièces trouvées · " + ratio(x.gear, x.gearTotal)),
+          ) +
+          openSheet("log", "Toute la chronique ›") +
+          sheet(
+            "log",
+            "Chronique",
+            list(x.log, (l) => card(esc(l))),
+          ) +
+          list(x.log.slice(0, 3), (l) => card(esc(l))),
+      ],
+      ["Bestiaire", index(x.bestiary)],
+      ["Gardiens", index(x.guardians)],
+    ]);
+    function index(a) {
+      return (
+        '<div class="book">' +
         list(
-          x.factions || D.factions,
-          (y, i) =>
-            '<button class="wide" data-faction="' +
-            i +
-            '" aria-pressed="' +
-            (i === a.faction) +
-            '">' +
-            img(y.icon, 45) +
-            col(b(esc(y.name)) + small(esc(y.text))) +
-            "</button>",
+          a,
+          (y) =>
+            openSheet(
+              "foe-" + y.id,
+              img(y.icon, 48, y.name === "???" ? "shadow" : "") + small(esc(y.name)),
+              "tile",
+            ) + sheet("foe-" + y.id, y.name, foe(y)),
         ) +
-        btn({ act: "profile", arg: a }, "Valider", "wide silk"),
+        "</div>"
+      );
+    }
+  }
+  function profil(x, v, p) {
+    const create = p === "creation";
+    const a = { name: v.hero.name, avatar: v.hero.avatar, faction: x.faction };
+    const characters = list(
+      x.characters,
+      (y) =>
+        "<article " +
+        (y.chosen ? "" : "hidden") +
+        ' data-origin="' +
+        y.id +
+        '"><div class="heroart">' +
+        img("p-" + y.id, 220) +
+        h(esc(y.name)) +
+        "</div>" +
+        origin(y.origin) +
+        fold("Passif et talent", lore(y) + esc(y.line) + small(esc(y.passive.text)) + small(esc(y.talent.text))) +
+        "</article>",
+    );
+    return (
+      '<div class="carousel"><div class="row">' +
+      list(
+        x.characters,
+        (y) => '<button data-avatar="' + y.id + '" aria-pressed="' + y.chosen + '">' + esc(y.name) + "</button>",
+      ) +
+      "</div>" +
+      characters +
+      "</div>" +
+      '<label>Nom<input name="name" value="' +
+      esc(a.name) +
+      '"></label>' +
+      h("Faction") +
+      '<div class="factions">' +
+      list(
+        x.factions,
+        (y, i) =>
+          '<button data-faction="' +
+          i +
+          '" aria-pressed="' +
+          (i === a.faction) +
+          '">' +
+          img(y.icon, 36) +
+          b(esc(y.name)) +
+          small(esc(y.text)) +
+          "</button>",
+      ) +
+      "</div>" +
+      (create ? "" : small(esc(x.swap.text))) +
+      btn(
+        { act: "profile", arg: a },
+        create ? "Commencer avec " + esc(D.heroes[a.avatar].name) : "Valider",
+        "wide silk confirm",
+      )
     );
   }
   function report(r) {
@@ -3427,10 +4772,8 @@ globalThis.VeilleursClaude = (() => {
       ) +
       list(x.list, (t) =>
         card(
-          row(
-            img(t.icon, 52) +
-              col(h(esc(t.name)) + ratio(t.have, t.n) + (t.ready ? " ✓" : "") + bar(Math.min(1, t.have / t.n))),
-          ) +
+          resource({ ...t, ok: t.ready }) +
+            bar(Math.min(1, t.have / t.n)) +
             row(img("gold") + n(t.gold) + col(img(t.skill, 26) + n(t.xp) + " XP · " + esc(t.skillName))) +
             row(btn(t.deliver, "Livrer", "silk") + btn(t.craft, "Fabriquer")) +
             btn(t.change, "Remplacer · " + n(x.changeCost) + img("gold", 23), "wide"),
@@ -3503,11 +4846,9 @@ globalThis.VeilleursClaude = (() => {
     );
   }
   function chroniques(x) {
-    return list(x.list, (c) =>
-      card(
-        landscape({ land: c.land, name: c.title }, "Chapitre " + n(c.id + 1)) + "<p>" + esc(c.text) + "</p>",
-        c.open ? "story" : "story closed",
-      ),
+    return mapList(
+      x.list.map((c) => ({ ...c, name: c.title, chapter: c.id + 1 })),
+      (c) => landscape(c, "") + '<p class="storytext">' + esc(c.text) + "</p>",
     );
   }
   const titles = {
@@ -3540,9 +4881,19 @@ globalThis.VeilleursClaude = (() => {
     donjons,
     contrats,
     provisions,
-    metiers: (a, v) =>
-      goal(v.goal) +
-      list(a, (x) => link("metier", col(job(x)), x.id, "wide left job " + (x.active ? "current" : ""))),
+    metiers: (a) =>
+      list(a, (x) =>
+        link(
+          "metier",
+          img(x.icon, 38) +
+            col(esc(x.name) + (x.active ? " ✓" : "") + bar(x.part, "xp-" + x.id)) +
+            "<span>Niv. " +
+            bind("lvl-" + x.id, n(x.level)) +
+            " ›</span>",
+          x.id,
+          "linebtn",
+        ),
+      ),
     metier,
     heros,
     piece,
@@ -3563,6 +4914,9 @@ globalThis.VeilleursClaude = (() => {
       p +
       '">' +
       header(v) +
+      '<div class="quest">' +
+      quests(v) +
+      "</div>" +
       "<main>" +
       (titles[p]
         ? '<div class="heading">' +
@@ -3571,7 +4925,7 @@ globalThis.VeilleursClaude = (() => {
           titles[p] +
           "</h1></div>"
         : "") +
-      pages[p](x ?? {}, v) +
+      pages[p](x ?? {}, v, p) +
       "</main>" +
       footer(v, p) +
       '<aside role="status"></aside></div>'
@@ -3600,6 +4954,15 @@ globalThis.VeilleursClaude = (() => {
       d = c.food;
     const work = one(".work");
     if (!work) return;
+    const q = one(".quest"),
+      stamp = JSON.stringify([v.quests, v.goal?.hint, v.goal?.prize]);
+    if (q && stamp !== q._stamp) {
+      const expanded = q.querySelector("[aria-expanded=true]");
+      q._stamp = stamp;
+      q.innerHTML = quests(v);
+      if (expanded && q.querySelector("[data-quests]")) toggleQuest(q);
+    }
+
     const arena = one(".arena");
     if (one(".enemy")) one(".enemy").className = "enemy elite" + f.elite;
     if (arena && arena.dataset.land !== String(c.place.land)) {
@@ -3699,6 +5062,18 @@ globalThis.VeilleursClaude = (() => {
     let { type: k, id } = e,
       hero = D.heroes[id],
       value = n(e.n);
+    if (k === "message") {
+      const modal = one(".where") || one(".veil:not([hidden])");
+      if (modal) modal.dataset.refused = "true";
+    }
+    if (k === "gear" && e.rarity >= 3) {
+      const tip = document.createElement("div");
+      tip.className = "prize r" + e.rarity;
+      tip.innerHTML = img(V.pieces[id]?.icon, 54) + b(esc(V.pieces[id]?.name));
+      one("aside")?.after(tip);
+      setTimeout(() => tip.remove(), 1000);
+      return;
+    }
     if (k === "chapter") {
       const chapter = D.chapters[id],
         land = chapterLand[id]?.land;
@@ -3801,9 +5176,76 @@ globalThis.VeilleursClaude = (() => {
       target.animate([{ translate: shift + "px" }, { translate: -shift + "px" }, { translate: "0px" }], 180);
     }
   }
+  function toggleQuest(q) {
+    const panel = q.querySelector(".quests-more");
+    panel.hidden = !panel.hidden;
+    q.querySelector("[data-quests]").setAttribute("aria-expanded", String(!panel.hidden));
+  }
+  function where(x) {
+    if (!x) return;
+    one(".where")?.remove();
+    const ways = list(x.ways, (w, i) =>
+      card(
+        row(img(w.icon, 42) + col(b(esc(w.title)) + small(esc(w.text)))) +
+          small(esc(w.time)) +
+          cost(w.cost) +
+          small(esc(w.why)) +
+          (w.button
+            ? btn(w.button, esc(w.label), "wide " + (!i && w.open ? "silk" : ""))
+            : goto(w.go, "Y aller", "wide")),
+        !w.open ? "locked" : i ? "" : "current",
+      ),
+    );
+    const html =
+      row(
+        img(x.icon, 52) +
+          col(
+            b(esc(x.kind)) +
+              " · " +
+              ratio(x.have, x.need) +
+              (x.miss ? '<p class="bad">Il manque ' + n(x.miss) + "</p>" : ""),
+          ),
+      ) +
+      ways +
+      (x.usedFor?.length ? fold("Utilisations", x.usedFor.map(esc).join(" · ")) : "");
+    one("aside")?.insertAdjacentHTML(
+      "afterend",
+      sheet("resource", x.name, html).replace('hidden class="veil"', 'class="veil where"'),
+    );
+  }
+  function dismiss(el) {
+    if (!el) return;
+    if (el.classList.contains("where")) el.remove();
+    else el.hidden = true;
+  }
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") one(".chapter")?.remove();
+    if (e.key !== "Escape") return;
+    if (one(".ritual")) return closeRitual();
+    if (one(".chapter")) return one(".chapter").remove();
+    let veil = one(".where") || one(".veil:not([hidden])");
+    if (veil) return dismiss(veil);
+    if (one(".quests-more:not([hidden])")) toggleQuest(one(".quest"));
   });
+  let swipe;
+  document.addEventListener("pointerdown", (e) => {
+    swipe = e.target.closest(".vh .carousel") ? [e.clientX, e.clientY] : null;
+  });
+  document.addEventListener("pointerup", (e) => {
+    if (!swipe) return;
+    const dx = e.clientX - swipe[0],
+      dy = e.clientY - swipe[1];
+    swipe = null;
+    const buttons = [...document.querySelectorAll(".vh [data-avatar]")];
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) && buttons.length)
+      buttons[
+        (buttons.findIndex((b) => b.ariaPressed === "true") + (dx < 0 ? 1 : -1) + buttons.length) % buttons.length
+      ].click();
+  });
+  document.addEventListener("click", (e) => {
+    if (e.target.matches(".vh .veil")) dismiss(e.target);
+    if (one(".quests-more:not([hidden])") && !e.target.closest(".quest")) toggleQuest(one(".quest"));
+  });
+
   function profileArg(root) {
     const button = root.querySelector('[data-act="profile"]');
     if (!button) return;
@@ -3815,6 +5257,8 @@ globalThis.VeilleursClaude = (() => {
     }
     if (a.faction == null) delete a.faction;
     button.dataset.arg = JSON.stringify(a);
+    root.querySelectorAll("[data-origin]").forEach((y) => (y.hidden = y.dataset.origin !== a.avatar));
+    if (root.dataset.screen === "creation") button.textContent = "Commencer avec " + D.heroes[a.avatar].name;
   }
   document.addEventListener("input", (e) => {
     const root = e.target.closest(".vh");
@@ -3836,9 +5280,34 @@ globalThis.VeilleursClaude = (() => {
         notice(esc(d.why), 4400);
         return;
       }
+      if ("quests" in d) return toggleQuest(el.closest(".quest"));
+      if ("back" in d) return dismiss(el.closest(".veil"));
+      if (d.sheet) {
+        const pane = [...root.querySelectorAll(".veil[data-detail]")].find(
+          (x) => x.dataset.detail === d.sheet && !x.parentElement.closest("[hidden]"),
+        );
+        if (pane) {
+          pane.hidden = false;
+          pane.querySelector(".drawer").scrollTop = 0;
+          pane.querySelector("[data-back]").focus({ preventScroll: true });
+        }
+        return;
+      }
+      if (d.act || d.page) {
+        const veil = el.closest(".veil");
+        if (veil)
+          setTimeout(() => {
+            if (!veil.dataset.refused) dismiss(veil);
+            delete veil.dataset.refused;
+          });
+        if (root.querySelector(".quests-more:not([hidden])")) toggleQuest(root.querySelector(".quest"));
+      }
+
       if (d.pane) {
         const group = el.closest(".panes");
-        group.querySelectorAll("[data-pane]").forEach((y) => y.setAttribute("aria-pressed", String(y === el)));
+        group
+          .querySelectorAll(":scope > :first-child > [data-pane]")
+          .forEach((y) => y.setAttribute("aria-pressed", String(y === el)));
         Array.from(group.children)
           .slice(1)
           .forEach((y, i) => (y.hidden = i !== Number(d.pane)));
@@ -3863,7 +5332,280 @@ globalThis.VeilleursClaude = (() => {
     },
     true,
   );
-  return { render, live, event, report };
+
+  // Une scène éphémère, indépendante de la boucle du jeu.
+  let ritual;
+  function closeRitual() {
+    if (!ritual) return;
+    ritual.release();
+    ritual.stage.remove();
+    ritual = null;
+  }
+  function summon(results) {
+    if (!results?.length) return;
+    closeRitual();
+    const anchor = one("aside");
+    if (!anchor) return;
+    const stage = document.createElement("section");
+    stage.className = "ritual";
+    stage.setAttribute("role", "dialog");
+    stage.setAttribute("aria-label", "Invocation");
+    anchor.after(stage);
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let index = 0,
+      frame,
+      timer;
+    function release() {
+      cancelAnimationFrame(frame);
+      clearTimeout(timer);
+    }
+    ritual = { stage, release };
+    const color = ["", "#b7a284", "#82cafd", "#d397ff", "#ffb13b"];
+    const frames = ["", "commun", "rare", "unique", "legendaire"];
+    const summary = (r) =>
+      r.type === "shards"
+        ? img("shards", 25) + n(r.n) + " → " + esc(r.targetName)
+        : stars(r.stars) + small(r.first ? "Nouveau compagnon" : "Étoile gagnée");
+    const close = '<button class="dismiss" aria-label="Fermer" data-dismiss>×</button>';
+    function next() {
+      release();
+      if (index === results.length && results.length > 1) {
+        index++;
+        stage.className = "ritual recap";
+        stage.innerHTML =
+          close +
+          h("Tes invocations") +
+          '<div class="prizes">' +
+          list(
+            results,
+            (r) =>
+              '<div class="r' +
+              r.rarity +
+              '">' +
+              img("f-" + r.id, 52, "face") +
+              b(esc(r.name)) +
+              small(esc(r.rarityName)) +
+              summary(r) +
+              "</div>",
+          ) +
+          '</div><button class="wide silk" data-dismiss>Fermer</button>';
+        stage.querySelectorAll("img").forEach((i) => (i.loading = "eager"));
+        return;
+      }
+      if (index >= results.length) return closeRitual();
+      const r = results[index++],
+        rank = r.rarity,
+        quick = results.length > 1 && rank < 3;
+      const duration = [0, 1500, 2000, 2800, 4000][rank] * (quick ? 0.64 : 1);
+      stage.className = "ritual r" + rank;
+      stage.innerHTML =
+        close +
+        '<div class="sky"></div><div class="abyss"></div><div class="column"></div><div class="temple">' +
+        img("inv-portail", 460, "portal") +
+        img("inv-runes", 410, "runes") +
+        img("inv-runes", 410, "runes rim2") +
+        '<div class="rift"></div>' +
+        img("inv-parchemin", 210, "scroll") +
+        '<div class="flight"><div class="turn"><div class="front">' +
+        img("c-" + r.id, 300, "art") +
+        '<i class="shade">' +
+        (rank === 4 ? img("c-" + r.id, 240) : "") +
+        "</i>" +
+        img("inv-" + frames[rank], 310, "ornament") +
+        "</div>" +
+        img("inv-dos", 310, "reverse") +
+        "</div></div></div><canvas></canvas>" +
+        '<div class="reveal">' +
+        small(esc(r.rarityName)) +
+        h(esc(r.name)) +
+        summary(r) +
+        '</div><button class="advance">' +
+        (results.length > 1 ? n(index) + " / " + n(results.length) + " · " : "") +
+        "Continuer</button>";
+      stage.querySelectorAll("img").forEach((i) => (i.loading = "eager"));
+      const get = (s) => stage.querySelector(s);
+      get(".dismiss").focus({ preventScroll: true });
+      if (reduce) {
+        stage.classList.add("still");
+        if (quick) timer = setTimeout(next, 900);
+        return;
+      }
+      function animate(selector, keys, span = 1, start = 0, easing = "ease-in-out", iterations = 1) {
+        get(selector).animate(keys, {
+          duration: duration * span,
+          delay: duration * start,
+          easing,
+          fill: "both",
+          iterations,
+        });
+      }
+      const turn = (from, to) => [{ transform: from }, { transform: to }];
+      const fade = [{ opacity: 0 }, { opacity: 1 }];
+      animate(
+        ".scroll",
+        [
+          { transform: "translateZ(-260px) rotateY(-100deg) scaleY(.1)", opacity: 0 },
+          { transform: "translateZ(70px) rotateY(0deg) scaleY(1)", opacity: 1, offset: 0.55 },
+          { transform: "translateZ(170px) rotateY(180deg) scale(1.3)", opacity: 0 },
+        ],
+        0.39,
+      );
+      animate(
+        ".portal",
+        [
+          { transform: "translateZ(-580px) scale(.3)", opacity: 0 },
+          { transform: "translateZ(-130px)", opacity: 1 },
+        ],
+        0.42,
+        0.09,
+      );
+      animate(".abyss", fade, 0.28, 0.31);
+      animate(".sky", [{ opacity: 1 }, { opacity: rank === 4 ? 0.03 : 0.5 }], 0.23, 0.29);
+      animate(
+        ".runes",
+        [
+          { transform: "translateZ(-210px) scale(.05) rotate(-150deg)", opacity: 0 },
+          { transform: "translateZ(0px) scale(1) rotate(0deg)", opacity: 1 },
+        ],
+        0.42,
+        0.14,
+      );
+      if (rank > 1)
+        animate(
+          ".rim2",
+          [
+            { transform: "translateZ(-200px) rotate(0)", opacity: 0 },
+            { transform: "translateZ(90px) scale(1.16) rotate(-240deg)", opacity: 0.74 },
+          ],
+          0.76,
+          0.21,
+        );
+      if (rank >= 3)
+        animate(
+          ".rift",
+          [
+            { transform: "scaleX(0)", opacity: 0 },
+            { transform: "scaleX(.45)", opacity: 1 },
+            { transform: "scaleX(1)", opacity: 0 },
+          ],
+          0.13,
+          0.37,
+          "linear",
+          2,
+        );
+      if (rank === 4) {
+        animate(
+          ".column",
+          [
+            { transform: "scaleX(.04)", opacity: 0 },
+            { transform: "scaleX(.1)", opacity: 1 },
+            { transform: "scaleX(1)", opacity: 0.78 },
+          ],
+          0.26,
+          0.45,
+        );
+        animate(
+          ".temple",
+          [
+            { transform: "translate(-4px,2px)" },
+            { transform: "translate(4px,-3px)" },
+            { transform: "translate(0,0)" },
+          ],
+          0.025,
+          0.6,
+          "linear",
+          6,
+        );
+      }
+      animate(
+        ".flight",
+        [
+          { transform: "translateZ(-650px) scale(.05)", opacity: 0 },
+          { opacity: 1, offset: 0.18 },
+          { transform: "translateZ(85px) scale(1.03)", opacity: 1, offset: 0.82 },
+          { transform: "translateZ(0px) scale(1)", opacity: 1 },
+        ],
+        0.38,
+        0.47,
+      );
+      animate(".turn", turn("rotateY(-360deg) rotateX(-15deg)", "rotateY(0deg) rotateX(0deg)"), 0.36, 0.47);
+      if (rank === 4) animate(".shade", [{ opacity: 1 }, { opacity: 0 }], 0.13, 0.82);
+      animate(
+        ".reveal",
+        [
+          { transform: "translateY(16px)", opacity: 0 },
+          { transform: "translateY(0)", opacity: 1 },
+        ],
+        0.14,
+        0.86,
+      );
+      particles(get("canvas"), rank, duration, color[rank]);
+      if (quick) timer = setTimeout(next, duration + 420);
+    }
+    function particles(canvas, rank, duration, tint) {
+      const ctx = canvas.getContext("2d"),
+        w = (canvas.width = stage.clientWidth),
+        h = (canvas.height = stage.clientHeight);
+      const points = Array.from({ length: rank * 28 }, () => [
+        Math.random(),
+        Math.random(),
+        0.25 + Math.random(),
+        Math.random() * 6.28,
+      ]);
+      const start = performance.now();
+      function paint(time) {
+        if (!stage.isConnected) {
+          release();
+          return;
+        }
+        const elapsed = time - start,
+          t = elapsed / duration;
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle =
+          t < 0.31 ? "#eadabd" : t < 0.42 && rank > 1 ? color[2] : t < 0.51 && rank > 2 ? color[3] : tint;
+        for (const [x, y, z, seed] of points) {
+          const theta = seed + elapsed * 0.0004 * z,
+            age = (y + elapsed * 0.00034 * z) % 1;
+          const d = (0.14 + age * 0.63) * w;
+          const ember = rank === 4 && t > 0.6;
+          const px = ember ? x * w + Math.sin(theta * 4) * 12 : w / 2 + Math.cos(theta) * d,
+            py = ember ? h * (1 - age) : h * 0.43 + Math.sin(theta) * d;
+          ctx.globalAlpha = Math.sin(age * Math.PI);
+          ctx.save();
+          ctx.translate(px, py);
+          ctx.rotate(theta);
+          ctx.fillRect(-z, -z, 2 * z, rank === 2 ? 7 * z : 3 * z);
+          ctx.restore();
+        }
+        if (rank >= 3 && t > 0.39 && t < 0.68) {
+          ctx.strokeStyle = "#fff4ff";
+          ctx.globalAlpha = 0.88;
+          ctx.lineWidth = 1.6;
+          for (let j = 0; j < 7; j++) {
+            const a = (j * 6.28) / 7;
+            ctx.beginPath();
+            ctx.moveTo(w / 2, h * 0.43);
+            for (let i = 1; i < 12; i++)
+              ctx.lineTo(
+                w / 2 + (Math.cos(a) * i * w) / 16 + Math.random() * 23,
+                h * 0.43 + (Math.sin(a) * i * w) / 16 + Math.random() * 25,
+              );
+            ctx.stroke();
+          }
+        }
+        if (t < 1.17 || rank === 4) frame = requestAnimationFrame(paint);
+        else ctx.clearRect(0, 0, w, h);
+      }
+      frame = requestAnimationFrame(paint);
+    }
+    stage.addEventListener("click", (e) => {
+      if (e.target.closest("[data-dismiss]")) closeRitual();
+      else if (index <= results.length) next();
+    });
+    next();
+  }
+
+  return { render, live, event, report, where, summon };
 })();
 </script>
 <script>// Raccord entre les règles (moteur.js) et les écrans de Codex (ecrans.js) : temps, sauvegarde, clics, retour d'absence.
