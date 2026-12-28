@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="robots" content="noindex">
+<title>Veilleurs · Essais 3D</title>
+<style>
+html,body{margin:0;height:100%;background:#0b0710;overflow:hidden;touch-action:none}
+#jeu{position:fixed;inset:0;margin:auto;width:100%;height:100%;max-width:calc(100dvh*.6);display:block;outline:0}
+#attente{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;box-sizing:border-box;text-align:center;color:#ffe3a1;background:#0b0710;font:600 18px system-ui,sans-serif}
+#attente i{display:block;width:min(260px,70vw);height:8px;border:1px solid #d9b066;border-radius:5px;overflow:hidden}
+#attente b{display:block;height:100%;width:0;background:#f0922e}
+</style></head><body>
+<canvas id="jeu" tabindex="-1"></canvas>
+<div id="attente" role="status"><span id="texte">Chargement des deux combats…</span><i><b id="barre"></b></i></div>
+<script src="Build/Web.loader.js"></script>
+<script>
+const E=id=>document.getElementById(id);
+const rate=m=>{E('attente').style.display='flex';E('texte').textContent=m;};
+createUnityInstance(E('jeu'),{
+ dataUrl:'Build/Web.data.unityweb',frameworkUrl:'Build/Web.framework.js.unityweb',codeUrl:'Build/Web.wasm.unityweb',
+ companyName:'Veilleurs',productName:'Essais 3D',productVersion:'1',
+ devicePixelRatio:Math.min(window.devicePixelRatio||1,2), // au-delà, le téléphone chauffe sans gain visible
+ showBanner:(m,t)=>{if(t==='error')rate(m);}
+},p=>E('barre').style.width=100*p+'%').then(j=>{window.jeu=j;E('attente').style.display='none';}).catch(e=>rate('Le jeu ne démarre pas : '+e));
+</script></body></html>
