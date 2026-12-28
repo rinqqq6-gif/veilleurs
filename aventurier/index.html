@@ -713,9 +713,205 @@
   }
 }
 
-/* Raccord : l'alerte se pose sur la scène, le bouton de technique ne bouge pas sous le doigt ; la bande du bas garde sa hauteur. */
-.vh .controls .warning,.vh .controls .warning:has(span:not(:empty)){position:absolute;top:auto;bottom:calc(100% + 100px);left:4px;right:4px;border-radius:8px;box-shadow:0 2px 12px #000}.vh .tasks{min-height:60px}.vh .tasks .grow{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}</style></head><body><div id="app"></div>
-<script>globalThis.VeilleursImages=new Set(["amethyst1","amethyst2","amethyst3","artisan-armor","artisan-boots","artisan-helm","artisan-ring","bar4","cloth1","cloth2","cloth3","cloth4","coal","diamond1","diamond2","diamond3","dish5","dish6","doree","eclat","eclipse-amulet","eclipse-armor","eclipse-boots","eclipse-helm","eclipse-ring","eclipse-weapon","emerald1","emerald2","emerald3","feast1","feast2","feast3","feast4","fish5","fish6","flax","fortune-arc","fortune-baton","fortune-hache","fureur","gem2","giant-amulet","giant-armor","giant-boots","giant-helm","giant-ring","giant-weapon","herb5","jewel","l-astre","l-eternel","l-foyer","l-mille","l-monde","l-ronde","l-souffle","l-veille","leather1","leather2","leather3","leather4","legende-helm","notebook","onyx","primordial","resin","ruby1","ruby2","ruby3","sang","sapphire1","sapphire2","sapphire3","sew","silk","smuggler-amulet","smuggler-armor","smuggler-boots","smuggler-helm","t-brew","t-cook","t-fish","t-forge","t-herb","t-jewel","t-mine","t-sew","t-wood","titan","tool-brew","tool-cook","tool-forge","tool-jewel","tool-sew","topaz1","topaz2","topaz3","u-blizzard","u-braisier","u-clef","u-colossale","u-conquerant","u-contremaitre","u-cor","u-couchant","u-epineuse","u-lampe","u-lauriers","u-linceul","u-main","u-obole","u-plume","u-premier","u-sable","u-sceau","u-serment","u-souche","u-traqueur","watcher-amulet","watcher-armor","watcher-boots","watcher-helm","wood5","zephyr-amulet","zephyr-armor","zephyr-boots","zephyr-helm","zephyr-ring","zephyr-weapon"]);</script>
+/* Atelier, sertissage et collection */
+.vh .jewel {
+  display: inline-grid;
+  place-items: center;
+  align-content: center;
+  flex: none;
+  position: relative;
+  padding: 3px;
+  border: 1px solid var(--rim, #977752);
+  border-radius: 8px;
+  background: radial-gradient(ellipse at center, #40546a, #080e18 75%);
+  box-shadow:
+    inset 0 0 8px #030b19,
+    0 1px 3px #010613;
+}
+.vh .jewel > span {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 0;
+  gap: 2px;
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+.vh .jewel i {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 100%;
+  background: #030912;
+  border: 1px solid var(--rim);
+}
+.vh .q0 {
+  --rim: #b7a284;
+}
+.vh .q1 {
+  --rim: #82cafd;
+}
+.vh .q2 {
+  --rim: #d397ff;
+}
+.vh .q3 {
+  --rim: #ffb13b;
+}
+.vh .lore {
+  font: italic 14px/1.35 Georgia;
+  color: #efdbb9;
+}
+.vh .inlay {
+  border-block: 1px solid #9c7042;
+  padding-block: 10px;
+  margin-bottom: 12px;
+  background: radial-gradient(ellipse at 70% 0%, #1d436d, #07132266);
+}
+.vh .socket-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.vh .socket-bar h2 {
+  flex: auto;
+}
+.vh .socket-bar button {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  padding: 2px;
+  font: 22px Georgia;
+  background: #060d19;
+  box-shadow: inset 0 0 0 3px #18283a;
+}
+.vh .socket-bar button[aria-pressed="true"] {
+  border: 2px solid #ffe4a0;
+  box-shadow:
+    0 0 12px #ecb86688,
+    inset 0 0 12px #df995558;
+}
+.vh .shelves {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 5px;
+}
+.vh .shadow {
+  filter: brightness(0.06) drop-shadow(0 0 1px #e9c27f);
+}
+.vh [data-page="commandes"] {
+  position: relative;
+}
+.vh [data-badge="commandes"] {
+  background: #e83141;
+  border: 1px solid #ffdc92;
+  position: absolute;
+  top: 3px;
+  right: 4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 100%;
+}
+.vh .story {
+  padding: 3px;
+}
+.vh .story .land {
+  min-height: 110px;
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  background-image: linear-gradient(transparent, #060c18dc), var(--land);
+}
+.vh .story p {
+  padding: 5px 12px;
+  font: 16px/1.55 Georgia;
+}
+.vh .closed .land {
+  filter: grayscale(0.9);
+}
+.vh .chapter {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  overflow: auto;
+  display: flex;
+  align-items: flex-start;
+  background:
+    linear-gradient(transparent, #050d1c 68%),
+    var(--land) center top/auto 65% no-repeat,
+    #060c18;
+  animation: open 0.4s ease-out;
+  padding: calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));
+}
+.vh .chapter > div {
+  margin-top: auto;
+  width: 100%;
+  padding: 16px;
+  background: #08121bee;
+  border: 1px solid #bc894f;
+  border-radius: 6px;
+  box-shadow: 0 4px 30px #0008;
+  font: 17px/1.5 Georgia;
+}
+.vh .chapter h2 {
+  font-size: 24px;
+}
+.vh .chapter small {
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.vh .chapter p {
+  margin: 14px 0 20px;
+}
+.vh .hunt-boss {
+  background: radial-gradient(ellipse at top, #592230, #11182b 75%);
+}
+.vh .hunt-elite {
+  background: radial-gradient(ellipse at top, #44286b, #0d1930 75%);
+}
+.vh .duel img.enemy:not(.elite0) {
+  filter: drop-shadow(0 0 7px var(--aura));
+  transform-origin: right bottom;
+  scale: 1.04;
+}
+.vh .elite1 {
+  --aura: #ff4d25;
+}
+.vh .elite2 {
+  --aura: #ffd571;
+}
+.vh .elite3 {
+  --aura: #51deff;
+}
+.vh .elite4 {
+  --aura: #d388ff;
+}
+.vh .duel img.enemy.elite2 {
+  scale: 1.13;
+}
+.vh .tasks small {
+  font-size: 11px;
+}
+.vh .outfit button {
+  padding-inline: 1px;
+}
+.vh .tasks .work .grow {
+  overflow-wrap: anywhere;
+}
+.vh .duel {
+  overflow: visible;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vh .chapter {
+    animation: none;
+  }
+}
+
+/* Raccord : l'alerte se pose sur la scène, le bouton de technique ne bouge pas sous le doigt ; la bande du bas garde sa hauteur ; les dégâts qui s'envolent ne se coupent pas au milieu d'un mot. */
+.vh .controls .warning,.vh .controls .warning:has(span:not(:empty)){position:absolute;top:auto;bottom:calc(100% + 100px);left:4px;right:4px;border-radius:8px;box-shadow:0 2px 12px #000}.vh .tasks{min-height:60px}.vh .tasks .grow{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vh .float{width:max-content;overflow-wrap:normal;text-wrap:balance}</style></head><body><div id="app"></div>
+<script>globalThis.VeilleursImages=new Set([]);</script>
 <script>// Les Veilleurs, règles v2 : tout ce qui se règle est ici. Aucun calcul, aucune page. À charger avant moteur.js.
 globalThis.VeilleursDonnees = (() => {
   // --- Niveaux ---------------------------------------------------------------------------------------------
@@ -2182,7 +2378,7 @@ globalThis.VeilleursClaude = (() => {
     V = globalThis.VeilleursClaude,
     D = V.data;
   const local = new Set(
-    "thorn-weapon thorn-helm thorn-armor thorn-boots thorn-amulet thorn-ring ore1 ore2 ore3 ore4 gem contract bar1 bar2 bar3 scroll shards caravan wood1 wood2 wood3 wood4 tool-wood tool-mine fish1 fish2 fish3 fish4 tool-fish tool-herb herb1 herb2 herb3 herb4 ration dish1 dish2 dish3 dish4 croc braise dard plume os ecto crin perle albatre epine insigne fourrure melee ranged magic force oeil hate pierre chance sagesse guard life mine wood fish herb forge cook brew posture-0 posture-1 posture-2".split(
+    "thorn-weapon thorn-helm thorn-armor thorn-boots thorn-amulet thorn-ring ore1 ore2 ore3 ore4 gem contract bar1 bar2 bar3 scroll shards caravan wood1 wood2 wood3 wood4 tool-wood tool-mine fish1 fish2 fish3 fish4 tool-fish tool-herb herb1 herb2 herb3 herb4 ration dish1 dish2 dish3 dish4 croc braise dard plume os ecto crin perle albatre epine insigne fourrure melee ranged magic force oeil hate pierre chance sagesse guard life mine wood fish herb forge cook brew posture-0 posture-1 posture-2 fortune-hache fortune-arc fortune-baton sew jewel notebook tool-forge tool-sew tool-cook tool-brew tool-jewel legende-helm coal resin flax silk fish5 gem2 leather1 leather2 leather3 cloth1 cloth2 cloth3 ruby1 sapphire1 emerald1 topaz1 amethyst1 diamond1 ruby2 sapphire2 emerald2 topaz2 amethyst2 diamond2 ruby3 sapphire3 emerald3 topaz3 amethyst3 diamond3 dish5 dish6 sang doree fureur titan feast1 feast2 feast3 feast4 primordial eclat onyx wood5 fish6 herb5 bar4 leather4 u-contremaitre u-lampe u-couchant u-linceul u-obole u-serment u-clef u-sceau u-plume u-epineuse u-conquerant u-blizzard u-main u-souche u-braisier u-premier u-colossale u-traqueur u-cor u-lauriers u-sable l-monde l-souffle l-astre l-mille l-veille l-ronde l-foyer l-eternel cloth4 t-mine t-wood t-fish t-herb t-forge t-sew t-cook t-brew t-jewel giant-weapon giant-helm giant-armor giant-boots giant-amulet giant-ring zephyr-weapon zephyr-helm zephyr-armor zephyr-boots zephyr-amulet zephyr-ring eclipse-weapon eclipse-helm eclipse-armor eclipse-boots eclipse-amulet eclipse-ring artisan-helm artisan-armor artisan-boots artisan-ring smuggler-helm smuggler-armor smuggler-boots smuggler-amulet watcher-helm watcher-armor watcher-boots watcher-amulet".split(
       " ",
     ),
   );
@@ -2252,10 +2448,10 @@ globalThis.VeilleursClaude = (() => {
     sac: ["Sac", "ui-sac"],
   };
   const routes = {
-    combat: ["mondes", "donjons", "contrats", "provisions"],
+    combat: ["mondes", "donjons", "contrats", "commandes", "provisions"],
     metiers: ["metier"],
-    heros: ["piece", "profil", "profile", "creation"],
-    sac: ["boutique", "journal", "objectifs"],
+    heros: ["piece", "collection", "profil", "profile", "creation"],
+    sac: ["boutique", "journal", "chroniques", "objectifs"],
   };
   const topTab = (p) => Object.keys(routes).find((k) => routes[k].includes(p)) || p;
   function header(v) {
@@ -2289,7 +2485,16 @@ globalThis.VeilleursClaude = (() => {
     );
   }
   const craftLabel = (t) =>
-    t ? img(t.icon, 30) + col(esc(t.name) + " · " + n(t.have) + bar(t.part, "craft")) : "Choisir un métier";
+    t
+      ? img(t.icon, 30) +
+        col(
+          esc(t.name) +
+            " · " +
+            n(t.have) +
+            bar(t.part, "craft") +
+            (t.for ? small("Pour · " + esc(t.for.name)) : ""),
+        )
+      : "Choisir un métier";
   function footer(v, p) {
     let f = v.combat.foe,
       t = v.craft;
@@ -2350,7 +2555,7 @@ globalThis.VeilleursClaude = (() => {
       d = c.food;
     const fighter = (x, me, max) =>
       col(
-        cls(x.cls) +
+        (me && !a.armed ? "" : cls(x.cls)) +
           b(bind(me ? "name" : "foeName", esc(x.name))) +
           " · " +
           bind(me ? "level" : "enemyLvl", n(x.level)) +
@@ -2379,8 +2584,8 @@ globalThis.VeilleursClaude = (() => {
         : "") +
       bind("clock", c.clock != null ? " · " + n(c.clock) + " s" : "") +
       '<div class="duel">' +
-      img("p-" + a.avatar, 150, "player") +
-      img("p-" + f.key, 150, "enemy") +
+      img("p-" + a.avatar + (a.armed ? "" : "-nu"), 150, "player") +
+      img("p-" + f.key, 150, "enemy elite" + f.elite) +
       '</div><div class="vitals">' +
       row(fighter(a, true, a.maxHp) + fighter(f, false, f.max)) +
       bind("status", esc(c.status.join(" · "))) +
@@ -2389,8 +2594,10 @@ globalThis.VeilleursClaude = (() => {
       bind("charge", alertFor(c.charge)) +
       "</div>" +
       row(
-        btn(t.button, esc(t.name) + bar(t.part, "tech"), "tech grow " + (t.ready ? "ready" : "")) +
-          btn({ act: "auto" }, bind("auto", "Auto " + (t.auto ? "✓" : "–"))) +
+        (a.armed
+          ? btn(t.button, esc(t.name) + bar(t.part, "tech"), "tech grow " + (t.ready ? "ready" : "")) +
+            btn({ act: "auto" }, bind("auto", "Auto " + (t.auto ? "✓" : "–")))
+          : link("metier", esc(t.name) + " · Forge", "forge")) +
           btn(c.start, bind("start", c.state === "arret" ? "Lancer" : "Arrêter"), "silk start"),
       ) +
       small(esc(t.text)) +
@@ -2398,9 +2605,17 @@ globalThis.VeilleursClaude = (() => {
       row(
         link("provisions", img(d.icon) + bind("food", n(d.n) + " · " + n(d.threshold) + " %"), undefined, "food") +
           link("provisions", bind("potion", potion(c.potion))) +
+          link("provisions", bind("feast", c.feast ? potion(c.feast) : "Festins")) +
           link("compagnons", list(c.team, (x) => img("f-" + x.id, 31, "face")) || "Équipe"),
       ) +
-      row(link("mondes", "Mondes") + link("donjons", "Donjons") + link("contrats", "Contrats")) +
+      row(link("mondes", "Mondes") + link("donjons", "Donjons")) +
+      row(
+        link("contrats", "Contrats") +
+          link(
+            "commandes",
+            'Commandes<i data-badge="commandes" ' + (v.badges.commandes ? "" : "hidden") + "></i>",
+          ),
+      ) +
       goal(v.goal)
     );
   }
@@ -2498,18 +2713,70 @@ globalThis.VeilleursClaude = (() => {
         (x.ok ? " ✓" : " ✕") +
         "</div>",
     );
-  // Les fiches de forge fournissent les textes, la fiche du héros fournit les paliers communs.
-  const setLabels = V.page(V.create(), "heros").sets[0]?.bonuses.map((x) => x.at) ?? [];
+
+  const lore = (x) => (x.lore ? '<p class="lore">' + esc(x.lore) + "</p>" : "");
   const bonuses = (x) =>
-    list(
-      [x.two, x.four],
-      (y, i) => "<p>" + (setLabels[i] != null ? b(n(setLabels[i]) + " pièces") + " · " : "") + esc(y) + "</p>",
+    lore(x) + list(x.bonuses, (y) => "<p>" + b(n(y.at) + " pièces") + " · " + esc(y.text) + "</p>");
+  const gearInfo = (x) => [small(x.stats.map(esc).join(" · ")), small(esc(x.effect))].join("");
+  const quality = (x) =>
+    x.maxRank == null ? "" : small(esc(x.qualityName) + " · Rang " + ratio(x.rank, x.maxRank));
+  function jewelFrame(x, size) {
+    return (
+      '<span class="jewel q' +
+      x.quality +
+      '">' +
+      img(x.icon, size) +
+      "<span>" +
+      list(x.gems, (g) => (g ? img(g.icon, 16) : "<i></i>")) +
+      "</span></span>"
     );
-  const gearInfo = (x) => small(x.stats.map(esc).join(" · ")) + small(esc(x.effect)) + (x.lore ? "<small><i>" + esc(x.lore) + "</i></small>" : "");
+  }
+  function sockets(x) {
+    if (!x.sockets?.length) return "";
+    const heads = list(
+      x.sockets,
+      (s, i) =>
+        '<button data-pane="' +
+        i +
+        '" aria-pressed="' +
+        (i === 0) +
+        '" aria-label="Châsse ' +
+        n(i + 1) +
+        " · " +
+        esc(s.gem?.name || "vide") +
+        '">' +
+        (s.gem ? img(s.gem.icon, 38) : "＋") +
+        "</button>",
+    );
+    return (
+      '<section class="panes inlay">' +
+      '<div class="socket-bar">' +
+      h("Sertissage") +
+      heads +
+      "</div>" +
+      list(
+        x.sockets,
+        (s, i) =>
+          "<div " +
+          (i ? "hidden" : "") +
+          ">" +
+          row(col(b(esc(s.gem?.name || "Châsse vide")) + small(esc(s.gem?.text))) + btn(s.remove, "Reprendre")) +
+          (list(s.choices, (g) =>
+            btn(
+              g.button,
+              img(g.icon, 36) + col(b(esc(g.name)) + " × " + n(g.n) + small(esc(g.text))) + "Sertir",
+              "wide left",
+            ),
+          ) || small("Aucune gemme dans le sac.")) +
+          "</div>",
+      ) +
+      "</section>"
+    );
+  }
   function recipe(x) {
     return card(
       row(
-        img(x.icon, 54) +
+        (x.gear ? jewelFrame(x.gear, 54) : img(x.icon, 54)) +
           col(
             b(esc(x.name)) +
               small(
@@ -2522,7 +2789,9 @@ globalThis.VeilleursClaude = (() => {
                   bind("stock-" + x.id, n(x.have)),
               ) +
               (!x.open ? small("Niveau " + n(x.need)) : "") +
-              (x.gear ? gearInfo(x.gear) : ""),
+              (x.gear
+                ? quality(x.gear) + b("Sort au rang " + n(x.madeRank)) + gearInfo(x.gear) + lore(x.gear)
+                : ""),
           ),
       ) +
         cost(x.cost) +
@@ -2552,11 +2821,12 @@ globalThis.VeilleursClaude = (() => {
     let recipes = list(x.actions, recipe);
     return (
       card(job(x)) +
+      treasure({ ...x.treasure, id: x.id, skill: x.name }) +
       (x.sets.length
         ? panes(
-            esc(x.tabs?.[0] ?? "Lingots"),
+            esc(x.tabs[0]),
             recipes,
-            "Équipement",
+            esc(x.tabs[1]),
             list(x.sets, (s) =>
               fold(
                 img(s.id + "-helm", 42) + col(b(esc(s.name)) + " · " + esc(s.clsName) + " · Rang " + n(s.tier)),
@@ -2582,7 +2852,12 @@ globalThis.VeilleursClaude = (() => {
               (x.level ? " · Niv. " + n(x.level) : "") +
               (x.active ? " ✓" : "") +
               small(esc(x.text)) +
-              (x.tech ? small(esc(x.tech.name) + " · " + esc(x.tech.text)) : "   "),
+              (x.tech ? small(esc(x.tech.name) + " · " + esc(x.tech.text)) : "") +
+              (x.nextTech
+                ? small(
+                    b("Niv. " + n(x.nextTech.need) + " · " + esc(x.nextTech.name)) + " " + esc(x.nextTech.text),
+                  )
+                : ""),
           ),
       ),
       "wide left " + (x.active ? "current" : ""),
@@ -2600,12 +2875,12 @@ globalThis.VeilleursClaude = (() => {
           "</b>",
       ),
     );
-  function heros(x) {
+  function heros(x, v) {
     const slot = (s) =>
       '<button data-slot="' +
       s.id +
       '">' +
-      (s.piece ? img(s.piece.icon, 43) : '<span class="empty">＋</span>') +
+      (s.piece ? jewelFrame(s.piece, 43) : '<span class="empty">＋</span>') +
       small(esc(s.name)) +
       "</button>";
     const opts = list(
@@ -2617,7 +2892,12 @@ globalThis.VeilleursClaude = (() => {
         h(esc(s.name)) +
         (list(s.choices, (id) => {
           let g = x.gear?.find((z) => z.id === id) || V.pieces[id];
-          return link("piece", img(g.icon, 40) + esc(g.name) + (s.piece?.id === id ? " ✓" : ""), id, "wide");
+          return link(
+            "piece",
+            jewelFrame(g, 40) + col(esc(g.name) + quality(g) + lore(g)) + (s.piece?.id === id ? " ✓" : ""),
+            id,
+            "wide",
+          );
         }) || "Emplacement vide") +
         "</section>",
     );
@@ -2625,17 +2905,20 @@ globalThis.VeilleursClaude = (() => {
       '<div class="outfit"><div>' +
       list(x.slots.slice(0, 3), slot) +
       "</div>" +
-      img("p-" + x.avatar.id, 220) +
+      img("p-" + x.avatar.id + (v.hero.armed ? "" : "-nu"), 220) +
       "<div>" +
       list(x.slots.slice(3), slot) +
       "</div></div>" +
       opts +
       btn(x.best, "Équiper le meilleur", "wide silk") +
+      link("collection", "Collection", undefined, "wide") +
       list(x.sets, (s) =>
         card(
           b(esc(s.name)) +
             " · " +
-            ratio(s.n, D.slots.length) +
+            n(s.n) +
+            " pièces" +
+            lore(s) +
             list(s.bonuses, (y) => small((y.on ? "✓ " : "◇ ") + n(y.at) + " pièces · " + esc(y.text))),
         ),
       ) +
@@ -2651,11 +2934,13 @@ globalThis.VeilleursClaude = (() => {
     );
   }
   function piece(x) {
-    if (!x) return card("Pièce indisponible");
+    if (!x?.id) return card("Aucune pièce équipée.") + link("metier", "Forge", "forge", "wide");
     let u = x.rankUp;
     return (
       card(
-        row(img(x.icon, 82) + col(h(esc(x.name)) + "Rang " + n(x.rank) + " · × " + n(x.owned) + gearInfo(x))) +
+        row(jewelFrame(x, 78) + col(h(esc(x.name)) + quality(x) + "× " + n(x.owned) + gearInfo(x))) +
+          lore(x) +
+          sockets(x) +
           (x.set ? b(esc(x.set.name)) + " · Rang " + n(x.tier) + bonuses(x.set) : "") +
           stats(x.compare) +
           btn(x.worn ? x.unequip : x.equip, x.worn ? "Retirer" : "Équiper", "wide silk"),
@@ -2690,8 +2975,20 @@ globalThis.VeilleursClaude = (() => {
               stars(y.stars),
           ),
       ) +
+        lore({ lore: y.line }) +
         effect("passive", "Combat") +
         effect("talent", "Métier") +
+        list(y.links, (z) =>
+          row(
+            img("f-" + z.id, 35, "face " + (z.owned ? "" : "shadow")) +
+              col(
+                b(esc(z.name)) +
+                  " · " +
+                  esc(z.withName) +
+                  small((z.on ? "Actif ✓" : z.owned ? "Inactif" : "À recruter") + " · " + esc(z.text)),
+              ),
+          ),
+        ) +
         row(col(img("shards") + ratio(y.shards, y.shardNeed)) + btn(y.aim, y.targeted ? "Ciblé ✓" : "Viser")) +
         btn(y.join, y.active ? "Retirer" : "Ajouter", "wide") +
         list(y.swap, (z) => btn(z, "Remplacer " + esc(z.name), "wide")),
@@ -2753,7 +3050,7 @@ globalThis.VeilleursClaude = (() => {
     let c = x.contract;
     return card(
       img("contract", 64) +
-        h("Avis de chasse") +
+        h({ elite: "Chasse à l’élite", boss: "Défi du gardien" }[c?.kind] || "Avis de chasse") +
         (c
           ? img(c.icon, 96) +
             h(esc(c.name)) +
@@ -2776,7 +3073,7 @@ globalThis.VeilleursClaude = (() => {
           "wide",
         ) +
         small(n(x.done) + " contrats accomplis"),
-      "center",
+      "center hunt-" + (c?.kind || "foe"),
     );
   }
   function provisions(x) {
@@ -2804,19 +3101,37 @@ globalThis.VeilleursClaude = (() => {
           ) +
           btn(x.autobuy, "Achat automatique · " + (x.autobuy.on ? "Oui" : "Non"), "wide"),
       ) +
-      h("Potions") +
-      list(x.potions, (t) =>
-        card(
-          row(
-            img(t.icon, 42) +
-              col(b(esc(t.name)) + " × " + n(t.n) + small(esc(t.text)) + (t.active ? n(t.left) + " combats" : "")),
-          ) +
-            btn(
-              t.button,
-              t.repeat ? "Désactiver le renouvellement" : t.active ? "Renouveler" : "Boire et renouveler",
-              "wide",
-            ),
-        ),
+      list(
+        ["potion", "feast"],
+        (kind) =>
+          h(kind === "feast" ? "Festins" : "Potions") +
+          list(
+            x.potions.filter((t) => t.kind === kind),
+            (t) =>
+              card(
+                row(
+                  img(t.icon, 42) +
+                    col(
+                      b(esc(t.name)) +
+                        " × " +
+                        n(t.n) +
+                        small(esc(t.text)) +
+                        (t.active ? n(t.left) + " combats" : ""),
+                    ),
+                ) +
+                  btn(
+                    t.button,
+                    t.repeat
+                      ? "Désactiver le renouvellement"
+                      : t.active
+                        ? "Renouveler"
+                        : kind === "feast"
+                          ? "Servir et renouveler"
+                          : "Boire et renouveler",
+                    "wide",
+                  ),
+              ),
+          ),
       )
     );
   }
@@ -2872,8 +3187,8 @@ globalThis.VeilleursClaude = (() => {
           list(x.gear, (y) =>
             link(
               "piece",
-              img(y.icon, 46) +
-                col(b(esc(y.name)) + (y.worn ? " ✓" : "") + small("Rang " + n(y.rank) + " · × " + n(y.owned))),
+              jewelFrame(y, 46) +
+                col(b(esc(y.name)) + (y.worn ? " ✓" : "") + " × " + n(y.owned) + quality(y) + lore(y)),
               y.id,
               "wide left",
             ),
@@ -2896,12 +3211,25 @@ globalThis.VeilleursClaude = (() => {
         y.name === "???"
           ? "???"
           : row(
-              img(y.icon, 46) + col(b(esc(y.name)) + " · " + n(y.kills) + small(esc(y.text)) + small(esc(y.drop))),
+              img(y.icon, 46) +
+                col(
+                  b(esc(y.name)) +
+                    " · " +
+                    n(y.kills) +
+                    '<div class="stars">' +
+                    "★".repeat(y.rank) +
+                    "☆".repeat(3 - y.rank) +
+                    "</div>" +
+                    (y.next ? bar(y.kills / y.next) + small(ratio(y.kills, y.next)) : "") +
+                    small(esc(y.text)) +
+                    small(esc(y.drop)),
+                ),
             ),
       );
     return (
       bagNav() +
-      link("objectifs", "Objectifs", undefined, "wide") +
+      row(link("objectifs", "Objectifs") + link("collection", "Collection")) +
+      link("chroniques", img("notebook") + "Chroniques", undefined, "wide") +
       card(
         n(x.total) +
           " victoires · " +
@@ -2965,12 +3293,13 @@ globalThis.VeilleursClaude = (() => {
           " victoires · " +
           n(r.falls) +
           " chutes" +
-          small(n(r.contracts) + " contrats") +
+          small(n(r.elites) + " élites · " + n(r.contracts) + " contrats") +
           img("gold") +
           n(r.gold) +
           small(esc(r.craftStopped)),
       ) +
       (r.capped ? link("boutique", img("caravan") + "Limite atteinte · Caravane", undefined, "wide") : "") +
+      list(r.treasures, (t) => card(img(t.icon, 52) + b("Trésor · " + esc(t.name)))) +
       list(r.skills, (y) =>
         card(img(y.id) + esc(y.name) + " · " + n(y.from) + " → " + n(y.to) + " · " + n(y.xp) + " XP"),
       ) +
@@ -2980,7 +3309,106 @@ globalThis.VeilleursClaude = (() => {
       "</div>"
     );
   }
+  function commandes(x) {
+    return (
+      card(
+        row(
+          img("notebook", 52) +
+            col(
+              b(n(x.done) + " commandes livrées") +
+                small(img("scroll", 22) + "Parchemin dans " + n(x.nextScroll) + " livraisons"),
+            ),
+        ) + esc(x.why),
+      ) +
+      list(x.list, (t) =>
+        card(
+          row(
+            img(t.icon, 52) +
+              col(h(esc(t.name)) + ratio(t.have, t.n) + (t.ready ? " ✓" : "") + bar(Math.min(1, t.have / t.n))),
+          ) +
+            row(img("gold") + n(t.gold) + col(img(t.skill, 26) + n(t.xp) + " XP · " + esc(t.skillName))) +
+            row(btn(t.deliver, "Livrer", "silk") + btn(t.craft, "Fabriquer")) +
+            btn(t.change, "Remplacer · " + n(x.changeCost) + img("gold", 23), "wide"),
+          t.ready ? "current" : "",
+        ),
+      )
+    );
+  }
+  function treasure(t) {
+    return card(
+      row(
+        img("t-" + t.id, 54, t.found ? "" : "shadow") +
+          col(b(esc(t.name)) + small(esc(t.skill) + (t.found ? " · Trouvé ✓" : " · À découvrir"))),
+      ) +
+        esc(t.text) +
+        lore(t),
+    );
+  }
+  const gallery = (x, q) => {
+    const name = b(esc(x.name));
+    const item = row(
+      '<span class="jewel q' +
+        q +
+        '">' +
+        img(x.icon, 48, x.owned ? "" : "shadow") +
+        "</span>" +
+        col(
+          name +
+            small([x.slot, x.clsName].filter(Boolean).map(esc).join(" · ")) +
+            (x.owned ? "✓ Obtenu" : "À découvrir"),
+        ),
+    );
+    return card(
+      (x.owned ? link("piece", item, x.id, "wide plain left") : item) +
+        (x.from ? small("Origine · " + esc(x.from)) : "") +
+        esc(x.text) +
+        lore(x) +
+        (x.skill ? link("metier", esc(D.skills[x.skill].name), x.skill, "wide") : ""),
+    );
+  };
+  function collection(x) {
+    const sections = [
+      [
+        "Ensembles",
+        list(x.sets, (s) =>
+          fold(
+            img(s.pieces[0].icon, 38, s.owned ? "" : "shadow") +
+              col(b(esc(s.name)) + " · " + ratio(s.owned, s.of) + (s.done ? " ✓" : "") + small(esc(s.clsName))),
+            list(s.pieces, (p) => {
+              const label = img(p.icon, 37, p.owned ? "" : "shadow") + col(esc(p.name) + (p.owned ? " ✓" : ""));
+              return p.owned ? link("piece", label, p.id, "wide left") : row(label);
+            }) + bonuses(s),
+          ),
+        ),
+      ],
+      ["Reliques", list(x.relics, (y) => gallery(y, 2))],
+      ["Légendaires", list(x.legends, (y) => gallery(y, 3))],
+      ["Trésors", list(x.treasures, treasure)],
+    ];
+    return (
+      card(b("Bonus actuel · " + n(x.bonus) + " %") + small(esc(x.text))) +
+      '<div class="panes"><div class="shelves">' +
+      list(
+        sections,
+        ([label], i) => '<button data-pane="' + i + '" aria-pressed="' + (i === 0) + '">' + label + "</button>",
+      ) +
+      "</div>" +
+      list(sections, ([, content], i) => "<div " + (i ? "hidden" : "") + ">" + content + "</div>") +
+      "</div>"
+    );
+  }
+  function chroniques(x) {
+    return list(x.list, (c) =>
+      card(
+        landscape({ land: c.land, name: c.title }, "Chapitre " + n(c.id + 1)) + "<p>" + esc(c.text) + "</p>",
+        c.open ? "story" : "story closed",
+      ),
+    );
+  }
   const titles = {
+    commandes: "Commandes",
+    collection: "Collection",
+    chroniques: "Chroniques",
     mondes: "Mondes",
     donjons: "Donjons",
     contrats: "Contrats",
@@ -2999,6 +3427,9 @@ globalThis.VeilleursClaude = (() => {
     metiers: "Métiers",
   };
   const pages = {
+    commandes,
+    collection,
+    chroniques,
     combat: (_, v) => combat(v),
     mondes,
     donjons,
@@ -3065,14 +3496,16 @@ globalThis.VeilleursClaude = (() => {
     const work = one(".work");
     if (!work) return;
     const arena = one(".arena");
+    if (one(".enemy")) one(".enemy").className = "enemy elite" + f.elite;
     if (arena && arena.dataset.land !== String(c.place.land)) {
       arena.dataset.land = c.place.land;
       arena.style.setProperty("--land", "url(" + src("land" + c.place.land) + ")");
       arena.querySelector("h1").textContent = c.place.name;
     }
-    if (work.dataset.id !== (j?.id || "")) {
+    if (work.dataset.id !== (j?.id || "") || work.dataset.back !== (j?.for?.id || "")) {
       delete work.dataset.have;
       work.dataset.id = j?.id || "";
+      work.dataset.back = j?.for?.id || "";
       work.innerHTML = craftLabel(j);
       work.dataset.page = j ? "metier" : "metiers";
       if (j) work.dataset.arg = JSON.stringify(j.skill);
@@ -3101,6 +3534,7 @@ globalThis.VeilleursClaude = (() => {
       start: c.state === "arret" ? "Lancer" : "Arrêter",
       food: n(d.n) + " · " + n(d.threshold) + " %",
       potion: potion(c.potion),
+      feast: c.feast ? potion(c.feast) : "Festins",
       goal: ratio(v.goal?.n, v.goal?.of),
     };
     for (const k in values) update(k, values[k]);
@@ -3126,6 +3560,7 @@ globalThis.VeilleursClaude = (() => {
     }
     for (const [sel, key] of [
       [".enemy", "p-" + f.key],
+      [".player", "p-" + a.avatar + (a.armed ? "" : "-nu")],
       [".pursuit img", f.icon],
       [".food img", d.icon],
       [".vitals .grow:last-child img", D.classes[f.cls].key],
@@ -3153,10 +3588,39 @@ globalThis.VeilleursClaude = (() => {
     clearTimeout(el.timer);
     el.timer = setTimeout(() => el.replaceChildren(), time);
   }
+  // Le moteur fournit les décors même pour les chapitres fermés.
+  const chapterLand = V.page(V.create(), "chroniques").list;
   function event(e) {
     let { type: k, id } = e,
       hero = D.heroes[id],
       value = n(e.n);
+    if (k === "chapter") {
+      const chapter = D.chapters[id],
+        land = chapterLand[id]?.land;
+      const host = one("aside");
+      if (!chapter || !host) return notice(esc(e.text), 4200);
+      one(".chapter")?.remove();
+      host.insertAdjacentHTML(
+        "afterend",
+        '<section role="dialog" aria-label="' +
+          esc(chapter.title) +
+          '" class="chapter" ' +
+          scene(land) +
+          "><div>" +
+          small("Chroniques") +
+          h(esc(e.text)) +
+          "<p>" +
+          esc(chapter.text) +
+          '</p><button class="wide silk" data-close-chapter>Fermer</button></div></section>',
+      );
+      one(".chapter button").focus({ preventScroll: true });
+      return;
+    }
+    if (k === "armed" || k === "treasure")
+      return notice(img(k === "armed" ? V.pieces[id]?.icon : "t-" + e.skill, 62) + b(esc(e.text)), 4200);
+    if (["move", "find", "bestiary", "link"].includes(k))
+      return notice((k === "find" ? img(id) : "") + esc(e.text), 3000);
+    if (k === "foe" && e.elite) return notice(esc(e.name));
     const labels = {
       charge: "Attaque chargée · " + esc(e.name),
       broken: "✦ Attaque brisée · " + esc(e.name),
@@ -3232,6 +3696,9 @@ globalThis.VeilleursClaude = (() => {
       target.animate([{ translate: shift + "px" }, { translate: -shift + "px" }, { translate: "0px" }], 180);
     }
   }
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") one(".chapter")?.remove();
+  });
   function profileArg(root) {
     const button = root.querySelector('[data-act="profile"]');
     if (!button) return;
@@ -3255,6 +3722,10 @@ globalThis.VeilleursClaude = (() => {
       if (!el) return;
       const root = el.closest(".vh"),
         d = el.dataset;
+      if ("closeChapter" in d) {
+        el.closest(".chapter").remove();
+        return;
+      }
       if (d.why) {
         e.stopPropagation();
         notice(esc(d.why), 4400);
@@ -3293,7 +3764,7 @@ globalThis.VeilleursClaude = (() => {
 <script>// Raccord entre les règles (moteur.js) et les écrans de Codex (ecrans.js) : temps, sauvegarde, clics, retour d'absence.
 (() => {
   const V = VeilleursClaude, H = VeilleursHUD, slot = new URLSearchParams(location.search).get("partie"), KEY = "veilleurs.aventurier.v2" + (/^[2-9]$/.test(slot) ? "." + slot : ""), AWAY = 180, app = document.querySelector("#app");
-  const SCREENS = "combat mondes donjons contrats provisions metiers metier heros piece compagnons sac boutique journal objectifs profil creation report".split(" ");
+  const SCREENS = "combat mondes donjons contrats commandes provisions metiers metier heros piece collection compagnons sac boutique journal chroniques objectifs profil creation report".split(" ");
   let s, last = Date.now(), page, key, report = null, stopped = false, warned = false, created = false; // created : le nom et l'aventurier ont été choisis
   // ?partie=2 … 9 : une partie à part, la première n'est pas touchée.
   const tab = Math.random(); // Signe les sauvegardes : ouvrir un second onglet prévient toujours le premier.
