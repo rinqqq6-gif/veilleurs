@@ -721,7 +721,7 @@ globalThis.VeilleursDonnees = (() => {
   // --- Niveaux ---------------------------------------------------------------------------------------------
   const levels = { max: 60, first: 40, grow: 1.13, fight: 6, craft: 12, fade: 10, least: 5 }; // XP du niveau n au suivant : first × grow^(n-1). fight, craft : écart de niveau toléré, puis -fade % d'XP par niveau de trop
   // Essai accéléré : ces trois nombres sont à ramener vers 1 pour une vraie sortie.
-  const pace = { combatXp: 2, craftXp: 3, luck: 2 };
+  const pace = { combatXp: 2, craftXp: 4.5, luck: 2 };
 
   // open : nombre de gardiens de monde à vaincre. perk : ce que chaque tranche de 10 niveaux apporte à l'aventurier.
   const skills = {
@@ -780,7 +780,7 @@ globalThis.VeilleursDonnees = (() => {
     ...gather("wood", [["wood1", 1], ["resin", 3], ["wood2", 14], ["wood3", 27], ["wood5", 37], ["wood4", 46]]),
     ...gather("fish", [["fish1", 1], ["fish5", 8], ["fish2", 14], ["fish3", 27], ["fish6", 37], ["fish4", 46]]),
     ...gather("herb", [["flax", 1], ["herb1", 3], ["herb2", 14], ["herb3", 27], ["herb5", 37], ["herb4", 46]]), { id: "silk", skill: "herb", need: 19, ms: 3500, xp: 13, cost: {} },
-    ...make("forge", [["bar1", 1, 2000, 5, { ore1: 2 }], ["bar2", 14, 2500, 12, { ore2: 2, coal: 1 }], ["bar3", 28, 3000, 22, { ore3: 2, coal: 2 }], ["bar4", 47, 4000, 60, { ore4: 2, bar3: 1, onyx: 1 }]]),
+    ...make("forge", [["bar1", 1, 2000, 7, { ore1: 2 }], ["bar2", 14, 2500, 18, { ore2: 2, coal: 1 }], ["bar3", 28, 3000, 34, { ore3: 2, coal: 2 }], ["bar4", 47, 4000, 90, { ore4: 2, bar3: 1, onyx: 1 }]]),
     ...make("sew", [["leather1", 1, 2500, 8, { croc: 1, resin: 1 }], ["cloth1", 1, 2500, 8, { flax: 3 }], ["leather2", 14, 3000, 18, { plume: 2, resin: 1 }], ["cloth2", 14, 3000, 18, { silk: 2, herb2: 1 }], ["leather3", 28, 3500, 34, { crin: 3, resin: 2 }], ["cloth3", 28, 3500, 34, { silk: 3, herb3: 2 }], ["leather4", 47, 4500, 85, { fourrure: 3, leather3: 1, resin: 3 }], ["cloth4", 47, 4500, 85, { herb4: 3, cloth3: 1, ecto: 2 }]]),
     ...make("cook", [["dish1", 1, 2000, 6, { fish1: 1, wood1: 1 }], ["dish5", 8, 2200, 9, { fish5: 1, coal: 1 }], ["feast1", 10, 6000, 30, { fish1: 4, herb1: 4, croc: 2 }], ["dish2", 14, 2400, 13, { fish2: 1, wood2: 1 }], ["feast2", 22, 7000, 55, { fish2: 4, herb2: 3, plume: 3 }], ["dish3", 27, 2800, 22, { fish3: 1, wood3: 1 }], ["feast3", 34, 8000, 100, { fish3: 5, herb3: 3, crin: 3 }], ["dish6", 37, 3000, 30, { fish6: 1, herb3: 1 }], ["dish4", 46, 3200, 42, { fish4: 1, wood3: 1, herb4: 1 }], ["feast4", 50, 10000, 200, { fish4: 5, herb4: 3, fourrure: 3 }]]),
     ...make("brew", [["force", 1, 4000, 12, { herb1: 3, braise: 1 }], ["oeil", 7, 4000, 17, { herb1: 4, dard: 1 }], ["hate", 14, 4500, 26, { herb2: 3, plume: 2 }], ["sang", 18, 4500, 30, { herb2: 3, croc: 4 }], ["pierre", 22, 4500, 35, { herb2: 4, os: 2 }], ["doree", 26, 4500, 40, { herb2: 4, gem: 1 }], ["chance", 30, 5000, 50, { herb3: 3, perle: 2 }], ["fureur", 35, 5000, 60, { herb3: 4, crin: 2 }], ["sagesse", 40, 5000, 74, { herb5: 3, ecto: 2 }], ["titan", 46, 5500, 95, { herb5: 4, insigne: 2 }], ["primordial", 53, 6000, 150, { herb4: 4, fourrure: 2, epine: 2 }]]),
@@ -844,7 +844,7 @@ globalThis.VeilleursDonnees = (() => {
     void: set("Abîme", 2, 2, "ecto", ["Faux du vide", "Capuchon de l’Abîme", "Plastron sans fond", "Pas du néant", "Larme noire", "Anneau d’oubli"], "Regarde dedans. Il regarde aussi.", { critDmg: 25 }, { pierce: 25 }, { execute: 60 }),
     blood: set("Sang", 0, 3, "insigne", ["Épée sanguine", "Heaume écarlate", "Cuirasse du bourreau", "Bottes rougies", "Fiole de sang", "Anneau du serment"], "Chaque tache est une promesse tenue.", { crit: 7 }, { leech: 7 }, { fury: 50, lastStand: 25 }),
     thorn: set("Ronce", 1, 3, "epine", ["Arc de ronce", "Couronne d’épines", "Tunique vivante", "Racines mouvantes", "Bourgeon pourpre", "Anneau de liane"], "Elle repousse la nuit. Elle a déjà mangé trois propriétaires.", { hpPct: 12 }, { thorns: 30 }, { dodge: 8, riposte: 200 }),
-    dawn: set("Aurore", 2, 3, "fourrure", ["Masse solaire", "Diadème de l’Aurore", "Cuirasse du premier matin", "Bottes d’or", "Soleil captif", "Anneau du zénith"], "Tissée la seule nuit où le soleil s’est levé deux fois.", { heal: 15 }, { atkPct: 18 }, { overheal: 40, vigor: 15 }),
+    dawn: set("Aurore", 2, 3, "albatre", ["Masse solaire", "Diadème de l’Aurore", "Cuirasse du premier matin", "Bottes d’or", "Soleil captif", "Anneau du zénith"], "Tissée la seule nuit où le soleil s’est levé deux fois.", { heal: 15 }, { atkPct: 18 }, { overheal: 40, vigor: 15 }),
     giant: set("Géant", 0, 4, "eclat", ["Marteau-monde", "Crâne du premier roi", "Cuirasse des fondations", "Pas de montagne", "Cœur de roche", "Anneau du socle"], "Les Titans l’ont forgée pour un ami plus petit.", { atkPct: 6, hpPct: 10 }, { stun: 10 }, { fury: 80 }),
     zephyr: set("Zéphyr", 1, 4, "eclat", ["Arc du dernier vent", "Masque sans visage", "Cape des hauteurs", "Bottes de l’air", "Souffle enclos", "Anneau de l’horizon"], "Tu ne le portes pas. C’est lui qui t’emmène.", { spd: 8 }, { dodge: 8, riposte: 150 }, { twice: 20 }),
     eclipse: set("Éclipse", 2, 4, "eclat", ["Faux d’éclipse", "Couronne d’ombre", "Robe de minuit", "Sandales du dernier jour", "Lune morte", "Anneau du soleil noir"], "Sept minutes d’obscurité, gardées pour plus tard.", { crit: 10 }, { critDmg: 50 }, { tech: 60, techHeal: 10 }),
@@ -882,17 +882,17 @@ globalThis.VeilleursDonnees = (() => {
   };
   const trait = [{ def: [1, 2, 5, 9, 13] }, { acc: [1, 1, 1, 2, 2], crit: [1, 1, 1, 1, 1] }, { atkPct: [1, 2, 2, 3, 3] }];
   const bars = [5, 4, 6, 4, 2, 2], mats = [5, 4, 6, 4, 3, 3];
-  const ranks = { max: 10, step: 6, gold: 60, fortune: 3 }; // +6 % des valeurs par rang : une pièce neuve du rang suivant vaut mieux qu'une ancienne au maximum de renforcement. fortune : rang maximum d'une arme de fortune.
+  const ranks = { max: 10, step: 6, gold: 60, fortune: 3, craft: 4, craftMax: 3 }; // craft : une pièce sort de l'atelier avec un rang de plus par tranche de 4 niveaux d'avance, craftMax au plus // +6 % des valeurs par rang : une pièce neuve du rang suivant vaut mieux qu'une ancienne au maximum de renforcement. fortune : rang maximum d'une arme de fortune.
   const gearNeed = [1, 1, 18, 36, 50]; // Niveau pour porter et pour fabriquer un rang 0 à 4.
 
   // --- Reliques : uniques, trouvées et jamais fabriquées. Une arme relique s'accorde à la classe qui la porte. ------------
   const relic = (name, icon, slot, tier, mods, text, lore) => ({ name, icon, slot, tier, mods, text, lore });
   const uniques = {
-    etoile: relic("Étoile ardente", "star", 4, 1, { burn: 30 }, "Tes frappes brûlent.", "Tombée dans la Fonderie une nuit sans lune. Encore chaude."),
+    etoile: relic("Étoile ardente", "star", 4, 1, { burn: 30 }, "Tes frappes brûlent : 30 % de ton attaque sur 3 s.", "Tombée dans la Fonderie une nuit sans lune. Encore chaude."),
     contremaitre: relic("Bague du contremaître", "u-contremaitre", 5, 1, { craftSpd: 8 }, "Tous les métiers vont 8 % plus vite.", "« Plus vite. » C’est tout ce qu’il a jamais dit."),
     egide: relic("Égide de vie", "shield", 2, 1, { killHeal: 6 }, "Chaque victoire rend 6 % des PV.", "Elle boit ce que les autres perdent."),
     lampe: relic("Casque à la flamme bleue", "u-lampe", 1, 1, { gems: 60, gold: 10 }, "+60 % de gemmes trouvées, +10 % d’or.", "La flamme bleuit près des belles pierres. Et du grisou."),
-    aube: relic("Aube écarlate", "fire", 0, 1, { crit: 12, burn: 15 }, "+12 % de critique, brûle.", "Elle ne coupe bien qu’au lever du jour. Ailleurs, elle brûle."),
+    aube: relic("Aube écarlate", "fire", 0, 1, { crit: 12, burn: 15 }, "+12 % de critique, et tes frappes brûlent : 15 % de ton attaque sur 3 s.", "Elle ne coupe bien qu’au lever du jour. Ailleurs, elle brûle."),
     couchant: relic("Sandales du couchant", "u-couchant", 3, 1, { vigor: 18 }, "+18 % de dégâts tant que l’ennemi a plus de la moitié de ses PV.", "Elles courent après le soleil depuis mille ans."),
     couronne: relic("Couronne sans tombe", "u-couronne", 1, 2, { revive: 40 }, "Une fois par adversaire, relève avec 40 % des PV.", "Le roi est mort. Le roi n’est pas d’accord."),
     linceul: relic("Linceul royal", "u-linceul", 2, 2, { lastStand: 30 }, "Sous la moitié de tes PV, 30 % de dégâts reçus en moins.", "Brodé d’avance. Jamais utilisé comme prévu."),
@@ -910,27 +910,27 @@ globalThis.VeilleursDonnees = (() => {
     conquerant: relic("Heaume du conquérant", "u-conquerant", 1, 3, { streak: 1 }, "+1 % d’attaque par victoire d’affilée, 15 au plus.", "Il refuse d’être posé avant la prochaine victoire."),
     larme: relic("Larme de glace", "u-larme", 4, 3, { slowFoe: 15 }, "Ralentit l’ennemi de 15 %.", "La seule que le Souverain ait versée. Il l’a regrettée."),
     blizzard: relic("Manteau du blizzard", "u-blizzard", 2, 3, { stun: 10 }, "10 % de chances de figer l’ennemi 1 s.", "Il neige toujours un peu autour de toi."),
-    main: relic("Main du coffre-fort", "u-main", 5, 3, { greed: 25, gold: 10 }, "+1 % d’attaque par tranche de 5 000 or, 25 au plus.", "Elle compte tes pièces quand tu dors."),
+    main: relic("Main du coffre-fort", "u-main", 5, 3, { greed: 25, gold: 10 }, "+1 % d’attaque par tranche de 5 000 or, 25 au plus, et +10 % d’or.", "Elle compte tes pièces quand tu dors."),
     titan: relic("Lame du titan", "u-titan", 0, 3, { atkPct: 10, pierce: 20 }, "+10 % d’attaque, ignore 20 % de défense.", "Pour lui, c’était un couteau à fruits."),
-    souche: relic("Masque de la vieille souche", "u-souche", 1, 3, { heal: 15, overheal: 50 }, "+15 % de soins, et la moitié de chaque soin devient aussi bouclier.", "Trois cents cernes, et pas une ride."),
+    souche: relic("Masque de la vieille souche", "u-souche", 1, 3, { heal: 15, overheal: 50 }, "+15 % de soins, et 50 % de chaque soin devient aussi bouclier.", "Trois cents cernes, et pas une ride."),
     coeur: relic("Cœur primordial", "u-coeur", 5, 3, { tech: 60 }, "La technique se charge 60 % plus vite.", "Il bat encore. Un peu trop fort."),
-    braisier: relic("Couronne de braise", "u-braisier", 1, 4, { techBurn: 200, tech: 15 }, "Ta technique enflamme : 200 % de ton attaque sur 3 s.", "Le Titan la portait pour ne pas avoir froid."),
+    braisier: relic("Couronne de braise", "u-braisier", 1, 4, { techBurn: 200, tech: 15 }, "Ta technique enflamme : 200 % de ton attaque sur 3 s. Elle se charge 15 % plus vite.", "Le Titan la portait pour ne pas avoir froid."),
     premier: relic("Croc du premier molosse", "u-premier", 4, 2, { elite: 60, mats: 20 }, "+60 % d’ennemis d’élite, +20 % de dépouilles.", "Tous les autres descendent de lui. Aucun n’ose le dire."),
     colossale: relic("Peau du colossal", "u-colossale", 2, 3, { hpPct: 15, killHeal: 4 }, "+15 % de PV, chaque victoire en rend 4 %.", "Il a fallu la plier en huit."),
     traqueur: relic("Insigne du traqueur", "u-traqueur", 5, 2, { hunt: 25 }, "25 % de chances qu’une prise de contrat compte double.", "Dix contrats, dix noms rayés."),
-    cor: relic("Cor de la grande chasse", "u-cor", 4, 3, { elite: 100, gold: 20 }, "Deux fois plus d’ennemis d’élite, +20 % d’or.", "Souffle dedans. Quelque chose répondra."),
+    cor: relic("Cor de la grande chasse", "u-cor", 4, 3, { elite: 100, gold: 20 }, "+100 % d’ennemis d’élite, +20 % d’or.", "Souffle dedans. Quelque chose répondra."),
     lauriers: relic("Lauriers du champion", "u-lauriers", 1, 4, { opener: 150 }, "Ta première frappe inflige 150 % de dégâts en plus.", "La foule criait un nom. Ce n’était pas encore le tien."),
     sable: relic("Bottes de sable noir", "u-sable", 3, 4, { dodge: 8, riposte: 160 }, "+8 % d’esquive ; chaque esquive riposte à 160 %.", "Le sable de l’Arène garde les pas des vainqueurs."),
   };
   // --- Légendaires : jamais trouvés, toujours forgés, avec des éclats primordiaux. Trois châsses. ---------------------------
   const legends = {
-    monde: { name: "Brise-Monde", icon: "l-monde", slot: 0, cls: 0, skill: "forge", need: 50, mods: { atkPct: 12, fifth: 150, stun: 8 }, text: "La cinquième frappe inflige 150 % de plus. 8 % de chances de figer l’ennemi.", lore: "On l’a posée une fois par terre. C’est depuis ce jour qu’il y a une vallée.", cost: { bar4: 8, onyx: 30, ruby3: 1, eclat: 12 } },
-    souffle: { name: "Dernier Souffle", icon: "l-souffle", slot: 0, cls: 1, skill: "forge", need: 50, mods: { twice: 25, spd: 8 }, text: "Une frappe sur quatre part deux fois. +8 % de vitesse.", lore: "La corde est faite d’un vent que personne n’a revu.", cost: { wood4: 40, wood5: 30, diamond1: 2, eclat: 12 } },
-    astre: { name: "Astre mort", icon: "l-astre", slot: 0, cls: 2, skill: "forge", need: 50, mods: { tech: 60, techBurn: 200, critDmg: 30 }, text: "Technique 60 % plus rapide, qui embrase l’ennemi.", lore: "Il s’est éteint il y a longtemps. Sa lumière n’est pas encore au courant.", cost: { wood4: 40, bar4: 5, amethyst3: 1, eclat: 12 } },
+    monde: { name: "Brise-Monde", icon: "l-monde", slot: 0, cls: 0, skill: "forge", need: 50, mods: { atkPct: 12, fifth: 150, stun: 8 }, text: "+12 % d’attaque, 8 % de chances de figer l’ennemi, et la cinquième frappe inflige 150 % de plus.", lore: "On l’a posée une fois par terre. C’est depuis ce jour qu’il y a une vallée.", cost: { bar4: 8, onyx: 30, ruby3: 1, eclat: 12 } },
+    souffle: { name: "Dernier Souffle", icon: "l-souffle", slot: 0, cls: 1, skill: "forge", need: 50, mods: { twice: 25, spd: 8 }, text: "25 % de chances de frapper deux fois, +8 % de vitesse.", lore: "La corde est faite d’un vent que personne n’a revu.", cost: { wood4: 40, wood5: 30, diamond1: 2, eclat: 12 } },
+    astre: { name: "Astre mort", icon: "l-astre", slot: 0, cls: 2, skill: "forge", need: 50, mods: { tech: 60, techBurn: 200, critDmg: 30 }, text: "Technique 60 % plus rapide, qui enflamme : 200 % de ton attaque sur 3 s. +30 % de dégâts critiques.", lore: "Il s’est éteint il y a longtemps. Sa lumière n’est pas encore au courant.", cost: { wood4: 40, bar4: 5, amethyst3: 1, eclat: 12 } },
     mille: { name: "Masque aux mille visages", icon: "l-mille", slot: 1, cls: null, skill: "sew", need: 50, mods: { factions: 1 }, text: "Les bonus des trois factions agissent ensemble.", lore: "Chacun y voit quelqu’un de sa famille.", cost: { leather4: 6, cloth4: 6, eclat: 10 } },
     veille: { name: "Égide des Veilleurs", icon: "l-veille", slot: 2, cls: null, skill: "forge", need: 52, mods: { shield: 15, lastStand: 25, killHeal: 4 }, text: "Bouclier de 15 % des PV, 25 % de dégâts reçus en moins sous la moitié des PV, et chaque victoire en rend 4 %.", lore: "Tous les noms y sont gravés. Il reste une ligne.", cost: { bar4: 12, albatre: 40, sapphire3: 1, eclat: 14 } },
-    ronde: { name: "Bottes de la dernière ronde", icon: "l-ronde", slot: 3, cls: null, skill: "sew", need: 52, mods: { spd: 10, dodge: 5, revive: 50 }, text: "+10 % de vitesse, +5 % d’esquive, et te relève une fois par adversaire.", lore: "Le Veilleur est tombé à l’aube. Les bottes ont fini la ronde.", cost: { leather4: 10, perle: 40, eclat: 12 } },
-    foyer: { name: "Cœur de la Fonderie", icon: "l-foyer", slot: 4, cls: null, skill: "jewel", need: 50, mods: { craftSpd: 10, doubleAll: 5, labor: 14 }, text: "Métiers 10 % plus rapides. +14 % d’attaque tant qu’un métier travaille.", lore: "Tant qu’une main travaille, il bat.", cost: { bar4: 6, coal: 200, ruby3: 1, eclat: 12 } },
+    ronde: { name: "Bottes de la dernière ronde", icon: "l-ronde", slot: 3, cls: null, skill: "sew", need: 52, mods: { spd: 10, dodge: 5, revive: 50 }, text: "+10 % de vitesse, +5 % d’esquive, et te relève avec 50 % des PV, une fois par adversaire.", lore: "Le Veilleur est tombé à l’aube. Les bottes ont fini la ronde.", cost: { leather4: 10, perle: 40, eclat: 12 } },
+    foyer: { name: "Cœur de la Fonderie", icon: "l-foyer", slot: 4, cls: null, skill: "jewel", need: 50, mods: { craftSpd: 10, doubleAll: 5, labor: 14 }, text: "Métiers 10 % plus rapides, 5 % de double partout, et +14 % d’attaque tant qu’un métier travaille.", lore: "Tant qu’une main travaille, il bat.", cost: { bar4: 6, coal: 200, ruby3: 1, eclat: 12 } },
     eternel: { name: "Anneau du serment éternel", icon: "l-eternel", slot: 5, cls: null, skill: "jewel", need: 52, mods: { oath: 25 }, text: "Les passifs de combat de ton équipe sont 25 % plus forts.", lore: "Il n’a pas de début. On a vérifié.", cost: { bar4: 6, diamond2: 1, gem2: 8, eclat: 14 } },
   };
 
@@ -994,11 +994,11 @@ globalThis.VeilleursDonnees = (() => {
   // Bestiaire : trois rangs par ennemi. Chaque rang : +4 % de dégâts contre lui, +10 % de dépouilles.
   const bestiary = { foe: [50, 250, 1000], boss: [5, 25, 100], damage: 4, mats: 10 };
   const elites = {
-    chance: 4, xp: 3, gold: 5, mats: 3, gear: 12, relic: [1.2, 60], relics: [["premier", 1], ["colossale", 35]], // relics : [relique, niveau de l'élite à partir duquel elle tombe]
+    chance: 4, xp: 3, gold: 5, mats: 3, gear: 8, relic: [1.2, 60], relics: [["premier", 1], ["colossale", 35]], // relics : [relique, niveau de l'élite à partir duquel elle tombe]
     kinds: [["enragé", "enragée", { ms: 0.65, atk: 1.05, hp: 1.6 }], ["colossal", "colossale", { hp: 3, atk: 1.1 }], ["cuirassé", "cuirassée", { hp: 1.6, def: 2.2 }], ["maudit", "maudite", { hp: 1.8, burn: 40 }]],
   };
   // unique : [relique, victoires garanties]. gear, foeGear : % de chances d'équipement, avant l'accélération.
-  const boss = { hp: 5.5, atk: 1.15, def: 1.15, ms: 2800, every: 4, windup: 2600, heavy: 2.1, broken: 3000, xp: 7, gold: 8, kills: 5, unique: [[5, 10], [2, 25]], gear: 20, foeGear: 0.6 };
+  const boss = { hp: 5.5, atk: 1.15, def: 1.15, ms: 2800, every: 4, windup: 2600, heavy: 2.1, broken: 3000, xp: 7, gold: 8, kills: 5, unique: [[5, 10], [2, 25]], gear: 10, foeGear: 0.25 };
   const shards = { level: 35, elite: 35, boss: 20, gem: 30 }; // gem : % de chances d'une gemme brute sur une élite ou un gardien. Éclats primordiaux : % de chances sur une élite et sur un gardien, à partir de ce niveau
   // Mondes : level du premier ennemi, le suivant a 2 niveaux de plus, le gardien 4.
   const world = (name, line, level, foes, key, bossName, cls, unique, charge) => ({ name, line, level, foes, boss: { key, name: bossName, cls, unique, charge } });
@@ -1009,7 +1009,7 @@ globalThis.VeilleursDonnees = (() => {
     world("Ruines du Voile", "Les morts y tiennent encore conseil.", 17, ["skeleton", "spectre", "wolf"], "roi", "Roi sans tombe", 2, ["couronne", "linceul"], { name: "Levée des morts", text: "Lui rend 10 % de ses PV.", heal: 10 }),
     world("Phare des Naufragés", "Sa lumière guide les navires. Pas toujours vers le port.", 23, ["wolf", "noye"], "passeur", "Passeur des noyés", 2, ["bottes", "obole"], { name: "Raz-de-marée", text: "Étourdit 1,5 s.", stun: 1500 }),
     world("Cité d’Albâtre", "Ses murs sont blancs. Son roi l’est moins.", 29, ["gargouille", "skeleton"], "paladin", "Paladin déchu", 0, ["cuirasse", "serment"], { name: "Jugement déchu", text: "Un coup terrible.", heavy: 1.25 }),
-    world("Arbre-monde", "Chaque feuille se souvient d’une vie.", 35, ["ronce", "wolf", "scorpion"], "ronces", "Mère des ronces", 1, ["ecorce", "epineuse"], { name: "Sève vorace", text: "Lui rend 12 % de ses PV.", heal: 12 }),
+    world("Arbre-monde", "Chaque feuille se souvient d’une vie.", 35, ["ronce", "wolf", "scorpion"], "ronces", "Mère des ronces", 1, ["ecorce", "epineuse"], { name: "Sève vorace", text: "Lui rend 8 % de ses PV.", heal: 8 }),
     world("Bastion noir", "Aucun siège n’en est revenu pour le raconter.", 41, ["skeleton", "diablotin", "warlord"], "seigneur", "Seigneur de guerre", 0, ["seigneur", "conquerant"], { name: "Exécution", text: "Un coup terrible.", heavy: 1.3 }),
     world("Palais de givre", "Le silence y est si froid qu’il se brise.", 47, ["wolf", "yeti"], "souverain", "Souverain de glace", 1, ["larme", "blizzard"], { name: "Blizzard", text: "Gèle 1,8 s.", stun: 1800 }),
     world("Trône de braise", "Le premier feu n’a jamais dormi.", 53, ["warlord", "diablotin", "hound"], "titan", "Titan primordial", 0, ["coeur", "braisier"], { name: "Fin des temps", text: "Brûle et étourdit.", burn: 60, stun: 1000 }),
@@ -1599,7 +1599,7 @@ globalThis.VeilleursClaude = (() => {
       if (jewel) cost[[, "gem", p.slot === 4 ? "sapphire1" : "ruby1", p.slot === 4 ? "sapphire2" : "ruby2", "gem2"][t]] = t === 4 ? 3 : 1;
       cost[f.mat] = D.mats[p.slot];
     }
-    gearRecipe(p.id, { skill: jewel ? "jewel" : metal ? "forge" : "sew", need: D.gearNeed[t] + GEAR_NEED[p.slot], xp: [0, 20, 70, 170, 320][t], cost });
+    gearRecipe(p.id, { skill: jewel ? "jewel" : metal ? "forge" : "sew", need: D.gearNeed[t] + GEAR_NEED[p.slot], xp: [0, 40, 140, 340, 640][t], cost });
   }
   for (const [key, l] of Object.entries(D.legends)) gearRecipe("legende-" + key, { skill: l.skill, need: l.need, ms: 10000, xp: 600, cost: l.cost });
   const actionOf = (id) => (Object.hasOwn(byId, id) ? byId[id] : null);
@@ -1612,12 +1612,15 @@ globalThis.VeilleursClaude = (() => {
     s.craft = { id: a.id, left: timeOf(s, a), total: 0 };
     s.craft.total = s.craft.left;
   }
+  const craftRank = (s, a) => (PIECES[a.id].tier ? clamp(Math.floor((lvl(s, a.skill) - a.need) / D.ranks.craft), 0, D.ranks.craftMax) : 0);
   function finish(s) {
     let a = actionOf(s.craft.id);
     const m = sheet(s), n = lucky(s, doubleOf(s, a)) ? 2 : 1;
     if (a.gear) {
       const first = !armed(s) && !PIECES[a.id].slot;
+      const better = Math.max(s.gear[a.id]?.r ?? 0, craftRank(s, a));
       addGear(s, a.id);
+      if (better > s.gear[a.id].r) (s.gear[a.id].r = better), dirty(s), say(s, `Belle ouvrage : ${PIECES[a.id].name} sort au rang ${better}.`);
       s.forged++;
       if (first) arm(s, a.id);
     } else give(s, a.id, n);
@@ -2017,9 +2020,9 @@ globalThis.VeilleursClaude = (() => {
   // --- Ce que l'interface affiche -------------------------------------------------------------------------------------------
   const LABELS = {
     atk: "attaque", def: "défense", hp: "PV", atkPct: "% d’attaque", defPct: "% de défense", hpPct: "% de PV", spd: "% de vitesse", acc: "de précision", crit: "% de critique", critDmg: "% de dégâts critiques",
-    burn: "% de brûlure", leech: "% de vol de vie", thorns: "% des coups renvoyés", pierce: "% de défense ignorée", slowFoe: "% de lenteur infligée", heal: "% de soins", combatXp: "% d’XP de combat", craftXp: "% d’XP de métier", luck: "% de chance d’équipement",
-    killHeal: "% des PV rendus par victoire", revive: "% des PV au relèvement", dodge: "% d’esquive", guard: "% de dégâts évités", regen: "% des PV par seconde", execute: "% contre les blessés", tech: "% de charge de technique", boss: "% contre les gardiens",
-    opener: "% sur la première frappe", streak: "% d’attaque par victoire d’affilée", vigor: "% de dégâts tant que l’ennemi a plus de la moitié de ses PV", lastStand: "% de dégâts reçus en moins sous la moitié de tes PV", techHeal: "% des PV rendus par technique", techBurn: "% de brûlure par technique", twice: "% de chances de frapper deux fois", riposte: "% de riposte après une esquive", greed: "% d’attaque au plus, selon ton or", overheal: "% de chaque soin aussi en bouclier", critTech: "% de technique par critique", stun: "% de chances de figer l’ennemi",
+    burn: "% d’attaque en brûlure", leech: "% de vol de vie", thorns: "% des coups renvoyés", pierce: "% de défense ignorée", slowFoe: "% de lenteur infligée", heal: "% de soins", combatXp: "% d’XP de combat", craftXp: "% d’XP de métier", luck: "% de chance d’équipement",
+    killHeal: "% des PV rendus par victoire", revive: "% des PV au relèvement", dodge: "% d’esquive", guard: "% de dégâts évités", regen: "% des PV par seconde", execute: "% de dégâts sous 35 % des PV adverses", tech: "% de charge de technique", boss: "% de dégâts contre les gardiens",
+    opener: "% sur la première frappe", streak: "% d’attaque par victoire d’affilée", vigor: "% de dégâts tant que l’ennemi a plus de la moitié de ses PV", lastStand: "% de dégâts reçus en moins sous la moitié de tes PV", techHeal: "% des PV rendus par technique", techBurn: "% d’attaque en brûlure par technique", twice: "% de chances de frapper deux fois", riposte: "% de riposte après une esquive", greed: "% d’attaque au plus, selon ton or", overheal: "% de chaque soin aussi en bouclier", critTech: "% de technique par critique", stun: "% de chances de figer l’ennemi",
     fury: "% de dégâts quand tes PV baissent", fifth: "% sur la cinquième frappe", defToAtk: "% de la défense en attaque", shield: "% des PV en bouclier", oath: "% sur les passifs d’équipe", labor: "% d’attaque quand un métier travaille",
     gold: "% d’or", mats: "% de dépouilles", elite: "% d’ennemis d’élite", hunt: "% de prises doubles en contrat", gems: "% de gemmes trouvées", craftSpd: "% de vitesse de métier", doubleAll: "% de double, tous métiers", mastery: "% de maîtrise", potion: "% de durée des potions et festins", rankCost: "% de moins pour renforcer", keep_forge: "% de matériaux épargnés à la forge",
   }, PLAIN = { even: "Plus aucun désavantage de classe", factions: "Bonus des trois factions" };
@@ -2047,7 +2050,7 @@ globalThis.VeilleursClaude = (() => {
     const lost = Math.max(0, foeDps * time * (1 - sum(m, "lastStand") / 250) - (dps * time * sum(m, "leech")) / 100 * cure - (((time / beat) * charge * m.hp * (sum(m, "techHeal") + t.heal)) / 100) * cure - (m.hp * cure * (sum(m, "killHeal") + sum(m, "regen") * time)) / 100 - (m.hp * sum(m, "shield")) / 100) / (1 + sum(m, "overheal") / 100), worst = Math.round(hurtOne * 1.15 * heavy), share = lost / m.hp;
     // Ce que les repas en sac et l'or peuvent encore rendre.
     const larder = (Object.keys(D.heals).reduce((n, id) => n + D.heals[id] * have(s, id), 0) + (s.shop ? D.heals.ration * Math.floor(s.gold / D.rest.ration) : 0)) * cure;
-    const verdict = worst >= m.hp || share > 2.2 || lost > m.hp * 0.9 + larder ? 3 : share > 1 || worst >= (m.hp * s.threshold) / 100 ? 2 : share > 0.3 ? 1 : 0, wild = !foe.boss && place.kind === "world" && s.bosses[0] ? (D.elites.chance * (1 + sum(m, "elite") / 100)) / 100 : 0, cycle = (time + 0.6) * (1 + 1.3 * wild); // Une élite dure un peu plus du double.
+    const verdict = worst >= m.hp || share > 2.2 || lost > m.hp * 0.9 + larder ? 3 : share > 1 || lost > m.hp * 0.5 + larder || worst >= (m.hp * s.threshold) / 100 ? 2 : share > 0.3 ? 1 : 0, wild = !foe.boss && place.kind === "world" && s.bosses[0] ? (D.elites.chance * (1 + sum(m, "elite") / 100)) / 100 : 0, cycle = (time + 0.6) * (1 + 1.3 * wild); // Une élite dure un peu plus du double.
     return { exact: time, foe, side, hit: Math.round(hit * 100), damage: [Math.round(one * 0.85), Math.round(one * 1.15)], seconds: Math.round(time * 10) / 10, worst, lost: Math.round(lost), verdict, verdictText: ["Facile", "Tenable", "Difficile", "Trop fort"][verdict], perHour: { kills: Math.round(3600 / cycle), gold: Math.round((3600 / cycle) * foe.gold * (1 + (D.elites.gold - 1) * wild)), xp: Math.round((3600 / cycle) * foe.xp * (1 + (D.elites.xp - 1) * wild) * worth(m.level, foe.level, D.levels.fight) * D.pace.combatXp * (1 + sum(m, "combatXp") / 100)), faded: m.level > foe.level + D.levels.fight, meals: Math.round(((3600 / cycle) * lost) / (D.heals[mealOf(s) ?? "ration"] * cure)) } };
   }
   function pieceView(s, id) {
@@ -2080,7 +2083,7 @@ globalThis.VeilleursClaude = (() => {
   }
   function craftView(s, a) {
     const gear = a.gear ? pieceView(s, a.id) : null;
-    return { id: a.id, name: nameOf2(a.id), icon: gear ? gear.icon : a.id, need: a.need, open: !skillWhy(s, a.skill) && lvl(s, a.skill) >= a.need, seconds: timeOf(s, a) / 1000, xp: Math.round(a.xp * worth(lvl(s, a.skill), a.need, D.levels.craft) * D.pace.craftXp * (1 + sum(sheet(s), "craftXp") / 100)), faded: lvl(s, a.skill) > a.need + D.levels.craft, double: doubleOf(s, a), mastery: gear ? null : masteryOf(s, a.id), masteryMax: D.mastery.max, cost: priced(s, a.cost), have: gear ? gear.owned : have(s, a.id), active: s.craft?.id === a.id, gear, button: button(s, "craft", a.id) };
+    return { id: a.id, name: nameOf2(a.id), icon: gear ? gear.icon : a.id, need: a.need, open: !skillWhy(s, a.skill) && lvl(s, a.skill) >= a.need, seconds: timeOf(s, a) / 1000, xp: Math.round(a.xp * worth(lvl(s, a.skill), a.need, D.levels.craft) * D.pace.craftXp * (1 + sum(sheet(s), "craftXp") / 100)), faded: lvl(s, a.skill) > a.need + D.levels.craft, double: doubleOf(s, a), mastery: gear ? null : masteryOf(s, a.id), masteryMax: D.mastery.max, cost: priced(s, a.cost), have: gear ? gear.owned : have(s, a.id), madeRank: gear ? craftRank(s, a) : 0, active: s.craft?.id === a.id, gear, button: button(s, "craft", a.id) };
   }
   function targetView(s, place) {
     const w = place.kind === "world" && worlds[place.w], last = place.kind === "cave" || place.i === w.foes.length, x = forecast(s, place), key = last ? null : w.foes[place.i];
