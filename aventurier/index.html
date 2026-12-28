@@ -1857,7 +1857,7 @@ globalThis.VeilleursClaude = (() => {
       s.team = s.team.filter((id) => id !== s.avatar);
       changed(s);
     }],
-    cls: [(s, n) => (!whole(n, 3) ? "Classe inconnue." : inCave(s) || (n === s.cls || weaponFor(s, n) ? "" : `Fabrique d’abord une arme d${n === 1 ? "’Archer" : "e " + classes[n].name}.`)), (s, n) => {
+    cls: [(s, n) => (!whole(n, 3) ? "Classe inconnue." : inCave(s) || ((n === s.cls && armed(s)) || weaponFor(s, n) ? "" : `Fabrique d’abord une arme d${n === 1 ? "’Archer" : "e " + classes[n].name}.`)), (s, n) => {
       const old = s.outfits[s.cls], now = s.outfits[n];
       s.cls = n;
       s.tech = 0;
@@ -2083,7 +2083,7 @@ globalThis.VeilleursClaude = (() => {
   }
   function craftView(s, a) {
     const gear = a.gear ? pieceView(s, a.id) : null;
-    return { id: a.id, name: nameOf2(a.id), icon: gear ? gear.icon : a.id, need: a.need, open: !skillWhy(s, a.skill) && lvl(s, a.skill) >= a.need, seconds: timeOf(s, a) / 1000, xp: Math.round(a.xp * worth(lvl(s, a.skill), a.need, D.levels.craft) * D.pace.craftXp * (1 + sum(sheet(s), "craftXp") / 100)), faded: lvl(s, a.skill) > a.need + D.levels.craft, double: doubleOf(s, a), mastery: gear ? null : masteryOf(s, a.id), masteryMax: D.mastery.max, cost: priced(s, a.cost), have: gear ? gear.owned : have(s, a.id), madeRank: gear ? craftRank(s, a) : 0, active: s.craft?.id === a.id, gear, button: button(s, "craft", a.id) };
+    return { id: a.id, name: nameOf2(a.id), icon: gear ? gear.icon : a.id, need: a.need, open: !skillWhy(s, a.skill) && lvl(s, a.skill) >= a.need, seconds: Math.round(timeOf(s, a) / 100) / 10, xp: Math.round(a.xp * worth(lvl(s, a.skill), a.need, D.levels.craft) * D.pace.craftXp * (1 + sum(sheet(s), "craftXp") / 100)), faded: lvl(s, a.skill) > a.need + D.levels.craft, double: doubleOf(s, a), mastery: gear ? null : masteryOf(s, a.id), masteryMax: D.mastery.max, cost: priced(s, a.cost), have: gear ? gear.owned : have(s, a.id), madeRank: gear ? craftRank(s, a) : 0, active: s.craft?.id === a.id, gear, button: button(s, "craft", a.id) };
   }
   function targetView(s, place) {
     const w = place.kind === "world" && worlds[place.w], last = place.kind === "cave" || place.i === w.foes.length, x = forecast(s, place), key = last ? null : w.foes[place.i];
@@ -2126,7 +2126,7 @@ globalThis.VeilleursClaude = (() => {
   const pages = {
     heros: (s) => ({
       name: s.name, avatar: heroView(s, s.avatar), level: heroLevel(s), stats: statsOf(sheet(s)), sources: sources(s).filter(([, m]) => Object.keys(m).length).map(([from, m]) => ({ from, text: describe(m).join(", ") })), skills: [...COMBAT, "guard", "life"].map((k) => xpBar(s, k)),
-      classes: classes.map((c, i) => ({ id: i, key: c.key, name: c.name, text: c.text, tech: moveAt(i, lvl(s, c.key)), nextTech: c.tech.ups.find((u) => lvl(s, c.key) < u.need) ?? null, level: lvl(s, c.key), active: s.cls === i, button: button(s, "cls", i) })), postures: D.postures.map((p, i) => ({ id: i, name: p.name, text: p.text, active: s.posture === i, button: button(s, "posture", i) })),
+      classes: classes.map((c, i) => ({ id: i, key: c.key, name: c.name, text: c.text, tech: moveAt(i, lvl(s, c.key)), nextTech: c.tech.ups.find((u) => lvl(s, c.key) < u.need) ?? null, level: lvl(s, c.key), active: s.cls === i && armed(s), button: button(s, "cls", i) })), postures: D.postures.map((p, i) => ({ id: i, name: p.name, text: p.text, active: s.posture === i, button: button(s, "posture", i) })),
       slots: slots.map((x, i) => ({ id: i, key: x.key, name: x.name, piece: s.outfits[s.cls][i] && pieceView(s, s.outfits[s.cls][i]), choices: Object.keys(s.gear).filter((id) => PIECES[id].slot === i && s.gear[id].n > 0 && (PIECES[id].cls === null || PIECES[id].cls === s.cls)).sort((a, b) => score(s, b) - score(s, a)) })),
       sets: setView(s), factions: D.factions.map((x, i) => ({ id: i, name: x.name, icon: x.icon, text: x.text, on: s.faction === i || s.team.some((id) => heroes[id].faction === i) })), best: button(s, "best"),
     }),
