@@ -2153,6 +2153,36 @@ globalThis.VeilleursDonnees = (() => {
   const mastery = { step: 8, max: 10, double: 1, ms: 10 }; // Maîtrise n à step × n² actions : +1 % de double par rang, 10 % de temps en moins au rang 10.
   const tools = [{ name: "de fer", gold: 150, bar: "bar1", n: 6 }, { name: "de jade", gold: 900, bar: "bar2", n: 12 }, { name: "du Voile", gold: 4000, bar: "bar3", n: 18 }, { name: "de braise", gold: 15000, bar: "bar4", n: 12 }];
   const toolSpeed = 8;
+
+  // --- Sac : une place par objet différent, piles sans limite. add : places gagnées ; mat et n : matières, en plus de l'or. -------
+  const pack = {
+    start: 16, guardian: 2,
+    ranks: [
+      { name: "Besace de toile", add: 8, gold: 200, mat: "cloth1", n: 3 }, { name: "Sac de cuir", add: 10, gold: 600, mat: "leather1", n: 6 }, { name: "Sac à dos des dunes", add: 12, gold: 1500, mat: "leather2", n: 6 }, { name: "Sacoches de lune", add: 14, gold: 3000, mat: "cloth2", n: 10 }, { name: "Havresac spectral", add: 16, gold: 6000, mat: "leather3", n: 8 },
+      { name: "Malle du Voile", add: 18, gold: 10000, mat: "cloth3", n: 12 }, { name: "Coffre des cimes", add: 20, gold: 16000, mat: "leather4", n: 8 }, { name: "Coffre d’aurore", add: 20, gold: 25000, mat: "cloth4", n: 10 }, { name: "Chariot du marchand", add: 20, gold: 40000, mat: "wood4", n: 60 }, { name: "Réserve des Veilleurs", add: 22, gold: 60000, mat: "bar4", n: 25 },
+    ],
+  };
+  // --- Succès de la collection. test : [ce qu'on compte, combien, sortes d'objets]. Sans nombre : tout. places : agrandit le sac. ---
+  const feats = [
+    { id: "curieux", name: "Curieux", icon: "ui-sac", text: "Découvre 20 objets différents.", test: ["found", 20], prize: { gold: 300 }, places: 2 },
+    { id: "collectionneur", name: "Collectionneur", icon: "ui-sac", text: "Découvre 50 objets différents.", test: ["found", 50], prize: { scroll: 2 }, places: 3 },
+    { id: "antiquaire", name: "Antiquaire", icon: "ui-sac", text: "Découvre 100 objets différents.", test: ["found", 100], prize: { scroll: 5 }, places: 4 },
+    { id: "conservateur", name: "Conservateur", icon: "ui-sac", text: "Découvre 160 objets différents.", test: ["found", 160], prize: { scroll: 10 }, places: 5 },
+    { id: "musee", name: "Le musée des Veilleurs", icon: "ui-sac", text: "Découvre tous les objets du jeu.", test: ["found"], prize: { scroll: 30, eclat: 20 }, places: 0 },
+    { id: "veines", name: "Toutes les veines", icon: "mine", text: "Découvre tous les minerais et tous les lingots.", test: ["kinds", 0, ["minerai", "lingot"]], prize: { gold: 5000 }, places: 1 },
+    { id: "foret", name: "L’herbier complet", icon: "herb", text: "Découvre tous les bois, plantes et fibres.", test: ["kinds", 0, ["bois", "plante"]], prize: { gold: 5000 }, places: 1 },
+    { id: "table", name: "La grande table", icon: "cook", text: "Découvre tous les poissons, plats et festins.", test: ["kinds", 0, ["poisson", "plat", "festin"]], prize: { gold: 5000 }, places: 1 },
+    { id: "fioles", name: "Le cabinet aux fioles", icon: "brew", text: "Découvre toutes les potions.", test: ["kinds", 0, ["potion"]], prize: { gold: 5000 }, places: 1 },
+    { id: "ecrin", name: "L’écrin", icon: "jewel", text: "Découvre toutes les gemmes.", test: ["kinds", 0, ["gemme"]], prize: { eclat: 3 }, places: 1 },
+    { id: "trophees", name: "Les trophées", icon: "contract", text: "Découvre toutes les dépouilles.", test: ["kinds", 0, ["depouille"]], prize: { scroll: 3 }, places: 1 },
+    { id: "vitrine", name: "Première vitrine", icon: "ui-heros", text: "Découvre un ensemble complet.", test: ["sets", 1], prize: { scroll: 2 }, places: 1 },
+    { id: "galerie", name: "La galerie", icon: "ui-heros", text: "Découvre cinq ensembles complets.", test: ["sets", 5], prize: { scroll: 5 }, places: 2 },
+    { id: "armurerie", name: "L’armurerie", icon: "ui-heros", text: "Découvre tous les ensembles.", test: ["sets"], prize: { scroll: 15, eclat: 10 }, places: 2 },
+    { id: "reliquaire", name: "Le reliquaire", icon: "shards", text: "Découvre dix reliques.", test: ["quality", 10, 2], prize: { scroll: 5 }, places: 1 },
+    { id: "saint", name: "Le trésor des gardiens", icon: "shards", text: "Découvre toutes les reliques.", test: ["quality", 0, 2], prize: { scroll: 15, eclat: 10 }, places: 0 },
+    { id: "legendes", name: "Les huit légendes", icon: "eclat", text: "Fabrique tous les légendaires.", test: ["quality", 0, 3], prize: { scroll: 20 }, places: 0 },
+    { id: "ateliers", name: "Les secrets des ateliers", icon: "notebook", text: "Trouve tous les trésors de métier.", test: ["treasures"], prize: { scroll: 5 }, places: 1 },
+  ];
   // Trésors de métier : un par métier, trouvé en travaillant (en moyenne deux heures, quatre au plus). Toujours actif, sans emplacement.
   const treasureHours = 2;
   const treasures = {
@@ -2454,7 +2484,7 @@ globalThis.VeilleursDonnees = (() => {
     ["profondeur", "Vide un donjon à la profondeur 10", "Chaque profondeur est plus dure et mieux payée.", "donjons", ["depth", 10], { scroll: 3 }],
   ].map(([id, text, hint, page, test, prize]) => ({ id, text, hint, page, test, prize }));
 
-  return { levels, pace, skills, items, kinds, heals, potions, potionFights, actions, gems, sockets, finds, mastery, tools, toolSpeed, treasures, treasureHours, classes, bare, start, triangle, postures, slots, tiers, makeshift, makeshiftCost, families, base, trait, bars, mats, ranks, gearNeed, uniques, legends, factions, rarities, heroes, lines, links, avatars, origins, swap, stars, summon, foes, bestiary, elites, boss, shards, worlds, chapters, caves, contracts, orders, rest, goals };
+  return { levels, pace, skills, items, kinds, heals, potions, potionFights, actions, gems, sockets, finds, mastery, tools, toolSpeed, pack, feats, treasures, treasureHours, classes, bare, start, triangle, postures, slots, tiers, makeshift, makeshiftCost, families, base, trait, bars, mats, ranks, gearNeed, uniques, legends, factions, rarities, heroes, lines, links, avatars, origins, swap, stars, summon, foes, bestiary, elites, boss, shards, worlds, chapters, caves, contracts, orders, rest, goals };
 })();
 </script>
 <script>// Les Veilleurs, règles v2. Ni page, ni stockage, ni horloge : la page passe les secondes écoulées à tick().
@@ -2511,7 +2541,8 @@ globalThis.VeilleursClaude = (() => {
     return n;
   }
   const bonusesOf = (fam, n) => families[fam].bonuses.filter(([at]) => n >= at);
-  const ownsSet = (s, fam) => slots.every((x) => !PIECES[fam + "-" + x.key] || s.gear[fam + "-" + x.key]);
+  const known = (s, id) => !!(s.seen[id] || s.gear[id] || s.bag[id]); // La collection retient tout ce qu'on a eu un jour, même vendu ou fondu.
+  const ownsSet = (s, fam) => slots.every((x) => !PIECES[fam + "-" + x.key] || known(s, fam + "-" + x.key));
   const showcase = (s) => Object.keys(families).filter((fam) => ownsSet(s, fam));
   const armed = (s) => Object.keys(s.gear).some((id) => !PIECES[id].slot);
   const gifts = (s, id = s.avatar) => D.origins[id].steps.filter(([at]) => won(s) >= at);
@@ -2573,6 +2604,7 @@ globalThis.VeilleursClaude = (() => {
     caves: { relics: 1, scrolls: 1, gold: 1, xp: 1, arena: 1 }, cleared: 0, arena: 0, relicSet: "ember", contract: null, contracts: 0, orders: [], delivered: 0,
     craft: null, made: {}, mastery: {}, forged: 0, notebook: false, errands: [], work: {}, treasures: {}, tools: Object.fromEntries(CRAFTS.map((k) => [k, 0])), caravan: false,
     goal: 0, log: [], seed: 1, rest: 0, breath: 1000, kit: false, swaps: 0,
+    seen: {}, feats: {}, pack: 0, told: {}, spilled: { n: 0, gold: 0 }, // seen : la collection ; pack : rang du sac ; spilled : vendu ou fondu faute de place
   });
   function create() {
     const s = { ...base(), seed: Math.floor(Math.random() * 4294967296) };
@@ -2588,7 +2620,13 @@ globalThis.VeilleursClaude = (() => {
       s.goal = D.goals.findIndex((g) => g.id === (OLD_GOALS[s.goal] ?? "arene"));
       for (const place of [...worlds, ...Object.values(caves)]) if (s.relicPity?.[place.boss.key]) s.relicPity[place.boss.unique[0]] = s.relicPity[place.boss.key], delete s.relicPity[place.boss.key];
     }
+    const loose = !s.seen; // Avant le sac à places.
     for (const [k, v] of Object.entries(base())) s[k] ??= v;
+    if (loose) {
+      for (const id of [...Object.keys(s.gear), ...Object.keys(s.bag), ...Object.keys(s.made)]) s.seen[id] = 1;
+      award(s);
+      while (freeOf(s) < 8 && s.pack < D.pack.ranks.length) s.pack++; // Un sac offert à la taille de ce qu'il porte déjà, avec de la marge.
+    }
     s.caves.arena ??= 1;
     for (const k of CRAFTS) s.tools[k] ??= 0;
     if (old && s.fight) spawn(s); // Le combat en cours repart avec les nouvelles règles.
@@ -2610,6 +2648,54 @@ globalThis.VeilleursClaude = (() => {
   function give(s, id, n) {
     if (id === "gold") s.gold += n;
     else if ((s.bag[id] = have(s, id) + n) <= 0) delete s.bag[id];
+    if (n > 0 && id !== "gold") meet(s, id);
+  }
+  // --- Sac : une place par objet différent, piles sans limite. Ce qu'une tenue porte ne prend pas de place, ses doubles si. ---
+  const wornSet = (s) => new Set(s.outfits.flat().filter(Boolean)), packed = (s, id, on = wornSet(s)) => (s.gear[id]?.n ?? 0) > (on.has(id) ? 1 : 0);
+  const usedOf = (s) => { const on = wornSet(s); return Object.keys(s.bag).length + Object.keys(s.gear).filter((id) => packed(s, id, on)).length; };
+  const placesOf = (s) => D.pack.start + D.pack.guardian * won(s) + D.pack.ranks.slice(0, s.pack).reduce((n, x) => n + x.add, 0) + D.feats.reduce((n, x) => n + (s.feats[x.id] ? x.places : 0), 0);
+  const freeOf = (s) => placesOf(s) - usedOf(s);
+  const FULL = "Sac plein : libère une place ou agrandis-le.";
+  // Le butin qui ne tient pas est vendu, une pièce est fondue. Parchemins, éclats, reliques et légendaires entrent toujours.
+  // Récompenses, achats et objets rendus passent par give() : ils entrent même si le sac déborde, rien n'est détruit.
+  function loot(s, id, n) {
+    if (have(s, id) || !items[id][2] || freeOf(s) > 0) return give(s, id, n), true;
+    meet(s, id);
+    spill(s, id, n, n * items[id][2], "vendu");
+    return false;
+  }
+  function spill(s, id, n, gold, how) {
+    s.gold += gold;
+    s.spilled.n += n;
+    s.spilled.gold += gold;
+    if (s.told[id]) return; // Une annonce par objet, pas une par victoire.
+    s.told[id] = 1;
+    const text = `Sac plein : ${nameOf2(id)}, ${how}.`;
+    say(s, text);
+    tell("spill", { id, text });
+  }
+  // Première rencontre avec un objet : il entre dans la collection pour toujours.
+  function meet(s, id) {
+    if (s.seen[id]) return;
+    s.seen[id] = 1;
+    award(s);
+  }
+  const everything = [...Object.keys(items), ...Object.keys(PIECES)], pieceIds = (q) => Object.keys(PIECES).filter((id) => PIECES[id].quality === q);
+  // Où en est un succès : [combien, sur combien].
+  function featValue(s, [what, n, arg]) {
+    const [got, of] = what === "sets" ? [showcase(s).length, Object.keys(families).length] : what === "treasures" ? [Object.keys(s.treasures).length, CRAFTS.length] : ((ids) => [ids.filter((id) => known(s, id)).length, ids.length])(what === "found" ? everything : what === "kinds" ? Object.keys(items).filter((id) => arg.includes(items[id][1])) : pieceIds(arg));
+    return [got, n || of];
+  }
+  function award(s) {
+    for (const x of D.feats) if (!s.feats[x.id]) {
+      const [n, of] = featValue(s, x.test);
+      if (n < of) continue;
+      s.feats[x.id] = 1;
+      pay(s, x.prize, 1);
+      const text = `Succès : ${x.name}`;
+      say(s, text + (x.places ? `, +${plural(x.places, "place")} dans le sac.` : "."));
+      tell("feat", { id: x.id, text });
+    }
   }
   const nameOf = (id) => (id === "gold" ? "or" : items[id][0]);
   // Première chose qui manque, dite au joueur ; vide si tout est là.
@@ -2636,13 +2722,22 @@ globalThis.VeilleursClaude = (() => {
     }
     return gain;
   }
-  function addGear(s, id) {
+  // sure : fabriqué ou promis, entre même si le sac déborde.
+  function addGear(s, id, sure) {
+    if (!sure && PIECES[id].quality < 2 && !packed(s, id) && freeOf(s) <= 0) {
+      meet(s, id);
+      dirty(s);
+      const [bar, n] = scrap(id, 1);
+      return have(s, bar) || freeOf(s) > 0 ? (give(s, bar, n), spill(s, id, 1, 0, "fondu")) : spill(s, id, 1, n * items[bar][2], "fondu et vendu");
+    }
     const g = (s.gear[id] ??= { n: 0, r: 0 });
     g.n++;
-    if (g.n === 1) dirty(s); // Un ensemble complet compte même au fond du sac.
+    if (g.n === 1) dirty(s), meet(s, id);
     tell("gear", { id, first: g.n === 1, rarity: PIECES[id].quality + 1 });
     say(s, `${["Fabriqué", "Trouvé", "Unique", "Légendaire"][PIECES[id].quality]} : ${PIECES[id].name}.`);
   }
+  // Ce que rendent n exemplaires fondus, et la moitié des lingots mis dans les rangs.
+  const scrap = (id, n, rank = 0) => ["bar" + Math.max(1, PIECES[id].tier), (PIECES[id].tier ? 2 * n : n) + Math.floor((rank * (rank + 1)) / 4)];
   function addHero(s, id) {
     const st = starsOf(s, id);
     if (st >= D.stars.max) {
@@ -2845,7 +2940,7 @@ globalThis.VeilleursClaude = (() => {
     const own = Object.keys(families).find((k) => families[k].mat === foe.mat && families[k].tier === tier), fam = !foe.boss && own ? own : familyFor(someClass(s), tier);
     // La première victoire comble un emplacement vide avant de donner un doublon.
     const missing = slots.map((x) => fam + "-" + x.key).filter((id) => !s.gear[id]);
-    addGear(s, sure && missing.length ? among(s, missing) : fam + "-" + among(s, slots).key);
+    addGear(s, sure && missing.length ? among(s, missing) : fam + "-" + among(s, slots).key, sure);
   }
   const someClass = (s) => (lucky(s, 60) ? s.cls : Math.floor(random(s) * 3));
   // list : [relique, % de chances, essais garantis].
@@ -2868,18 +2963,17 @@ globalThis.VeilleursClaude = (() => {
       say(s, text + ".");
       tell("bestiary", { key: foe.key, rank: known + 1, text });
     }
-    const gold = Math.round(foe.gold * (1 + sum(m, "gold") / 100)), loot = [`+${nb(gold)} or`];
+    const gold = Math.round(foe.gold * (1 + sum(m, "gold") / 100)), gain = [`+${nb(gold)} or`];
     s.gold += gold;
     for (const [skill, part] of [[classes[s.cls].key, split[0]], ["guard", split[1]], ["life", 0.4]]) if (part) learn(s, skill, foe.xp * part * worth(lvl(s, skill), foe.level, D.levels.fight));
     if (foe.boss || foe.elite || !armed(s) || lucky(s, Math.min(100, 55 * (1 + (sum(m, "mats") + known * D.bestiary.mats) / 100)))) {
       const n = foe.boss ? 4 : foe.elite ? D.elites.mats : 1;
-      give(s, foe.mat, n);
-      loot.push(`+${n} ${nameOf(foe.mat)}`);
+      if (loot(s, foe.mat, n)) gain.push(`+${n} ${nameOf(foe.mat)}`);
     }
-    if ((foe.boss || foe.elite) && foe.level >= D.shards.level && lucky(s, foe.boss ? D.shards.boss : D.shards.elite)) give(s, "eclat", 1), loot.push("+1 éclat primordial");
-    if ((foe.boss || foe.elite) && lucky(s, D.shards.gem)) give(s, "gem", 1), loot.push("+1 gemme brute");
-    if (lucky(s, (foe.boss ? D.summon.bossDrop : D.summon.drop) * D.pace.luck)) give(s, "scroll", 1), loot.push("+1 parchemin");
-    say(s, `${foe.name} : victoire, ${loot.join(", ")}.`);
+    if ((foe.boss || foe.elite) && foe.level >= D.shards.level && lucky(s, foe.boss ? D.shards.boss : D.shards.elite)) give(s, "eclat", 1), gain.push("+1 éclat primordial");
+    if ((foe.boss || foe.elite) && lucky(s, D.shards.gem) && loot(s, "gem", 1)) gain.push("+1 gemme brute");
+    if (lucky(s, (foe.boss ? D.summon.bossDrop : D.summon.drop) * D.pace.luck)) give(s, "scroll", 1), gain.push("+1 parchemin");
+    say(s, `${foe.name} : victoire, ${gain.join(", ")}.`);
     tell("win", { key: foe.key, gold, boss: foe.boss, elite: foe.elite });
     if (foe.elite) s.elites++, dropRelic(s, D.elites.relics.filter(([, level]) => foe.level >= level).map(([key]) => [key, ...D.elites.relic]));
     if (m.killHeal) heal(s, (sheet(s).hp * m.killHeal) / 100, "victoire");
@@ -2908,15 +3002,14 @@ globalThis.VeilleursClaude = (() => {
     const key = s.place.key, depth = s.place.depth, m = sheet(s);
     s.cleared++;
     if (key === "relics") {
-      const fam = s.relicSet, missing = slots.map((x) => fam + "-" + x.key).filter((id) => !s.gear[id]);
+      const fam = s.relicSet, missing = slots.map((x) => fam + "-" + x.key).filter((id) => !known(s, id));
       addGear(s, missing.length ? among(s, missing) : fam + "-" + among(s, slots).key);
     }
     if (key === "scrolls") give(s, "scroll", 1 + Math.floor(depth / 5)), say(s, `Coffre : +${plural(1 + Math.floor(depth / 5), "parchemin")}.`);
     if (key === "gold") {
       const n = Math.round(400 * (1 + 0.35 * depth) * (1 + sum(m, "gold") / 100)), gem = depth > 4 ? "gem2" : "gem";
       s.gold += n;
-      give(s, gem, 2);
-      say(s, `Coffre : +${nb(n)} or, +2 ${nameOf(gem)}.`);
+      say(s, `Coffre : +${nb(n)} or${loot(s, gem, 2) ? ", +2 " + nameOf(gem) : ""}.`);
     }
     if (key === "xp") {
       const skill = s.craft ? actionOf(s.craft.id).skill : "mine", n = learn(s, skill, 150 * (1 + 0.3 * depth));
@@ -2992,7 +3085,7 @@ globalThis.VeilleursClaude = (() => {
     if (a.gear) {
       const first = !armed(s) && !PIECES[a.id].slot;
       const better = Math.max(s.gear[a.id]?.r ?? 0, craftRank(s, a));
-      addGear(s, a.id);
+      addGear(s, a.id, true);
       if (better > s.gear[a.id].r) (s.gear[a.id].r = better), dirty(s), say(s, `Belle ouvrage : ${PIECES[a.id].name} sort au rang ${better}.`);
       s.forged++;
       if (first) arm(s, a.id);
@@ -3004,7 +3097,7 @@ globalThis.VeilleursClaude = (() => {
         s.gold += gold;
         say(s, `Un coffre au bout de la ligne : +${nb(gold)} or.`);
         tell("find", { id: "gold", n: gold, text: `Coffre repêché : +${nb(gold)} or` });
-      } else give(s, id, 1), tell(id === "gem" ? "gem" : "find", { id, n: 1, text: `Trouvé : ${nameOf(id)}` });
+      } else if (loot(s, id, 1)) tell(id === "gem" ? "gem" : "find", { id, n: 1, text: `Trouvé : ${nameOf(id)}` });
     }
     if (a.skill === "forge" && !PIECES[a.id]?.legend && lucky(s, sum(m, "keep_forge"))) pay(s, a.cost, 1), tell("kept");
     s.mastery[a.id] = (s.mastery[a.id] ?? 0) + 100 + Math.round(sum(m, "mastery"));
@@ -3042,6 +3135,7 @@ globalThis.VeilleursClaude = (() => {
     const mean = D.treasureHours * 3600000;
     if (s.work[skill] < 2 * mean && !lucky(s, (100 * ms) / mean)) return;
     s.treasures[skill] = 1;
+    award(s);
     dirty(s);
     say(s, `Trésor de métier : ${D.treasures[skill].name}.`);
     tell("treasure", { skill, text: `Trésor : ${D.treasures[skill].name}` });
@@ -3130,10 +3224,12 @@ globalThis.VeilleursClaude = (() => {
   }
   const rankNeed = (s, id) => D.gearNeed[PIECES[id].tier] + s.gear[id].r;
   const scrollPrice = (s) => Math.round(D.summon.gold * D.summon.grow ** s.bought);
+  const nextPack = (s) => D.pack.ranks[Math.min(s.pack, D.pack.ranks.length - 1)];
   const goods = {
     ration: { why: (s) => lacking(s, { gold: 5 }), cost: () => ({ gold: 5 }), run: (s) => give(s, "ration", 1) },
     ration10: { cost: () => ({ gold: 50 }), run: (s) => give(s, "ration", 10) },
     scroll: { cost: (s) => ({ gold: scrollPrice(s) }), run: (s) => (give(s, "scroll", 1), s.bought++) },
+    sac: { why: (s) => (s.pack >= D.pack.ranks.length ? "Ton sac est au plus grand." : ""), cost: (s) => { const x = nextPack(s); return { gold: x.gold, [x.mat]: x.n }; }, run: (s) => ((s.pack++), (s.told = {})) },
     notebook: { why: (s) => (s.notebook ? "Déjà à toi." : ""), cost: () => ({ gold: D.rest.notebookGold }), run: (s) => (s.notebook = true) },
     caravan: { why: (s) => (s.caravan ? "Déjà à toi." : ""), cost: () => ({ gold: D.rest.caravanGold }), run: (s) => (s.caravan = true) },
   };
@@ -3144,6 +3240,9 @@ globalThis.VeilleursClaude = (() => {
   };
   const skillWhy = (s, k) => (openSkill(s, k) ? "" : `S’ouvre après : ${worlds[skills[k].open - 1].boss.name}.`);
   const isGear = (s, id) => typeof id === "string" && Object.hasOwn(s.gear, id) && s.gear[id].n > 0;
+  const clearWhy = (s, id) => (isGear(s, id) ? (PIECES[id].quality > 1 ? "Trop rare pour être fondu." : packed(s, id) ? "" : "Tu portes cette pièce.") : typeof id !== "string" || !Object.hasOwn(items, id) || !have(s, id) ? "Objet inconnu." : items[id][2] ? "" : "Cet objet ne se vend pas.");
+  // Une place pour ce qu'on fabrique : déjà en pile, libre, ou libérée par la dernière matière.
+  const roomFor = (s, a) => freeOf(s) > 0 || (a.gear ? packed(s, a.id) || !armed(s) : have(s, a.id) > 0) || Object.entries(a.cost).some(([id, n]) => have(s, id) === n);
   const wearWhy = (s, id) => {
     const p = PIECES[id], need = D.gearNeed[p.tier];
     if (p.cls !== null && p.cls !== s.cls) return `Arme de ${classes[p.cls].name}.`;
@@ -3206,7 +3305,7 @@ globalThis.VeilleursClaude = (() => {
       case "team": return [s.team.length, a];
       case "rank": return [Math.max(0, ...Object.values(s.gear).map((g) => g.r)), a];
       case "contracts": return [s.contracts, a];
-      case "set": return [Math.max(...Object.keys(families).map((fam) => slots.filter((x) => s.gear[fam + "-" + x.key]).length)), a];
+      case "set": return [Math.max(...Object.keys(families).map((fam) => slots.filter((x) => known(s, fam + "-" + x.key)).length)), a];
       case "tools": return [Object.values(s.tools).reduce((x, y) => x + y, 0), a];
       case "caves": return [s.cleared, a];
       case "star": return [Math.max(...Object.values(s.heroes)), a];
@@ -3270,12 +3369,27 @@ globalThis.VeilleursClaude = (() => {
       if (worn && !inCave(s)) restart(s);
     }],
     melt: [(s, id) => (!isGear(s, id) ? "Pièce inconnue." : s.gear[id].n < 2 ? "Pas de double à fondre." : ""), (s, id) => {
-      const p = PIECES[id], n = s.gear[id].n - 1, bar = "bar" + Math.max(1, p.tier), got = p.tier ? 2 * n : n;
+      const n = s.gear[id].n - 1, [bar, got] = scrap(id, n);
       s.gear[id].n = 1;
       give(s, bar, got);
       say(s, `${plural(n, "double")} : +${got} ${nameOf(bar)}.`);
     }],
-    sell: [(s, a) => (!a || !Object.hasOwn(items, a.id) || !Number.isInteger(a.n) || a.n < 1 ? "Quantité inconnue." : have(s, a.id) < a.n ? "Tu n’en as pas assez." : items[a.id][2] ? "" : "Cet objet ne se vend pas."), (s, a) => (give(s, a.id, -a.n), (s.gold += a.n * items[a.id][2]))],
+    // Vide des places entières : les objets sont vendus, les pièces fondues. Une tenue garde ce qu'elle porte.
+    clear: [(s, list) => (!Array.isArray(list) || !list.length || new Set(list).size < list.length ? "Choisis ce que tu veux retirer." : list.map((id) => clearWhy(s, id)).find(Boolean) ?? ""), (s, list) => {
+      let gold = 0;
+      const bars = {};
+      for (const id of list) if (isGear(s, id)) {
+        const g = s.gear[id], keep = wornSet(s).has(id), [bar, n] = scrap(id, g.n - (keep ? 1 : 0), keep ? 0 : g.r);
+        if (keep) g.n = 1;
+        else g.g?.forEach((gem) => gem && give(s, gem, 1)), delete s.gear[id];
+        bars[bar] = sum(bars, bar) + n;
+      } else gold += have(s, id) * items[id][2], give(s, id, -have(s, id));
+      s.gold += gold;
+      pay(s, bars, 1);
+      s.told = {};
+      say(s, `${plural(list.length, "place vidée", "places vidées")} : ${[gold && `+${nb(gold)} or`, ...Object.entries(bars).map(([id, n]) => `+${nb(n)} ${nameOf(id)}`)].filter(Boolean).join(", ")}.`);
+    }],
+    sell: [(s, a) => (!a || !Object.hasOwn(items, a.id) || !Number.isInteger(a.n) || a.n < 1 ? "Quantité inconnue." : have(s, a.id) < a.n ? "Tu n’en as pas assez." : items[a.id][2] ? "" : "Cet objet ne se vend pas."), (s, a) => ((s.told = {}), give(s, a.id, -a.n), (s.gold += a.n * items[a.id][2]))],
     go: [(s, p) => placeWhy(s, p), (s, p) => ((s.place = cleanPlace(p)), (s.losses = 0), launch(s))],
     fight: [(s) => (s.fight ? "" : placeWhy(s, s.place)), (s) => (s.fight ? ((s.fight = null), s.place.kind === "cave" && (s.place.step = 0)) : launch(s))],
     technique: [(s) => (sheet(s).bare ? "Il te faut une arme." : !s.fight || s.fight.resting || s.fight.wait > 0 ? "Aucun ennemi." : ready(s) ? "" : `Technique chargée à ${Math.floor(s.tech / 10)} %.`), (s) => {
@@ -3298,7 +3412,7 @@ globalThis.VeilleursClaude = (() => {
       const a = actionOf(id);
       if (!a) return "Recette inconnue.";
       if (PIECES[id]?.legend && s.gear[id]) return "Déjà à toi.";
-      return skillWhy(s, a.skill) || (lvl(s, a.skill) < a.need ? `${skills[a.skill].name} niveau ${a.need} requis.` : s.craft?.id === id || (s.notebook && Object.entries(a.cost).every(([k, n]) => have(s, k) >= n || reach(s, k))) ? "" : lacking(s, a.cost));
+      return skillWhy(s, a.skill) || (lvl(s, a.skill) < a.need ? `${skills[a.skill].name} niveau ${a.need} requis.` : s.craft?.id === id ? "" : (s.notebook && Object.entries(a.cost).every(([k, n]) => have(s, k) >= n || reach(s, k)) ? "" : lacking(s, a.cost)) || (roomFor(s, a) ? "" : FULL));
     }, (s, id) => {
       if (s.craft?.id === id) return;
       stopCraft(s);
@@ -3386,17 +3500,19 @@ globalThis.VeilleursClaude = (() => {
     if (long) out.report = report(s, before, spent, seconds > cap);
     return out;
   }
-  const snapshot = (s) => ({ gold: s.gold, total: s.total, falls: s.falls, bag: { ...s.bag }, xp: { ...s.xp }, heroes: { ...s.heroes }, gear: Object.fromEntries(Object.entries(s.gear).map(([k, g]) => [k, g.n])), craft: s.craft?.id, contracts: s.contracts, elites: s.elites, treasures: Object.keys(s.treasures) });
+  const snapshot = (s) => ({ gold: s.gold, total: s.total, falls: s.falls, bag: { ...s.bag }, xp: { ...s.xp }, heroes: { ...s.heroes }, gear: Object.fromEntries(Object.entries(s.gear).map(([k, g]) => [k, g.n])), craft: s.craft?.id, contracts: s.contracts, elites: s.elites, treasures: Object.keys(s.treasures), spilled: { ...s.spilled }, feats: Object.keys(s.feats) });
   function report(s, b, seconds, capped) {
     const diff = (now, old) => Object.fromEntries([...new Set([...Object.keys(now), ...Object.keys(old)])].map((k) => [k, (now[k] ?? 0) - (old[k] ?? 0)]).filter(([, n]) => n));
+    const lost = { n: s.spilled.n - b.spilled.n, gold: s.spilled.gold - b.spilled.gold };
     return {
+      spilled: lost, feats: D.feats.filter((x) => s.feats[x.id] && !b.feats.includes(x.id)).map((x) => ({ id: x.id, name: x.name, icon: x.icon })),
       seconds: Math.floor(seconds), capped, kills: s.total - b.total, falls: s.falls - b.falls, gold: s.gold - b.gold, contracts: s.contracts - b.contracts,
       items: Object.entries(diff(s.bag, b.bag)).map(([id, n]) => ({ id, name: nameOf(id), icon: id, n })),
       skills: Object.entries(diff(s.xp, b.xp)).map(([id, xp]) => ({ id, name: skills[id].name, xp, from: levelOf(b.xp[id] ?? 0), to: lvl(s, id) })),
       gear: Object.entries(diff(Object.fromEntries(Object.entries(s.gear).map(([k, g]) => [k, g.n])), b.gear)).filter(([, n]) => n > 0).map(([id, n]) => ({ id, name: PIECES[id].name, icon: PIECES[id].icon, n, first: !b.gear[id] })),
       heroes: Object.entries(diff(s.heroes, b.heroes)).map(([id]) => ({ id, name: heroes[id].name, stars: s.heroes[id] })),
       elites: s.elites - b.elites, treasures: Object.keys(s.treasures).filter((k) => !b.treasures.includes(k)).map((k) => ({ id: k, icon: "t-" + k, name: D.treasures[k].name })),
-      craftStopped: b.craft && !s.craft ? `${nameOf2(b.craft)} : plus de matériaux.` : "",
+      craftStopped: [b.craft && !s.craft && `${nameOf2(b.craft)} : plus de matériaux.`, lost.n && `Sac plein : ${plural(lost.n, "objet vendu ou fondu", "objets vendus ou fondus")}, +${nb(lost.gold)} or.`].filter(Boolean).join(" "),
     };
   }
   const nameOf2 = (id) => PIECES[id]?.name ?? nameOf(id);
@@ -3514,7 +3630,7 @@ globalThis.VeilleursClaude = (() => {
         team: s.team.map((id) => ({ id, name: heroes[id].name, stars: starsOf(s, id), passive: fill(heroes[id].passive, starsOf(s, id)) })),
       },
       craft: a ? { id: a.id, icon: a.gear ? PIECES[a.id].icon : a.id, name: nameOf2(a.id), skill: a.skill, skillName: skills[a.skill].name, part: 1 - s.craft.left / s.craft.total, seconds: s.craft.total / 1000, have: a.gear ? s.gear[a.id]?.n ?? 0 : have(s, a.id), for: s.errands.length ? { id: s.errands[0].back, name: nameOf2(s.errands[0].back), icon: PIECES[s.errands[0].back]?.icon ?? s.errands[0].back } : null, bar: xpBar(s, a.skill), stop: button(s, "stopCraft") } : null,
-      goal: goalView(s), quests: questsView(s), badges: { heros: best || (!!emptySocket(s) && !!bestGem(s)), commandes: s.orders.some((o) => have(s, o.id) >= o.n), metiers: !s.craft, compagnons: have(s, "scroll") > 0, combat: !f, objectif: !!D.goals[s.goal] && !goalWhy(s) }, log: s.log.slice(0, 1)[0] ?? "",
+      goal: goalView(s), quests: questsView(s), bag: { used: usedOf(s), of: placesOf(s), full: freeOf(s) <= 0 }, badges: { sac: freeOf(s) <= 0, heros: best || (!!emptySocket(s) && !!bestGem(s)), commandes: s.orders.some((o) => have(s, o.id) >= o.n), metiers: !s.craft, compagnons: have(s, "scroll") > 0, combat: !f, objectif: !!D.goals[s.goal] && !goalWhy(s) }, log: s.log.slice(0, 1)[0] ?? "",
     };
   }
   const nextRank = (s, key, boss) => D.bestiary[boss ? "boss" : "foe"].find((n) => (s.kills[key] ?? 0) < n) ?? null;
@@ -3529,7 +3645,7 @@ globalThis.VeilleursClaude = (() => {
       slots: slots.map((x, i) => ({ id: i, key: x.key, name: x.name, ...slotAdvice(s, i), piece: s.outfits[s.cls][i] && pieceView(s, s.outfits[s.cls][i]), choices: Object.keys(s.gear).filter((id) => PIECES[id].slot === i && s.gear[id].n > 0 && (PIECES[id].cls === null || PIECES[id].cls === s.cls)).sort((a, b) => score(s, b) - score(s, a)) })),
       sets: setView(s), factions: D.factions.map((x, i) => ({ id: i, name: x.name, icon: x.icon, text: x.text, on: s.faction === i || s.team.some((id) => heroes[id].faction === i) })), best: button(s, "best"),
     }),
-    piece: (s, id) => (isGear(s, id) ? { ...pieceView(s, id), compare: tryOn(s, id), set: PIECES[id].family && setText(PIECES[id].family), sockets: socketView(s, id), equip: button(s, "equip", id), unequip: button(s, "unequip", PIECES[id].slot), rankUp: s.gear[id].r >= PIECES[id].maxRank ? null : { cost: priced(s, rankCost(s, id)), stats: describe(pieceStats(id, s.gear[id].r + 1)), button: button(s, "rank", id) }, melt: button(s, "melt", id) } : null),
+    piece: (s, id) => (isGear(s, id) ? { ...pieceView(s, id), compare: tryOn(s, id), set: PIECES[id].family && setText(PIECES[id].family), sockets: socketView(s, id), equip: button(s, "equip", id), unequip: button(s, "unequip", PIECES[id].slot), rankUp: s.gear[id].r >= PIECES[id].maxRank ? null : { cost: priced(s, rankCost(s, id)), stats: describe(pieceStats(id, s.gear[id].r + 1)), button: button(s, "rank", id) }, melt: meltView(s, id) } : null),
     metiers: (s) => Object.keys(skills).filter((k) => skills[k].kind !== "combat").map((k) => ({ ...xpBar(s, k), kind: skills[k].kind, text: `${skills[k].text} Tous les 10 niveaux\u00a0: ${describe(skills[k].perk)[0]}.`, treasure: { name: s.treasures[k] ? D.treasures[k].name : "???", found: !!s.treasures[k], text: s.treasures[k] ? describe(D.treasures[k].mods).join(", ") : "Un trésor se cache dans ce métier.", lore: s.treasures[k] ? D.treasures[k].lore : "" }, open: openSkill(s, k), why: skillWhy(s, k), tool: { name: skills[k].tool, rank: s.tools[k], speed: D.toolSpeed * s.tools[k] }, active: !!s.craft && actionOf(s.craft.id).skill === k, helpers: crew(s).filter((id) => heroes[id].talent.mod.endsWith("_" + k)).map((id) => ({ id, ...fill(heroes[id].talent, starsOf(s, id)) })) })),
     metier: (s, k) => {
       if (!CRAFTS.includes(k)) return null;
@@ -3540,17 +3656,45 @@ globalThis.VeilleursClaude = (() => {
       if (legends.length) sets.push({ id: "legende", name: "Légendaires", lore: "Un seul exemplaire de chaque, forgé avec des éclats primordiaux.", bonuses: [], two: "Trois châsses, et un effet qu’aucune autre pièce ne donne.", four: "", cls: null, clsName: "Rang IV", tier: 4, hunt: { icon: "eclat", name: nameOf("eclat"), foes: ["Élites et gardiens dès le niveau " + D.shards.level, "Arène"] }, pieces: legends });
       return { ...pages.metiers(s).find((x) => x.id === k), tabs: [{ forge: "Lingots", sew: "Cuirs et étoffes", jewel: "Gemmes" }[k] ?? "Recettes", "Équipement"], actions: made, sets };
     },
-    sac: (s) => ({ items: Object.keys(items).filter((id) => have(s, id)).map((id) => ({ id, icon: id, name: items[id][0], kind: D.kinds[items[id][1]], n: have(s, id), price: items[id][2], gem: isGem(id) ? describe(gemMods(id)).join(", ") : "", heal: D.heals[id] ?? 0, effect: D.potions[id] ? describe(D.potions[id]).join(", ") : isGem(id) ? "À sertir : " + describe(gemMods(id)).join(", ") : "", usedFor: Object.values(byId).filter((a) => a.cost[id] && !skillWhy(s, a.skill)).slice(0, 4).map((a) => nameOf2(a.id)) })), gear: Object.keys(s.gear).filter((id) => s.gear[id].n > 0).map((id) => pieceView(s, id)).sort((a, b) => b.tier - a.tier || a.slot - b.slot), total: Object.keys(PIECES).length }),
+    sac: (s) => ({ items: Object.keys(items).filter((id) => have(s, id)).map((id) => ({ id, icon: id, name: items[id][0], kind: D.kinds[items[id][1]], n: have(s, id), price: items[id][2], gem: isGem(id) ? describe(gemMods(id)).join(", ") : "", heal: D.heals[id] ?? 0, effect: D.potions[id] ? describe(D.potions[id]).join(", ") : isGem(id) ? "À sertir : " + describe(gemMods(id)).join(", ") : "", usedFor: Object.values(byId).filter((a) => a.cost[id] && !skillWhy(s, a.skill)).slice(0, 4).map((a) => nameOf2(a.id)) })), gear: Object.keys(s.gear).filter((id) => s.gear[id].n > 0).map((id) => pieceView(s, id)).sort((a, b) => b.tier - a.tier || a.slot - b.slot), total: Object.keys(PIECES).length, places: placesView(s), ...cellsView(s) }),
     provisions: (s) => ({ hp: s.hp, maxHp: sheet(s).hp, thresholds: [20, 40, 60].map((n) => ({ value: n, active: s.threshold === n, button: button(s, "threshold", n) })), meals: Object.keys(D.heals).map((id) => ({ id, icon: id, name: nameOf(id), n: have(s, id), heal: Math.round(D.heals[id] * (1 + sum(sheet(s), "heal") / 100)), chosen: s.meal === id, button: button(s, "meal", s.meal === id ? null : id) })), eat: button(s, "eat"), buy: [button(s, "buy", "ration"), button(s, "buy", "ration10")], autobuy: { on: s.shop, ...button(s, "autobuy") }, text: "Sous le seuil, ton aventurier mange seul : le plat choisi, sinon le meilleur, sinon une ration achetée 5 or si l’achat automatique est actif.", potions: Object.keys(D.potions).map((id) => { const k = drinkSlot(id), on = s[k].left > 0 && s[k].id === id, repeat = s[NEXT[k]] === id; return { id, icon: id, name: nameOf(id), kind: k, n: have(s, id), text: describe(D.potions[id]).join(", "), active: on, left: on ? s[k].left : 0, repeat, button: button(s, "potion", repeat ? (k === "feast" ? k : null) : id) }; }) }),
     // list : équipe, puis recrutés du plus rare au plus commun, puis à recruter, et l'aventurier en dernier. count ne compte que les compagnons.
     compagnons: (s) => ({ team: s.team.map((id) => heroView(s, id)), list: Object.keys(heroes).map((id) => heroView(s, id)).sort((a, b) => a.avatar - b.avatar || b.active - a.active || b.owned - a.owned || (a.owned ? b.rarity - a.rarity || b.stars - a.stars : a.rarity - b.rarity)), count: countView(s), scrolls: have(s, "scroll"), summon: button(s, "summon"), summonMany: have(s, "scroll") > 1 ? { n: Math.min(D.summon.batch, have(s, "scroll")), ...button(s, "summon", Math.min(D.summon.batch, have(s, "scroll"))) } : null, odds: D.summon.odds.map((n, i) => ({ rarity: i + 1, name: D.rarities[i], percent: n })), pity: D.summon.pity - s.pity, first: !s.calls, target: heroView(s, s.target), factions: pages.heros(s).factions }),
     mondes: (s) => worlds.map((w, i) => { const why = placeWhy(s, { kind: "world", w: i, i: 0 }); return { id: i, name: w.name, line: s.bosses[i] ? w.after : w.line, land: i, level: w.level, open: !why, why, beaten: s.bosses[i] > 0, kills: s.worldKills[i], targets: why ? [] : [...w.foes, w.boss.key].map((_, j) => targetView(s, { kind: "world", w: i, i: j })) }; }),
     donjons: (s) => Object.entries(caves).map(([key, c]) => { const why = placeWhy(s, { kind: "cave", key, depth: 1 }); return { id: key, name: c.name, land: c.land, rule: c.rule, reward: c.reward, open: !why, why, depth: s.caves[key], target: why ? null : targetView(s, { kind: "cave", key, depth: s.caves[key] }), previous: why || s.caves[key] < 2 ? null : targetView(s, { kind: "cave", key, depth: s.caves[key] - 1 }), sets: key === "relics" && !why ? caveSets.map((id) => ({ id, name: families[id].name, clsName: classes[families[id].cls].name, tier: families[id].tier, owned: slots.filter((x) => s.gear[id + "-" + x.key]).length, chosen: s.relicSet === id, button: button(s, "relicSet", id) })) : [] }; }),
     contrats: (s) => ({ open: won(s) >= D.contracts.open, done: s.contracts, contract: s.contract && { kind: s.contract.kind ?? "foe", foe: s.contract.foe, icon: "m-" + s.contract.foe, name: s.contract.kind === "elite" ? "Ennemis d’élite" : s.contract.kind === "boss" ? worlds[s.contract.w].boss.name : foes[s.contract.foe].name, world: worlds[s.contract.w].name, n: s.contract.total - s.contract.left, of: s.contract.total, gold: contractGold(s.contract), shards: contractShards(s.contract), scroll: (s.contracts + 1) % D.contracts.scroll === 0, go: button(s, "go", { kind: "world", w: s.contract.w, i: s.contract.kind === "boss" ? worlds[s.contract.w].foes.length : worlds[s.contract.w].foes.indexOf(s.contract.foe) }) }, change: button(s, "contract"), changeCost: s.contract ? 100 : 0, target: heroView(s, s.target) }),
-    boutique: (s) => ({ gold: s.gold, items: Object.entries(goods).map(([id, g]) => { const k = id.startsWith("tool-") && id.slice(5), next = k && D.tools[s.tools[k]]; return { id, icon: k ? "tool-" + k : id === "ration10" ? "ration" : id, name: k ? `${skills[k].tool} ${(next ?? D.tools.at(-1)).name}` : { ration: "Ration", ration10: "10 rations", scroll: "Parchemin d’invocation", notebook: "Carnet d’atelier", caravan: "Caravane" }[id], text: k ? `${skills[k].name} : ${D.toolSpeed} % de temps en moins. Rang ${s.tools[k]} / ${D.tools.length}.` : { ration: "Rend 30 PV.", ration10: "Rendent 30 PV chacune.", scroll: `Le prix monte de ${Math.round(D.summon.grow * 100 - 100)} % à chaque achat.`, notebook: "Quand un matériau manque, ton aventurier va le chercher seul, puis reprend son ouvrage.", caravan: `Absences comptées jusqu’à ${D.rest.caravan} h au lieu de ${D.rest.hours}.` }[id], cost: k && !next ? [] : priced(s, g.cost(s)), button: button(s, "buy", id) }; }) }),
+    boutique: (s) => ({ gold: s.gold, items: Object.entries(goods).map(([id, g]) => { const k = id.startsWith("tool-") && id.slice(5), next = k && D.tools[s.tools[k]]; return { id, icon: k ? "tool-" + k : { ration10: "ration", sac: "ui-sac" }[id] ?? id, name: k ? `${skills[k].tool} ${(next ?? D.tools.at(-1)).name}` : { sac: nextPack(s).name, ration: "Ration", ration10: "10 rations", scroll: "Parchemin d’invocation", notebook: "Carnet d’atelier", caravan: "Caravane" }[id], text: k ? `${skills[k].name} : ${D.toolSpeed} % de temps en moins. Rang ${s.tools[k]} / ${D.tools.length}.` : { sac: `${s.pack < D.pack.ranks.length ? `+${nextPack(s).add} places dans le sac.` : "Le plus grand sac."} ${usedOf(s)} / ${placesOf(s)} occupées.`, ration: "Rend 30 PV.", ration10: "Rendent 30 PV chacune.", scroll: `Le prix monte de ${Math.round(D.summon.grow * 100 - 100)} % à chaque achat.`, notebook: "Quand un matériau manque, ton aventurier va le chercher seul, puis reprend son ouvrage.", caravan: `Absences comptées jusqu’à ${D.rest.caravan} h au lieu de ${D.rest.hours}.` }[id], cost: (k && !next) || (id === "sac" && s.pack >= D.pack.ranks.length) ? [] : priced(s, g.cost(s)), button: button(s, "buy", id) }; }) }),
     objectifs: (s) => ({ current: goalView(s), done: s.goal, count: D.goals.length, next: D.goals.slice(s.goal + 1, s.goal + 4).map((g) => g.text) }),
-    journal: (s) => ({ log: s.log, total: s.total, falls: s.falls, level: heroLevel(s), hours: s.caravan ? D.rest.caravan : D.rest.hours, bestiary: Object.keys(foes).map((k) => ({ id: k, icon: "m-" + k, name: s.kills[k] ? foes[k].name : "???", kills: s.kills[k] ?? 0, cls: foes[k].cls, text: [foes[k].text, rankText(s, k)].filter(Boolean).join(" "), rank: rankOf(s, k), next: nextRank(s, k), drop: nameOf(foes[k].mat) })), guardians: [...worlds, ...Object.values(caves).filter((c) => c.boss.key)].map((w) => ({ id: w.boss.key, icon: "m-" + w.boss.key, name: s.kills[w.boss.key] ? w.boss.name : "???", kills: s.kills[w.boss.key] ?? 0, text: rankText(s, w.boss.key, true), rank: rankOf(s, w.boss.key, true), next: nextRank(s, w.boss.key, true) })), gear: Object.keys(s.gear).length, gearTotal: Object.keys(PIECES).length }),
+    journal: (s) => ({ log: s.log, total: s.total, falls: s.falls, level: heroLevel(s), hours: s.caravan ? D.rest.caravan : D.rest.hours, bestiary: Object.keys(foes).map((k) => ({ id: k, icon: "m-" + k, name: s.kills[k] ? foes[k].name : "???", kills: s.kills[k] ?? 0, cls: foes[k].cls, text: [foes[k].text, rankText(s, k)].filter(Boolean).join(" "), rank: rankOf(s, k), next: nextRank(s, k), drop: nameOf(foes[k].mat) })), guardians: [...worlds, ...Object.values(caves).filter((c) => c.boss.key)].map((w) => ({ id: w.boss.key, icon: "m-" + w.boss.key, name: s.kills[w.boss.key] ? w.boss.name : "???", kills: s.kills[w.boss.key] ?? 0, text: rankText(s, w.boss.key, true), rank: rankOf(s, w.boss.key, true), next: nextRank(s, w.boss.key, true) })), gear: Object.keys(PIECES).filter((id) => known(s, id)).length, gearTotal: Object.keys(PIECES).length }),
   };
+  const buyPack = (s) => (s.pack >= D.pack.ranks.length ? null : { name: nextPack(s).name, add: nextPack(s).add, cost: priced(s, goods.sac.cost(s)), button: button(s, "buy", "sac") });
+  function placesView(s) {
+    const feats = D.feats.filter((x) => s.feats[x.id] && x.places);
+    return { used: usedOf(s), of: placesOf(s), free: Math.max(0, freeOf(s)), full: freeOf(s) <= 0, name: s.pack ? D.pack.ranks[s.pack - 1].name : "Musette", rank: s.pack, maxRank: D.pack.ranks.length, next: buyPack(s), from: [{ name: "Musette de départ", n: D.pack.start }, { name: plural(won(s), "gardien battu", "gardiens battus"), n: D.pack.guardian * won(s) }, { name: "Agrandissements", n: D.pack.ranks.slice(0, s.pack).reduce((n, x) => n + x.add, 0) }, { name: "Succès de collection", n: feats.reduce((n, x) => n + x.places, 0) }].filter((x) => x.n), text: "Une place par objet différent, sans limite de quantité. Ce que tu portes ne prend pas de place. Sac plein, le butin en trop est vendu ou fondu." };
+  }
+  // Ce que rapporte une place vidée, dit au joueur.
+  function clearView(s, id) {
+    const why = clearWhy(s, id), g = s.gear[id];
+    if (!g) return { act: "clear", arg: [id], why, label: "Vendre tout", gain: `+${nb(have(s, id) * items[id][2])} or`, warn: "" };
+    const keep = wornSet(s).has(id), [bar, n] = scrap(id, Math.max(0, g.n - (keep ? 1 : 0)), keep ? 0 : g.r);
+    return { act: "clear", arg: [id], why, label: keep ? "Fondre le double" : "Fondre", gain: `+${nb(n)} ${nameOf(bar)}`, warn: !keep && g.r ? `Rang ${g.r} perdu` : "" };
+  }
+  // La fiche d'une pièce : fond les doubles, sinon la pièce elle-même. label : ce que le bouton doit dire.
+  function meltView(s, id) {
+    if (s.gear[id].n > 1) return { ...button(s, "melt", id), label: s.gear[id].n > 2 ? "Fondre les doubles" : "Fondre le double" };
+    const x = clearView(s, id);
+    return { ...x, label: [x.label + " cette pièce", !x.why && x.gain, !x.why && x.warn].filter(Boolean).join(" · ") };
+  }
+  const GROUPS = [["gear", "Équipement", []], ["mats", "Matériaux", ["minerai", "bois", "plante", "lingot", "matiere", "depouille"]], ["food", "Provisions", ["poisson", "plat", "festin", "potion"]], ["gems", "Gemmes et rares", ["gemme", "precieux"]]];
+  // Le contenu du sac, une case par place, dans l'ordre d'affichage.
+  function cellsView(s) {
+    const best = advice(s), on = wornSet(s);
+    const cells = [
+      ...Object.keys(s.gear).filter((id) => packed(s, id, on)).sort((a, b) => PIECES[b].quality - PIECES[a].quality || PIECES[b].tier - PIECES[a].tier || PIECES[a].slot - PIECES[b].slot).map((id) => { const p = PIECES[id]; return { id, kind: "piece", group: "gear", icon: p.icon, name: p.name, n: s.gear[id].n - (on.has(id) ? 1 : 0), rarity: p.quality + 1, rank: s.gear[id].r, slot: p.slot, better: best[p.slot] === id && !on.has(id), clear: clearView(s, id) }; }),
+      ...GROUPS.slice(1).flatMap(([group, , kinds]) => kinds.flatMap((kind) => Object.keys(items).filter((id) => items[id][1] === kind && have(s, id)).map((id) => ({ id, kind: "objet", group, icon: id, name: items[id][0], n: have(s, id), rarity: 0, rank: 0, slot: null, better: false, clear: clearView(s, id) })))),
+    ];
+    return { cells, groups: [["all", "Tout"], ...GROUPS].map(([id, name]) => ({ id, name, n: id === "all" ? cells.length : cells.filter((x) => x.group === id).length })) };
+  }
   function socketView(s, id) {
     const g = s.gear[id]?.g ?? [], stock = Object.keys(D.gems).flatMap((k) => [3, 2, 1].map((n) => k + n)).filter((x) => have(s, x));
     return Array.from({ length: socketsOf(id) }, (_, at) => ({ at, gem: g[at] ? { id: g[at], icon: g[at], name: nameOf(g[at]), text: describe(gemMods(g[at])).join(", ") } : null, remove: g[at] ? button(s, "unsocket", { piece: id, at }) : null, choices: stock.map((gem) => ({ id: gem, icon: gem, name: nameOf(gem), n: have(s, gem), text: describe(gemMods(gem)).join(", "), button: button(s, "socket", { piece: id, at, gem }) })) }));
@@ -3629,8 +3773,11 @@ globalThis.VeilleursClaude = (() => {
     commandes: (s) => ({ open: won(s) >= D.orders.open, why: won(s) >= D.orders.open ? "" : `S’ouvre après : ${worlds[D.orders.open - 1].boss.name}.`, done: s.delivered, nextScroll: D.orders.scroll - (s.delivered % D.orders.scroll), changeCost: D.orders.change, list: s.orders.map((o, i) => ({ id: o.id, icon: o.id, name: nameOf(o.id), have: have(s, o.id), n: o.n, gold: o.gold, xp: o.xp, skill: byId[o.id].skill, skillName: skills[byId[o.id].skill].name, ready: have(s, o.id) >= o.n, deliver: button(s, "deliver", i), change: button(s, "newOrder", i), craft: button(s, "craft", o.id) })) }),
     chroniques: (s) => ({ list: D.chapters.map((x, i) => { const open = !i || (i <= worlds.length ? s.bosses[i - 1] > 0 : s.arena > 0); return { id: i, land: i ? (worlds[i - 1] ? i - 1 : caves.arena.land) : 0, title: open ? x.title : "???", text: open ? x.text : i <= worlds.length ? `Bats : ${worlds[i - 1].boss.name}.` : "Remporte l’Arène.", open }; }) }),
     collection: (s) => ({
-      bonus: showcase(s).length, text: "Chaque ensemble complet donne +1 % d’attaque, de défense et de PV, même au fond du sac.",
-      sets: Object.keys(families).map((id) => { const f = families[id], list = slots.map((x) => id + "-" + x.key).filter((x) => PIECES[x]); return { id, ...setText(id), clsName: f.cls === null ? "Toutes classes" : classes[f.cls].name, tier: f.tier, owned: list.filter((x) => s.gear[x]).length, of: list.length, done: ownsSet(s, id), pieces: list.map((x) => ({ id: x, icon: x, name: PIECES[x].name, owned: !!s.gear[x] })) }; }),
+      found: everything.filter((id) => known(s, id)).length, of: everything.length,
+      feats: D.feats.map((x) => { const [n, of] = featValue(s, x.test); return { id: x.id, name: x.name, icon: x.icon, text: x.text, n: Math.min(n, of), of, done: !!s.feats[x.id], places: x.places, prize: Object.entries(x.prize).map(([id, k]) => ({ id, icon: id, name: nameOf(id), n: k })) }; }),
+      shelves: Object.entries(D.kinds).map(([kind, name]) => { const list = Object.keys(items).filter((id) => items[id][1] === kind).map((id) => ({ id, icon: id, name: items[id][0], found: known(s, id) })); return { id: kind, name, found: list.filter((x) => x.found).length, of: list.length, items: list }; }),
+      bonus: showcase(s).length, text: "Chaque ensemble complet donne +1 % d’attaque, de défense et de PV, pour toujours, même si tu vends les pièces.",
+      sets: Object.keys(families).map((id) => { const f = families[id], list = slots.map((x) => id + "-" + x.key).filter((x) => PIECES[x]); return { id, ...setText(id), clsName: f.cls === null ? "Toutes classes" : classes[f.cls].name, tier: f.tier, owned: list.filter((x) => known(s, x)).length, of: list.length, done: ownsSet(s, id), pieces: list.map((x) => ({ id: x, icon: x, name: PIECES[x].name, found: known(s, x), owned: !!s.gear[x] })) }; }),
       relics: Object.keys(uniques).map((k) => { const p = PIECES["relique-" + k], has = !!s.gear[p.id]; return { id: p.id, icon: p.icon, name: p.name, slot: slots[p.slot].name, tier: p.tier, owned: has, text: p.text, lore: has ? p.lore : "", from: relicFrom(k), tries: s.relicPity[k] ?? 0 }; }),
       legends: Object.keys(D.legends).map((k) => { const p = PIECES["legende-" + k]; return { id: p.id, icon: p.icon, name: p.name, slot: slots[p.slot].name, clsName: p.cls === null ? "Toutes classes" : classes[p.cls].name, owned: !!s.gear[p.id], text: p.text, lore: p.lore, skill: byId[p.id].skill }; }),
       treasures: pages.metiers(s).map((x) => ({ id: x.id, skill: x.name, ...x.treasure })), elites: s.elites,
@@ -4279,7 +4426,7 @@ globalThis.VeilleursClaude = (() => {
       "</div></div>" +
       options +
       btn(x.best, "Équiper le meilleur", "wide silk") +
-      link("collection", "Collection", undefined, "wide");
+      link("sac", img("ui-sac") + "Sac · " + ratio(x.bag.places.used, x.bag.places.of) + " places", undefined, "wide");
     const choices = (a, key) =>
       list(a, (y) =>
         itemLine(
@@ -4339,7 +4486,7 @@ globalThis.VeilleursClaude = (() => {
             h("Rang suivant") + u.stats.map(esc).join(" · ") + cost(u.cost) + btn(u.button, "Renforcer", "wide"),
           )
         : "") +
-      btn(x.melt, "Fondre un double", "wide")
+      btn(x.melt, esc(x.melt.label), "wide")
     );
   }
   const stars = (x) => '<span class="stars">' + "★".repeat(x) + "☆".repeat(D.stars.max - x) + "</span>";
@@ -4589,9 +4736,9 @@ globalThis.VeilleursClaude = (() => {
       bagNav() +
       panes(
         "Objets",
-        "" + (items || card("Sac vide")),
+        card(row(h(ratio(x.places.used, x.places.of) + " places") + (x.places.next ? link("boutique", "Agrandir") : "")) + small(esc(x.places.text))) + (items || card("Sac vide")),
         "Équipement",
-        h(ratio(x.gear.length, x.total)) +
+        h(ratio(x.places.used, x.places.of) + " places") +
           list(x.gear, (y) =>
             link(
               "piece",
@@ -5646,7 +5793,7 @@ globalThis.VeilleursClaude = (() => {
     if (p === "combat") return {};
     if (p === "creation" || p === "profil") return { ...V.page(s, "heros"), ...V.page(s, "creation"), faction: s.faction };
     const d = V.page(s, p, a);
-    if (p === "heros") d.gear = V.page(s, "sac").gear;
+    if (p === "heros") d.bag = V.page(s, "sac"), d.gear = d.bag.gear; // L'inventaire sous la tenue.
     if (p === "provisions") d.goods = V.page(s, "boutique").items;
     if (p === "sac") for (const x of d.items) x.reasons = Object.fromEntries([1, 10, x.n].map((n) => [n, V.can(s, "sell", { id: x.id, n })]));
     return d;
@@ -5667,7 +5814,7 @@ globalThis.VeilleursClaude = (() => {
   function refresh() {
     if (["profil", "creation", "report"].includes(page)) return;
     const d = data(page, key), next = document.createElement("template");
-    if (!d) return go("combat");
+    if (!d) return go(page === "piece" ? "sac" : "combat"); // La pièce ouverte vient d'être fondue.
     next.innerHTML = H.render(page, d, V.view(s));
     morph(app.querySelector("main"), next.content.querySelector("main"));
   }
