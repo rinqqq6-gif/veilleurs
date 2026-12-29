@@ -2,15 +2,23 @@
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="robots" content="noindex">
-<title>Veilleurs · Essais 3D</title>
+<title>Veilleurs 3D</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Veilleurs 3D">
+<meta name="theme-color" content="#0b0710"><link rel="apple-touch-icon" href="icone-180.png"><link rel="icon" href="icone-180.png"><link rel="manifest" href="app.webmanifest">
 <style>
-html,body{margin:0;height:100%;background:#0b0710;overflow:hidden;touch-action:none}
+html,body{margin:0;height:100%;background:#0b0710;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #jeu{position:fixed;inset:0;margin:auto;width:100%;height:100%;max-width:calc(100dvh*.6);display:block;outline:0}
 #attente{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;box-sizing:border-box;text-align:center;color:#ffe3a1;background:#0b0710;font:600 18px system-ui,sans-serif}
 #attente i{display:block;width:min(260px,70vw);height:8px;border:1px solid #d9b066;border-radius:5px;overflow:hidden}
 #attente b{display:block;height:100%;width:0;background:#f0922e}
+#installer{position:fixed;left:12px;right:12px;top:calc(84px + env(safe-area-inset-top));margin:auto;max-width:380px;display:none;gap:12px;align-items:center;padding:12px 14px;box-sizing:border-box;border:1px solid #d9b066;border-radius:12px;background:#17101fee;color:#ffe9c4;font:500 15px/1.35 system-ui,sans-serif}
+#installer button{flex:none;min-width:44px;min-height:44px;border:0;border-radius:8px;background:#f0922e;color:#1d0f05;font:700 15px system-ui,sans-serif}
+#marges{position:fixed;visibility:hidden;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+@media (display-mode:standalone),(display-mode:fullscreen){html,body,#jeu{height:100vh}} /* iPhone, ouvert depuis l'écran d'accueil : 100 % oublie la barre du haut */
 </style></head><body>
 <canvas id="jeu" tabindex="-1"></canvas>
+<div id="marges"></div><div id="installer"><span id="mode"></span><button type="button">OK</button></div>
 <div id="attente" role="status"><span id="texte">Chargement du combat…</span><i><b id="barre"></b></i></div>
 <script>WebAssembly.promising=undefined; // sinon Unity plante au premier doigt posé (SuspendError, Chrome Android)</script>
 <script>
@@ -22,11 +30,19 @@ html,body{margin:0;height:100%;background:#0b0710;overflow:hidden;touch-action:n
 <script src="Build/Web.loader.js"></script>
 <script>
 const E=id=>document.getElementById(id);
+// encoche et barre du bas de l'iPhone : le jeu écarte ses textes d'autant
+const marges=()=>{if(!window.jeu)return;const s=getComputedStyle(E('marges')),h=E('jeu').clientHeight||1;jeu.SendMessage('Essai','Marges',[parseFloat(s.paddingTop)/h||0,parseFloat(s.paddingBottom)/h||0].join(';'))};
+addEventListener('resize',()=>setTimeout(marges,400));
+// mode d'emploi pour l'installer, une seule fois, seulement dans le navigateur d'un téléphone
+const proposer=()=>{const ios=/iPhone|iPad|iPod/.test(navigator.userAgent),android=/Android/.test(navigator.userAgent),installe=navigator.standalone||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches;let vu;try{vu=localStorage.getItem('veilleurs3d-installer')}catch{}
+ if(installe||vu||!(ios||android))return;E('mode').textContent=ios?'Pour jouer en plein écran comme une app : touche Partager, puis « Sur l’écran d’accueil ».':'Pour jouer en plein écran comme une app : menu ⋮, puis « Ajouter à l’écran d’accueil ».';
+ E('installer').style.display='flex';E('installer').querySelector('button').onclick=()=>{E('installer').style.display='none';try{localStorage.setItem('veilleurs3d-installer','1')}catch{}}};
 const rate=m=>{E('attente').style.display='flex';E('texte').textContent=m;};
 createUnityInstance(E('jeu'),{
  dataUrl:'Build/Web.data.unityweb',frameworkUrl:'Build/Web.framework.js.unityweb',codeUrl:'Build/Web.wasm.unityweb',
  companyName:'Veilleurs',productName:'Essais 3D',productVersion:'1',
  devicePixelRatio:Math.min(window.devicePixelRatio||1,2), // au-delà, le téléphone chauffe sans gain visible
  showBanner:(m,t)=>{if(t==='error')rate(m);}
-},p=>E('barre').style.width=100*p+'%').then(j=>{window.jeu=j;E('attente').style.display='none';}).catch(e=>rate('Le jeu ne démarre pas : '+e));
+},p=>E('barre').style.width=100*p+'%').then(j=>{window.jeu=j;E('attente').style.display='none';let n=0;const r=setInterval(()=>{marges();if(++n>9)clearInterval(r)},700);setTimeout(proposer,9000); // le jeu n'écoute qu'après le logo d'Unity, puis on laisse voir l'entrée en scène
+ }).catch(e=>rate('Le jeu ne démarre pas : '+e));
 </script></body></html>
