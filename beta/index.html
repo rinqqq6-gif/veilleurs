@@ -2711,8 +2711,47 @@
   .vh .controls [data-live="travel"] { flex-basis: 54px }
   .vh header:has(.beta-feedback) { gap: 3px; padding-inline: 6px }
 }
-</style></head><body><div id="app"></div>
-<script>globalThis.VeilleursBeta={key:"veilleurs.beta.v1",version:"2f34bb"};</script>
+</style><style id="style3d">#garage{position:fixed;left:-999px;top:0;width:390px;height:420px;overflow:hidden}
+#toile{display:block;width:100%;height:100%;outline:0;opacity:0;transition:opacity .4s}
+[data-trois] #toile{opacity:1}
+.vh .scene3d{position:absolute;inset:0;overflow:hidden}
+.vh .arena>:not(.scene3d){position:relative;z-index:1}
+.vh .arena>.scene3d:after{content:"";position:absolute;inset:0;background:linear-gradient(#030915b0,transparent 24%,transparent 58%,#081321e0 76%);pointer-events:none}
+.vh .charge3d{position:absolute;inset:auto 0 30%;text-align:center;font:600 13px "Segoe UI",system-ui,sans-serif;color:#ffdc92;z-index:2}
+[data-trois] .vh .player,[data-trois][data-ennemi="3d"] .vh .enemy{opacity:0}
+.vh .duel .enemy{width:46%}
+.vh .outfit{position:relative;min-height:290px}
+.vh .arena h1{padding-top:5px}
+.vh .arena .duel{min-height:clamp(140px,20dvh,215px)}
+.vh .outfit>.scene3d{touch-action:pan-y;cursor:grab}
+.vh .outfit>div:not(.scene3d){position:relative;z-index:1}
+
+.vh .outfit>img{pointer-events:none}
+[data-trois] .vh .outfit>img{opacity:0}
+.vh .tenue3d{display:flex;align-items:center;gap:5px;width:calc(100% - 20px);margin:0 10px 3px;padding:1px 6px;min-height:36px;background:#0b1526b0;text-shadow:none}
+.vh .tenue3d span{display:grid;place-items:center;flex:1;height:34px;border:1px solid #6d5a45;border-radius:6px;background:#0b1526;color:#c89960;font-size:18px}
+.vh .tenue3d .r1{border-color:#5aa865}.vh .tenue3d .r2{border-color:#4d8fe0}.vh .tenue3d .r3{border-color:#a866e0}.vh .tenue3d .r4{border-color:#f0a030}
+.vh .tenue3d b{flex:none;font-size:12px;color:#ffdc92}
+.vh .credit3d{display:block;text-align:center;opacity:.7;margin-top:6px}
+/* écran court (Safari avec sa barre) : les emplacements restent autour du héros au lieu de passer dessous */
+@media (max-height:680px){
+.vh[data-screen="heros"] .outfit{height:auto;min-height:236px;grid-template-columns:26% 48% 26%;padding:4px 7px}
+.vh[data-screen="heros"] .outfit>div:not(.scene3d){display:block;grid-column:auto;grid-row:1}
+.vh[data-screen="heros"] .outfit>img{grid-area:1/2/2/3;align-self:center;height:auto}
+.vh[data-screen="heros"] .outfit .slot{margin:3px 0}
+.vh[data-screen="heros"] .outfit~button[data-act="best"]{width:100%;margin:4px 0;font-size:16px}
+}
+[data-trois] .vh .arena .duel .enemy,[data-trois] .vh .arena .duel .player{opacity:0}
+[data-trois] .vh[data-screen="combat"] .arena{background-image:linear-gradient(#030915b0,transparent 24%,transparent 58%,#081321e0 76%),var(--land)}
+.vh .charge3d{inset:48px 0 auto;text-shadow:0 1px 3px #000;font-size:11px;opacity:.85;pointer-events:none}
+.vh:not([data-screen="combat"]) .charge3d{inset:auto 0 8px}
+.vh .vue3d{margin-top:8px}
+.vh .arena [data-live="status"]{display:block;min-height:1lh}
+.vh .float.gain3d{display:flex;align-items:center;gap:3px;color:#ffd977}
+.vh .scene3d .fondu3d{position:absolute;inset:0;background:#05090f;pointer-events:none}
+.vh .arena [data-live="charge"]:not(:empty){margin-block:-4px}
+</style></head><body><div id="app"></div><div id="garage" style="position:fixed;left:-999px;top:0;width:390px;height:420px;overflow:hidden"><canvas id="toile" tabindex="-1"></canvas></div>
+<script>globalThis.VeilleursBeta={key:"veilleurs.beta.v1",version:"a4e602"};</script>
 <script>globalThis.VeilleursImages=new Set([]);</script>
 <script>// Les Veilleurs, règles v2 : tout ce qui se règle est ici. Aucun calcul, aucune page. À charger avant moteur.js.
 globalThis.VeilleursDonnees = (() => {
@@ -3037,8 +3076,9 @@ globalThis.VeilleursDonnees = (() => {
     chance: 4, xp: 3, gold: 5, mats: 3, gear: 8, relic: [1.2, 60], relics: [["premier", 1], ["colossale", 35]], // relics : [relique, niveau de l'élite à partir duquel elle tombe]
     kinds: [["enragé", "enragée", { ms: 0.65, atk: 1.05, hp: 1.6 }], ["colossal", "colossale", { hp: 3, atk: 1.1 }], ["cuirassé", "cuirassée", { hp: 1.6, def: 2.2 }], ["maudit", "maudite", { hp: 1.8, burn: 40 }]],
   };
+  // entry : il entre en scène avant le premier coup. rest : le temps de fêter sa chute (ms).
   // unique : [relique, victoires garanties]. gear, foeGear : % de chances d'équipement, avant l'accélération.
-  const boss = { hp: 6, atk: 1.15, def: 1.15, ms: 2800, every: 4, windup: 2600, heavy: 2.1, broken: 3000, xp: 7, gold: 8, kills: 5, unique: [[5, 10], [2, 25]], gear: 10, foeGear: 0.25 };
+  const boss = { hp: 6, atk: 1.15, def: 1.15, ms: 2800, every: 4, windup: 2600, entry: 1500, rest: 2200, heavy: 2.1, broken: 3000, xp: 7, gold: 8, kills: 5, unique: [[5, 10], [2, 25]], gear: 10, foeGear: 0.25 };
   const shards = { level: 35, elite: 35, boss: 20, gem: 30 }; // gem : % de chances d'une gemme brute sur une élite ou un gardien. Éclats primordiaux : % de chances sur une élite et sur un gardien, à partir de ce niveau
   // Mondes : level du premier ennemi, le suivant a 2 niveaux de plus, le gardien 4.
   const world = (name, line, level, foes, key, bossName, cls, unique, charge) => ({ name, line, level, foes, boss: { key, name: bossName, cls, unique, charge } });
@@ -3422,8 +3462,8 @@ globalThis.VeilleursClaude = (() => {
   }
   function spawn(s) {
     const m = sheet(s), p = s.place, wild = p.kind === "world" && p.i < worlds[p.w].foes.length && s.bosses[0] > 0 && lucky(s, D.elites.chance * (1 + sum(m, "elite") / 100)), foe = makeFoe(s, p, wild ? 1 + Math.floor(random(s) * D.elites.kinds.length) : 0), kept = m.overheal ? s.fight?.shield ?? 0 : 0;
-    s.fight = { foe, me: m.ms, meTotal: m.ms, it: 0, itTotal: 0, count: 0, charging: false, wait: 0, resting: false, pulse: 1000, burn: { d: 0, n: 0 }, hurt: { d: 0, n: 0 }, slow: 0, weak: 0, shield: Math.max(kept, Math.round((m.hp * sum(m, "shield")) / 100)), revived: false, drained: 0, clock: 0, opened: false };
-    plan(s);
+    s.fight = { foe, me: m.ms + (foe.boss ? D.boss.entry : 0), meTotal: m.ms, it: 0, itTotal: 0, count: 0, charging: false, wait: 0, resting: false, pulse: 1000, burn: { d: 0, n: 0 }, hurt: { d: 0, n: 0 }, slow: 0, weak: 0, shield: Math.max(kept, Math.round((m.hp * sum(m, "shield")) / 100)), revived: false, drained: 0, clock: 0, opened: false };
+    plan(s, foe.boss ? D.boss.entry : 0);
     tell("foe", { key: foe.key, boss: foe.boss, elite: foe.elite, name: foe.name });
   }
   // Prochaine attaque ennemie : tous les quatre coups, un gardien charge.
@@ -3644,7 +3684,7 @@ globalThis.VeilleursClaude = (() => {
     for (const k of ["potion", "feast"]) if (s[k].left > 0 && !--s[k].left) refill(s, k);
     if (won(s) >= D.orders.open) while (s.orders.length < D.orders.slots) s.orders.push(newOrder(s));
     if (cave) p.step = foe.boss ? 0 : p.step + 1;
-    f.wait = 600;
+    f.wait = foe.boss ? D.boss.rest : 600;
     f.foe.hp = 0;
     f.charging = false;
   }
@@ -4232,7 +4272,7 @@ globalThis.VeilleursClaude = (() => {
     const lost = Math.max(0, foeDps * time * (1 - sum(m, "lastStand") / 250) - (dps * time * sum(m, "leech")) / 100 * cure - (((time / beat) * charge * m.hp * (sum(m, "techHeal") + t.heal)) / 100) * cure - (m.hp * cure * (sum(m, "killHeal") + sum(m, "regen") * time)) / 100 - (m.hp * sum(m, "shield")) / 100) / (1 + sum(m, "overheal") / 100), worst = Math.round(hurtOne * 1.15 * heavy), share = lost / m.hp;
     // Ce que les repas en sac et l'or peuvent encore rendre.
     const larder = (Object.keys(D.heals).reduce((n, id) => n + D.heals[id] * have(s, id), 0) + (s.shop ? D.heals.ration * Math.floor(s.gold / D.rest.ration) : 0)) * cure;
-    const verdict = worst >= m.hp || share > 2.2 || lost > m.hp * 0.9 + larder ? 3 : share > 1 || lost > m.hp * 0.5 + larder || worst >= (m.hp * s.threshold) / 100 ? 2 : share > 0.3 ? 1 : 0, wild = !foe.boss && place.kind === "world" && s.bosses[0] ? (D.elites.chance * (1 + sum(m, "elite") / 100)) / 100 : 0, cycle = (time + 0.6) * (1 + 1.3 * wild); // Une élite dure un peu plus du double.
+    const verdict = worst >= m.hp || share > 2.2 || lost > m.hp * 0.9 + larder ? 3 : share > 1 || lost > m.hp * 0.5 + larder || worst >= (m.hp * s.threshold) / 100 ? 2 : share > 0.3 ? 1 : 0, wild = !foe.boss && place.kind === "world" && s.bosses[0] ? (D.elites.chance * (1 + sum(m, "elite") / 100)) / 100 : 0, cycle = (time + (foe.boss ? (D.boss.entry + D.boss.rest) / 1000 : 0.6)) * (1 + 1.3 * wild); // Une élite dure un peu plus du double.
     return { exact: time, foe, side, hit: Math.round(hit * 100), damage: [Math.round(one * 0.85), Math.round(one * 1.15)], seconds: Math.round(time * 10) / 10, worst, lost: Math.round(lost), verdict, verdictText: ["Facile", "Tenable", "Difficile", "Trop fort"][verdict], perHour: { kills: Math.round(3600 / cycle), gold: Math.round((3600 / cycle) * foe.gold * (1 + (D.elites.gold - 1) * wild)), xp: Math.round((3600 / cycle) * foe.xp * (1 + (D.elites.xp - 1) * wild) * worth(m.level, foe.level, D.levels.fight) * D.pace.combatXp * (1 + sum(m, "combatXp") / 100)), faded: m.level > foe.level + D.levels.fight, meals: Math.round(((3600 / cycle) * lost) / (D.heals[mealOf(s) ?? "ration"] * cure)) } };
   }
   function pieceView(s, id) {
@@ -4501,6 +4541,7 @@ globalThis.VeilleursClaude = (() => {
         ".webp",
       base,
     );
+  globalThis.VeilleursImg = (...a) => img(...a);
   const img = (k, size = 30, cl = "") =>
     k
       ? '<img loading="lazy" class="' +
@@ -6939,11 +6980,161 @@ globalThis.VeilleursClaude = (() => {
   return { render, live, event, report, where, summon, beta };
 })();
 </script>
+<script>WebAssembly.promising=undefined;{const raf=requestAnimationFrame.bind(window);let pas=1,per=16,avant=0,fait=0;const ec=[];raf(function mesure(t){if(avant)ec.push(t-avant);avant=t;if(ec.length<50)raf(mesure);else{ec.sort((a,b)=>a-b);per=ec[12];pas=Math.max(1,Math.floor(1000/per/58))}});window.requestAnimationFrame=f=>{const g=t=>{if(pas>1&&t!==fait&&t-fait<(pas-.5)*per)return raf(g);fait=t;f(t)};return raf(g)}}</script>
+<script>// Pose la scène 3D (Unity) dans les écrans de Codex : un seul canevas, déplacé entre le combat et la tenue. Les règles et les chiffres restent ceux du jeu.
+// Tant qu'elle n'est pas prête, ou si le téléphone ne suit pas, les images du jeu restent à leur place.
+(() => {
+  const V = VeilleursClaude, H = VeilleursHUD, D = V.data, rendu = H.render, vit = H.live, racine = document.documentElement, app = document.querySelector("#app");
+  const toile = document.querySelector("#toile"), garage = document.querySelector("#garage"), CHOIX = VeilleursBeta.key + ".images", TAILLES = {"skeleton":2.25,"scorpion":2.16,"hound":1.82,"harpie":2.13,"noye":2.21,"spectre":2.08,"wolf":2.01,"ronce":1.94,"warlord":2.31,"gargouille":1.83,"diablotin":2.26,"yeti":2.08,"ange":3.05,"roi":3.99,"filons":3.5,"colosse":3.11,"passeur":3.27,"paladin":4.11,"souverain":4.07,"caveau":4.42,"seigneur":3.57,"titan":3.59,"ronces":2.88,"archiviste":3.62,"souche":3.37,"coffre":3.03};
+  // Haut du sol dans chaque décor, en part de sa hauteur (voir page/monstres.mjs).
+  const BORD = [529, 515, 534, 535, 514, 516, 514, 514, 493, 509, 536, 511, 536, 500, 506].map((x) => ((x - 110) / 768).toFixed(4));
+  const force = /[?&]3d/.test(location.search), fixe = () => { try { return localStorage.getItem(CHOIX) === "fixes"; } catch { return false; } };
+  // Un robot de test n'attend pas 30 Mo ; un forfait économe non plus.
+  const possible = force || (!navigator.webdriver && !navigator.connection?.saveData && (() => { try { return !!document.createElement("canvas").getContext("webgl2"); } catch { return false; } })());
+  let actif = possible && !fixe(), jeu = null, etat = "", lieu = null, part = 0, avant = { me: 0, it: 0 }, pret = { h: 0, b: 0 }, special = 0, rafale = [0, 0], retard = 0, prevu = "", terre = null;
+  const habit = document.querySelector("#style3d");
+  habit.disabled = !actif;
+  const dit = (quoi, x = "") => jeu?.SendMessage("Essai", quoi, x);
+  const icone = (id) => (id && V.pieces[id].icon) || "", porte = () => { const s = VeilleursPartie(); return s.outfits[s.cls]; };
+
+  // --- Écrans : une place pour la 3D dans l'arène et dans la tenue ---
+  const place = (nom) => `<div class="scene3d" data-scene="${nom}" data-fixe></div>`;
+  H.render = (page, d, v) => {
+    let html = rendu(page, d, v);
+    if (page === "profil" && possible) html = html.replace(/<button[^>]*data-page="sauvegarde"[^>]*>.*?<\/button>/s, `$&<button class="wide vue3d" data-vue3d aria-pressed="${actif}">Combats animés : ${actif ? "oui" : "non"}</button>`);
+    if (!actif) return html;
+    if (page === "combat") {
+      const tenue = porte().map((id) => `<span class="${id ? "r" + (V.pieces[id].quality ?? 0) : ""}">${id ? VeilleursImg(icone(id), 30) : "＋"}</span>`).join("");
+      html = html.replace('<div class="duel">', place("combat") + '<div class="duel">')
+        .replace('</div><div class="controls">', `<button class="tenue3d" data-page="heros" aria-label="Voir mon équipement">${tenue}<b>Tenue ›</b></button></div><div class="controls">`)
+        .replace("</main>", '<small class="credit3d">Modèles 3D : Meshy (CC BY 4.0)</small></main>');
+    }
+    if (page === "heros") html = html.replace('<div class="outfit">', '<div class="outfit">' + place("tenue"));
+    return html;
+  };
+  function range() {
+    const p = app.querySelector(".scene3d");
+    if (p === lieu && toile.parentNode === (p || garage)) return;
+    lieu = p;
+    (p || garage).append(toile);
+    if (p && actif && !racine.dataset.trois) p.insertAdjacentHTML("beforeend", '<i class="charge3d"></i>'), avance(part);
+    envoie();
+  }
+  const avance = (x) => { part = x; const el = lieu?.querySelector(".charge3d"); if (el) el.textContent = x < 0 ? "" : `Combats animés : ${Math.round(100 * x)} %`; };
+  new MutationObserver(range).observe(app, { childList: true, subtree: true });
+
+  // --- État : qui se bat, où, avec quoi sur le dos, et où tombe le sol dans l'image ---
+  function envoie() {
+    if (!jeu) return;
+    const scene = lieu?.dataset.scene ?? "";
+    let x = scene;
+    if (scene) {
+      const s = VeilleursPartie(), v = V.view(s), c = v.combat, o = porte().map(icone), t = lieu.getBoundingClientRect(), combat = scene === "combat", d = combat && app.querySelector(".duel").getBoundingClientRect();
+      if (!t.height) return;
+      const px = combat ? Math.min(d.height / 2.65, t.width / 4.9) : t.height / 2.35; // points d'écran par mètre
+      const land = c.place.land, monde = D.worlds[land], foe = c.foe.key, chef = s.fight?.foe.boss ?? (foe === monde?.boss.key), voisins = [...new Set([foe, ...(monde && (c.place.kind === "world" || c.place.key === "rift") ? [...monde.foes, monde.boss.key] : [])])];
+      x = [scene, v.hero.avatar, v.hero.cls, v.hero.armed ? 1 : 0, o[0], o[1], o[2], o[3], foe, land, c.state, (combat ? (t.bottom - d.bottom + 8) / t.height : 0.07).toFixed(3), (t.height / px).toFixed(2), chef ? 1 : 0, TAILLES[foe] ?? 2, c.foe.elite || 0, BORD[land] ?? 0.55, voisins.join(",")].join(";");
+      if (combat && land !== terre) { if (terre !== null) fondu(); terre = land; }
+      if (chef && prevu !== land + "" && D.worlds[land + 1]) { prevu = land + ""; for (const n of ["d-" + (land + 1), "b-" + D.worlds[land + 1].foes[0]]) new Image().src = `3d/${n}.webp?v=f4687e81c7`; } // le monde d'après se charge pendant le gardien
+    }
+    if (x !== etat) dit("Etat", (etat = x));
+  }
+  // Nouveau monde : l'image s'éteint et se rallume, au lieu de sauter.
+  function fondu() {
+    const f = document.createElement("i");
+    f.className = "fondu3d";
+    lieu.append(f);
+    f.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 750, easing: "ease-in" }).onfinish = () => f.remove();
+  }
+  // Le geste part un peu avant le coup pour tomber juste dessus.
+  function prepare() {
+    const s = VeilleursPartie(), f = s.fight;
+    if (!f || f.resting || f.wait > 0) return void (pret.h = pret.b = 0);
+    if (f.me > avant.me) pret.h = 0;
+    if (f.it > avant.it) pret.b = 0;
+    avant = { me: f.me, it: f.it };
+    if (!pret.h && f.me <= Math.min(850, f.meTotal * 0.5)) {
+      const fort = s.tech >= 1000 && s.auto && V.view(s).hero.armed;
+      if (fort) special = performance.now() + f.me + 400;
+      dit("Prepare", `h;${Math.round(f.me)};${fort ? 1 : 0}`), (pret.h = 1);
+    }
+    if (!pret.b && (f.charging || f.it <= 780)) dit("Prepare", `b;${Math.round(f.it)}`), (pret.b = 1);
+  }
+  H.live = (v) => { vit(v); if (jeu && actif) envoie(), lieu?.dataset.scene === "combat" && !document.hidden && prepare(); };
+  // Une victoire ordinaire : l'or s'affiche sur le héros quand les pièces l'atteignent, sans cacher le nom du lieu.
+  const gain = (or) => setTimeout(() => {
+    const r = app.querySelector(".player")?.getBoundingClientRect(), el = document.createElement("span");
+    if (!r) return;
+    el.className = "float gain3d";
+    el.innerHTML = VeilleursImg("gold", 22) + "+" + or;
+    el.style.left = r.left + r.width / 2 + "px";
+    el.style.top = r.top + r.height * 0.3 + "px";
+    app.querySelector("aside").after(el);
+    setTimeout(() => el.remove(), 950);
+  }, 650);
+  // Posé après le raccord : lui cache l'annonce des ennemis ordinaires, la scène doit les voir arriver.
+  addEventListener("DOMContentLoaded", () => { const annonce = H.event; H.event = (e) => {
+    const t = performance.now(), k = e.type;
+    if (!jeu || !actif || lieu?.dataset.scene !== "combat") return annonce(e);
+    if (k === "chapter") return void setTimeout(annonce, 2100, e); // le texte s'ouvre une fois le gardien tombé et le héros fêté
+    if (t - rafale[0] > 80) rafale = [t, 0];
+    if (++rafale[1] > 14) return annonce(e); // retour d'une pause : on ne rejoue pas tout
+    if (k === "technique") {
+      retard = t < special ? 0 : 390; // touche Technique : le grand geste part maintenant, le coup suit
+      if (retard) dit("Fait", "technique");
+      return annonce(e);
+    }
+    const f = VeilleursPartie().fight;
+    const coup = { hit: `hit;${e.special ? 1 : 0};${e.crit ? 1 : 0}`, miss: "miss;" + e.by, hurt: "hurt;" + e.why, win: `win;${e.elite ? 1 : 0}`, foe: f && `foe;${Math.round(Math.min(f.me, f.it))}` }[k] ?? (["charge", "broken", "heal", "fall", "revive"].includes(k) ? k : "");
+    const montre = () => { k === "win" && !e.boss && !e.elite ? gain(e.gold) : annonce(e); if (coup) dit("Fait", coup); };
+    if (k === "foe") envoie(); // la scène doit savoir qui arrive
+    if (retard && !["hit", "win", "broken", "foe"].includes(k)) return montre();
+    if (k === "hit" && e.special) { const d = retard; retard += 90; return void setTimeout(montre, d); }
+    if (retard && (k === "win" || k === "broken")) return void setTimeout(montre, retard, (retard = 0));
+    montre();
+  }; });
+  setInterval(() => { retard = 0; }, 700);
+
+  // --- Tourner le héros du doigt ; choisir entre combats animés et images fixes ---
+  let doigt = null;
+  app.addEventListener("pointerdown", (e) => { if (e.target.closest('.scene3d[data-scene="tenue"]')) doigt = e.clientX; });
+  addEventListener("pointermove", (e) => { if (doigt !== null) dit("Tourne", (doigt - e.clientX) * 0.9), (doigt = e.clientX); });
+  for (const fin of ["pointerup", "pointercancel"]) addEventListener(fin, () => (doigt = null));
+  app.addEventListener("click", (e) => {
+    if (!e.target.closest("[data-vue3d]")) return;
+    try { localStorage.setItem(CHOIX, actif ? "fixes" : "animees"); } catch {}
+    location.reload(); // libère toute la mémoire de la 3D
+  });
+
+  // --- Moteur 3D : chargé une fois le jeu affiché ---
+  toile.dataset.images = "3d/";
+  toile.dataset.version = "?v=f4687e81c7";
+  range();
+  const renonce = (m) => { if (!actif) return; actif = false; jeu = null; habit.disabled = true; delete racine.dataset.trois; avance(-1); app.querySelectorAll(".scene3d,.tenue3d,.credit3d").forEach((x) => (x.classList.contains("scene3d") && garage.append(toile), x.remove())); VeilleursBeta.panne = String(m).slice(0, 120); };
+  toile.addEventListener("webglcontextlost", () => renonce("mémoire graphique perdue"));
+  if (!actif) return;
+  const charge = document.createElement("script");
+  charge.src = "Build/Web.loader.js?v=f4687e81c7";
+  charge.onerror = () => renonce("réseau");
+  charge.onload = () => createUnityInstance(toile, {
+    dataUrl: "Build/Web.data.unityweb?v=f4687e81c7", frameworkUrl: "Build/Web.framework.js.unityweb?v=f4687e81c7", codeUrl: "Build/Web.wasm.unityweb?v=f4687e81c7",
+    companyName: "Veilleurs", productName: "Veilleurs beta", productVersion: "3",
+    devicePixelRatio: Math.min(devicePixelRatio || 1, 3), // la scène ne couvre que la moitié de l'écran : pleine netteté
+    webglContextAttributes: { alpha: true, premultipliedAlpha: true },
+    showBanner: (m, t) => t === "error" && renonce(m),
+  }, avance).then((j) => {
+    // Unity n'écoute qu'après son logo : on attend sa première vraie image.
+    jeu = j;
+    const essaie = setInterval(() => { etat = ""; envoie(); if (toile.dataset.pret) { clearInterval(essaie); racine.dataset.trois = "1"; document.querySelectorAll(".charge3d").forEach((x) => x.remove()); } }, 250);
+  }).catch(renonce);
+  addEventListener("load", () => setTimeout(() => document.body.append(charge), 300));
+})();
+</script>
 <script>// Raccord entre les règles (moteur.js) et les écrans de Codex (ecrans.js) : temps, sauvegarde, clics, retour d'absence.
 (() => {
   const V = VeilleursClaude, H = VeilleursHUD, BETA = globalThis.VeilleursBeta, slot = new URLSearchParams(location.search).get("partie"), KEY = (BETA?.key ?? "veilleurs.aventurier.v2") + (/^[2-9]$/.test(slot) ? "." + slot : ""), AWAY = 180, app = document.querySelector("#app");
   const SCREENS = "combat mondes donjons contrats commandes provisions metiers metier heros piece collection compagnons sac boutique journal chroniques objectifs profil creation report sauvegarde avis".split(" ");
-  let s, last = Date.now(), page, key, report = null, stopped = false, warned = false, saved = 0, welcome = false, copy = "", other = null, trouble = "", from = "sac", created = false; // created : le nom et l'aventurier ont été choisis
+  let s, last = Date.now(), page, key, report = null, stopped = false, warned = false, saved = 0, welcome = false, copy = "", other = null, trouble = "", from = "sac", created = false, due = false; // created : le nom et l'aventurier ont été choisis
   // ?partie=2 … 9 : une partie à part, la première n'est pas touchée.
   const tab = Math.random(); // Signe les sauvegardes : ouvrir un second onglet prévient toujours le premier.
   const event = H.event, say = (text) => H.event({ type: "message", text });
@@ -7105,7 +7296,11 @@ globalThis.VeilleursClaude = (() => {
       return go("report");
     }
     // Il avance tout seul quand on le regarde ; pendant une absence, il chasse sur place.
-    if (!s.stay && seconds < AWAY && r.events.some((e) => e.type === "win") && s.fight?.wait > 0 && !V.can(s, "next")) V.act(s, "next");
+    if (r.events.some((e) => e.type === "win")) due = true;
+    if (due && !(s.fight?.wait > 160)) { // Le vaincu tombe d'abord.
+      due = false;
+      if (s.fight && !s.stay && seconds < AWAY && !V.act(s, "next")) r.events.push(...V.lastEvents);
+    }
     H.live(V.view(s));
     r.events.forEach(H.event);
     if (r.report?.kills) say(`Pendant ton absence : ${r.report.kills} victoires, +${r.report.gold.toLocaleString("fr-FR")} or`);
@@ -7149,6 +7344,7 @@ globalThis.VeilleursClaude = (() => {
   });
 
   s = old?.state ?? V.create();
+  globalThis.VeilleursPartie = () => s;
   created = !!old?.created || s.total > 0;
   last = old ? Math.min(old.time, Date.now()) : Date.now();
   save();
