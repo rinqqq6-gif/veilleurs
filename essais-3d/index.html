@@ -11,8 +11,14 @@ html,body{margin:0;height:100%;background:#0b0710;overflow:hidden;touch-action:n
 #attente b{display:block;height:100%;width:0;background:#f0922e}
 </style></head><body>
 <canvas id="jeu" tabindex="-1"></canvas>
-<div id="attente" role="status"><span id="texte">Chargement des deux combats…</span><i><b id="barre"></b></i></div>
+<div id="attente" role="status"><span id="texte">Chargement du combat…</span><i><b id="barre"></b></i></div>
 <script>WebAssembly.promising=undefined; // sinon Unity plante au premier doigt posé (SuspendError, Chrome Android)</script>
+<script>
+// écran à 120 Hz et plus : une image sur deux suffit, le téléphone chauffe moins (90 Hz : on garde tout)
+{const raf=requestAnimationFrame.bind(window);let pas=1,per=16,avant=0,fait=0;const ec=[];
+ raf(function mesure(t){if(avant)ec.push(t-avant);avant=t;if(ec.length<50)raf(mesure);else{ec.sort((a,b)=>a-b);per=ec[12];pas=Math.max(1,Math.floor(1000/per/58))}});
+ window.requestAnimationFrame=f=>{const g=t=>{if(pas>1&&t!==fait&&t-fait<(pas-.5)*per)return raf(g);fait=t;f(t)};return raf(g)}}
+</script>
 <script src="Build/Web.loader.js"></script>
 <script>
 const E=id=>document.getElementById(id);
