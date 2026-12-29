@@ -2742,7 +2742,7 @@
 .vh[data-screen="heros"] .outfit~button[data-act="best"]{width:100%;margin:4px 0;font-size:16px}
 }
 [data-trois] .vh .arena .duel .enemy,[data-trois] .vh .arena .duel .player{opacity:0}
-[data-trois] .vh[data-screen="combat"] .arena{background-image:linear-gradient(#030915b0,transparent 24%,transparent 58%,#081321e0 76%),var(--land)}
+[data-trois] .vh[data-screen="combat"]:not(.plein-ecran) .arena{background-image:linear-gradient(#030915b0,transparent 24%,transparent 58%,#081321e0 76%),var(--land)}
 .vh .charge3d{inset:48px 0 auto;text-shadow:0 1px 3px #000;font-size:11px;opacity:.85;pointer-events:none}
 .vh:not([data-screen="combat"]) .charge3d{inset:auto 0 8px}
 .vh .vue3d{margin-top:8px}
@@ -2753,8 +2753,67 @@
 /* Le décor passe derrière tout le reste, y compris les textes sans balise (« Profondeur 1 · Étape ») */
 .vh .arena{isolation:isolate}
 .vh .arena>.scene3d{z-index:-1}
-</style></head><body><div id="app"></div><div id="garage" style="position:fixed;left:-999px;top:0;width:390px;height:420px;overflow:hidden"><canvas id="toile" tabindex="-1"></canvas></div>
-<script>globalThis.VeilleursBeta={key:"veilleurs.beta.v1",version:"c03f47"};</script>
+/* Combat plein écran : la géométrie. L'habillage est à Codex : Alpha-Aventurier/hud-v2/combat-plein-ecran.css, chargé juste après cette feuille.
+   Posées par beta.js, en pixels : --tete (bas de l’en-tête), --haut et --bas (place prise au-dessus et au-dessous du terrain). */
+.vh.plein-ecran main{display:flex;flex-direction:column;padding:0 8px;overflow:hidden;background:none;animation:none}
+.vh.plein-ecran .arena{position:static;isolation:auto;flex:1;min-height:0;margin:0 -8px;border:0;background:none;justify-content:flex-start}
+.vh.plein-ecran .arena>.scene3d{z-index:-1;background:var(--land) center/cover}
+.vh.plein-ecran .arena>.scene3d:after{background:linear-gradient(#060c18e0,#060c1899 calc(var(--haut,250px) - 50px),transparent calc(var(--haut,250px) + 30px),transparent calc(100% - var(--bas,190px) - 20px),#060c18cc calc(100% - var(--bas,190px) + 60px))}
+/* haut : lieu, puis jauges */
+.vh.plein-ecran .lieu{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 8px;padding:5px 10px 0;font-size:12px}
+.vh.plein-ecran .lieu h1{padding:0;font-size:20px}
+.vh.plein-ecran .lieu small{flex-basis:100%;margin:0;font-size:12px;line-height:1.2}
+.vh.plein-ecran .qline{min-height:46px;padding-block:1px}
+.vh.plein-ecran[data-etat="combat"] [data-live="state"],.vh.plein-ecran[data-etat="charge"] [data-live="state"]{display:none}
+.vh.plein-ecran .vitals{padding:2px 10px 0;background:none}
+.vh.plein-ecran .vitals .row{margin:0;gap:14px}
+.vh.plein-ecran .vitals [data-live="status"]{position:absolute;inset:auto 0 1px;width:max-content;max-width:84px;min-height:0;margin:auto;font-size:11px;line-height:1.15;pointer-events:none}
+/* milieu : le terrain, où l'on se bat */
+.vh.plein-ecran .terrain{flex:1 1 0;min-height:0;container-type:size}
+.vh.plein-ecran .duel{position:absolute;inset:auto 0 0;height:min(100%,66cqw);min-height:0;padding:0;pointer-events:none}
+.vh.plein-ecran .trail{position:absolute;top:8px;left:8px;display:flex;flex-direction:column;gap:6px}
+.vh.plein-ecran .trail button{position:relative;width:46px;height:44px;min-height:44px;padding:0;font-size:0;letter-spacing:0}
+.vh.plein-ecran .trail img{width:32px;height:32px}
+.vh.plein-ecran .metier{position:absolute;top:8px;right:8px}
+.vh.plein-ecran .metier .work{flex-wrap:nowrap;gap:5px;max-width:112px;min-height:44px;padding:3px 8px;border:1px solid #ca935799;border-radius:10px;background:#0b172acc;font-size:11px;line-height:1.1;text-align:left}
+.vh.plein-ecran .metier :is(.stop,small){display:none}
+.vh.plein-ecran .metier img{width:26px;height:26px}
+.vh.plein-ecran .terrain>[data-live="charge"]:not(:empty){position:absolute;z-index:3;top:4px;left:60px;right:60px;margin:0;max-width:none;pointer-events:none}
+.vh.plein-ecran[data-etat="charge"] .metier{visibility:hidden}
+.vh.plein-ecran .credit3d{position:absolute;bottom:1px;right:8px;margin:0;font-size:9px;opacity:.6;pointer-events:none}
+.vh.plein-ecran .charge3d{inset:calc(var(--haut,250px) + 58px) 8px auto auto}
+/* bas : provisions, commandes, onglets */
+.vh.plein-ecran .provisions{order:1;margin:4px 0 0;align-items:stretch}
+.vh.plein-ecran .provisions button{flex-wrap:nowrap;gap:3px;min-height:44px;padding:2px 4px;font-size:12px;line-height:1.1}
+.vh.plein-ecran .provisions .food{flex:1.3}
+.vh.plein-ecran .provisions img{width:25px;height:25px}
+.vh.plein-ecran .controls{order:2;padding:0;background:none}
+.vh.plein-ecran .controls .row{margin:4px 0}
+/* annonces : sur la quête et le nom du lieu, jamais sur les jauges, l’attaque chargée ni les combattants */
+.vh.plein-ecran aside:not(:empty),.vh.plein-ecran .featToast{top:calc(var(--tete,50px) + 2px);padding-block:4px}
+.vh.plein-ecran .featToast img{width:46px;height:46px}
+/* téléphone à encoche, en donjon : la colonne se resserre au-dessus de la tête */
+@container (max-height:390px){
+.vh.plein-ecran .trail{top:4px;gap:3px}
+}
+/* terrain bas : les raccourcis passent en ligne pour ne pas toucher le visage ni l'arme */
+@container (max-height:350px){
+.vh.plein-ecran .trail{flex-direction:row;gap:4px}
+.vh.plein-ecran .duel{height:min(100% - 54px,66cqw)}
+.vh.plein-ecran .terrain>[data-live="charge"]:not(:empty){top:54px;left:8px;right:8px}
+}
+/* navigateur aux barres dépliées sur un très petit téléphone : la quête reste sur les autres écrans */
+@media (max-height:520px){
+.vh.plein-ecran .quest{height:0;border:0;overflow:hidden;visibility:hidden}
+.vh.plein-ecran .lieu h1{font-size:16px}
+.vh.plein-ecran .duel{height:100%}
+}
+@media (max-width:359px){
+.vh.plein-ecran .trail button{width:44px}
+.vh.plein-ecran .metier .work{max-width:96px;padding:3px 5px}
+}
+/*HABIT*//*FIN*/</style></head><body><div id="app"></div><div id="garage" style="position:fixed;left:-999px;top:0;width:390px;height:420px;overflow:hidden"><canvas id="toile" tabindex="-1"></canvas></div>
+<script>globalThis.VeilleursBeta={key:"veilleurs.beta.v1",version:"4d969c"};</script>
 <script>globalThis.VeilleursImages=new Set([]);</script>
 <script>// Les Veilleurs, règles v2 : tout ce qui se règle est ici. Aucun calcul, aucune page. À charger avant moteur.js.
 globalThis.VeilleursDonnees = (() => {
@@ -6994,6 +7053,8 @@ globalThis.VeilleursClaude = (() => {
   const force = /[?&]3d/.test(location.search), fixe = () => { try { return localStorage.getItem(CHOIX) === "fixes"; } catch { return false; } };
   // Un robot de test n'attend pas 30 Mo ; un forfait économe non plus.
   const possible = force || (!navigator.webdriver && !navigator.connection?.saveData && (() => { try { return !!document.createElement("canvas").getContext("webgl2"); } catch { return false; } })());
+  // Combat plein écran, sauf si le joueur préfère la petite scène d'avant.
+  const ECRAN = VeilleursBeta.key + ".ecran", plein = (() => { try { return localStorage.getItem(ECRAN) !== "cadre"; } catch { return true; } })();
   let actif = possible && !fixe(), jeu = null, etat = "", lieu = null, part = 0, avant = { me: 0, it: 0 }, pret = { h: 0, b: 0 }, special = 0, rafale = [0, 0], retard = 0, prevu = "", terre = null;
   const habit = document.querySelector("#style3d");
   habit.disabled = !actif;
@@ -7004,8 +7065,9 @@ globalThis.VeilleursClaude = (() => {
   const place = (nom) => `<div class="scene3d" data-scene="${nom}" data-fixe></div>`;
   H.render = (page, d, v) => {
     let html = rendu(page, d, v);
-    if (page === "profil" && possible) html = html.replace(/<button[^>]*data-page="sauvegarde"[^>]*>.*?<\/button>/s, `$&<button class="wide vue3d" data-vue3d aria-pressed="${actif}">Combats animés : ${actif ? "oui" : "non"}</button>`);
+    if (page === "profil" && possible) html = html.replace(/<button[^>]*data-page="sauvegarde"[^>]*>.*?<\/button>/s, `$&<button class="wide vue3d" data-vue3d aria-pressed="${actif}">Combats animés : ${actif ? "oui" : "non"}</button>${actif ? `<button class="wide vue3d" data-ecran3d aria-pressed="${plein}">Combat plein écran : ${plein ? "oui" : "non"}</button>` : ""}`);
     if (!actif) return html;
+    if (page === "combat" && plein) return etend(html);
     if (page === "combat") {
       const tenue = porte().map((id) => `<span class="${id ? "r" + (V.pieces[id].quality ?? 0) : ""}">${id ? VeilleursImg(icone(id), 30) : "＋"}</span>`).join("");
       html = html.replace('<div class="duel">', place("combat") + '<div class="duel">')
@@ -7015,8 +7077,32 @@ globalThis.VeilleursClaude = (() => {
     if (page === "heros") html = html.replace('<div class="outfit">', '<div class="outfit">' + place("tenue"));
     return html;
   };
+  // Plein écran : les mêmes éléments, regroupés autour du terrain. Le raccord et les chiffres en direct ne voient pas la différence.
+  function etend(html) {
+    const t = document.createElement("template"), un = (s) => t.content.querySelector(s), boite = (c, ...x) => { const d = document.createElement("div"); d.className = c; d.append(...x); return d; };
+    t.innerHTML = html;
+    const arene = un(".arena"), duel = un(".duel"), jauges = un(".vitals"), charge = un('[data-live="charge"]'), metier = boite("metier", ...un(".tasks").querySelectorAll(".work,.stop"));
+    metier.dataset.fixe = ""; // tenu à jour par H.live seul
+    un(".vh").classList.add("plein-ecran");
+    un(".tasks").remove();
+    un("main > .row").classList.add("provisions");
+    const lieu = boite("lieu", ...[...arene.childNodes].filter((x) => ![duel, jauges, charge].includes(x)));
+    arene.append(lieu, jauges, boite("terrain", charge, duel, un(".trail"), metier));
+    arene.insertAdjacentHTML("afterbegin", place("combat"));
+    un(".terrain").insertAdjacentHTML("beforeend", '<small class="credit3d">Modèles 3D : Meshy (CC BY 4.0)</small>');
+    return t.innerHTML;
+  }
+  // Place prise par les commandes, et moment du combat : la feuille de style s'en sert.
+  function mesure() {
+    const vh = app.querySelector(".plein-ecran");
+    if (!vh) return;
+    const a = vh.getBoundingClientRect(), t = vh.querySelector(".terrain").getBoundingClientRect(), c = V.view(VeilleursPartie()).combat, etat = c.charge ? "charge" : c.state;
+    for (const [k, x] of [["--tete", vh.querySelector("header").getBoundingClientRect().bottom - a.top], ["--haut", t.top - a.top], ["--bas", a.bottom - t.bottom]]) if (vh.style.getPropertyValue(k) !== Math.round(x) + "px") vh.style.setProperty(k, Math.round(x) + "px");
+    if (vh.dataset.etat !== etat) vh.dataset.etat = etat;
+  }
   function range() {
     const p = app.querySelector(".scene3d");
+    if (p !== lieu) mesure();
     if (p === lieu && toile.parentNode === (p || garage)) return;
     lieu = p;
     (p || garage).append(toile);
@@ -7033,12 +7119,13 @@ globalThis.VeilleursClaude = (() => {
     let x = scene;
     if (scene) {
       const s = VeilleursPartie(), v = V.view(s), c = v.combat, o = porte().map(icone), t = lieu.getBoundingClientRect(), combat = scene === "combat", d = combat && app.querySelector(".duel").getBoundingClientRect();
-      if (!t.height) return;
-      const px = combat ? Math.min(d.height / 2.65, t.width / 4.9) : t.height / 2.35; // points d'écran par mètre
-      const land = c.place.land, monde = D.worlds[land], foe = c.foe.key, chef = s.fight?.foe.boss ?? (foe === monde?.boss.key), voisins = [...new Set([foe, ...(monde && (c.place.kind === "world" || c.place.key === "rift") ? [...monde.foes, monde.boss.key] : [])])];
-      x = [scene, v.hero.avatar, v.hero.cls, v.hero.armed ? 1 : 0, o[0], o[1], o[2], o[3], foe, land, c.state, (combat ? (t.bottom - d.bottom + 8) / t.height : 0.07).toFixed(3), (t.height / px).toFixed(2), chef ? 1 : 0, TAILLES[foe] ?? 2, c.foe.elite || 0, BORD[land] ?? 0.55, voisins.join(",")].join(";");
+      if (!t.height || d.height < 30) return;
+      const land = c.place.land, monde = D.worlds[land], foe = c.foe.key, chef = s.fight?.foe.boss ?? (foe === monde?.boss.key), taille = TAILLES[foe] ?? 2, voisins = [...new Set([foe, ...(monde && (c.place.kind === "world" || c.place.key === "rift") ? [...monde.foes, monde.boss.key] : [])])];
+      // Plein écran : on cadre du dos du héros au bout de la queue du monstre. px : points d'écran par mètre.
+      const large = scene === "combat" && plein, droite = (chef ? 1.51 : 1.33) + (taille * (c.foe.elite ? 1.16 : 1)) / 2, px = combat ? Math.min(d.height / 2.65, t.width / (large ? droite + 2.05 : 4.9)) : t.height / 2.35;
+      x = [scene, v.hero.avatar, v.hero.cls, v.hero.armed ? 1 : 0, o[0], o[1], o[2], o[3], foe, land, c.state, (combat ? (t.bottom - d.bottom + (large ? 16 : 8)) / t.height : 0.07).toFixed(3), (t.height / px).toFixed(2), chef ? 1 : 0, taille, c.foe.elite || 0, BORD[land] ?? 0.55, voisins.join(","), large ? ((droite - 2.05) / 2).toFixed(3) : 0].join(";");
       if (combat && land !== terre) { if (terre !== null) fondu(); terre = land; }
-      if (chef && prevu !== land + "" && D.worlds[land + 1]) { prevu = land + ""; for (const n of ["d-" + (land + 1), "b-" + D.worlds[land + 1].foes[0]]) new Image().src = `3d/${n}.webp?v=00ce6b1c30`; } // le monde d'après se charge pendant le gardien
+      if (chef && prevu !== land + "" && D.worlds[land + 1]) { prevu = land + ""; for (const n of ["d-" + (land + 1), "b-" + D.worlds[land + 1].foes[0]]) new Image().src = `3d/${n}.webp?v=64029acb16`; } // le monde d'après se charge pendant le gardien
     }
     if (x !== etat) dit("Etat", (etat = x));
   }
@@ -7063,7 +7150,7 @@ globalThis.VeilleursClaude = (() => {
     }
     if (!pret.b && (f.charging || f.it <= 780)) dit("Prepare", `b;${Math.round(f.it)}`), (pret.b = 1);
   }
-  H.live = (v) => { vit(v); if (jeu && actif) envoie(), lieu?.dataset.scene === "combat" && !document.hidden && prepare(); };
+  H.live = (v) => { vit(v); mesure(); if (jeu && actif) envoie(), lieu?.dataset.scene === "combat" && !document.hidden && prepare(); };
   // Une victoire ordinaire : l'or s'affiche sur le héros quand les pièces l'atteignent, sans cacher le nom du lieu.
   const gain = (or) => setTimeout(() => {
     const r = app.querySelector(".player")?.getBoundingClientRect(), el = document.createElement("span");
@@ -7104,25 +7191,27 @@ globalThis.VeilleursClaude = (() => {
   addEventListener("pointermove", (e) => { if (doigt !== null) dit("Tourne", (doigt - e.clientX) * 0.9), (doigt = e.clientX); });
   for (const fin of ["pointerup", "pointercancel"]) addEventListener(fin, () => (doigt = null));
   app.addEventListener("click", (e) => {
-    if (!e.target.closest("[data-vue3d]")) return;
-    try { localStorage.setItem(CHOIX, actif ? "fixes" : "animees"); } catch {}
+    const b = e.target.closest("[data-vue3d],[data-ecran3d]");
+    if (!b) return;
+    try { if (b.matches("[data-vue3d]")) localStorage.setItem(CHOIX, actif ? "fixes" : "animees"); else localStorage.setItem(ECRAN, plein ? "cadre" : "plein"); } catch {}
     location.reload(); // libère toute la mémoire de la 3D
   });
 
   // --- Moteur 3D : chargé une fois le jeu affiché ---
   toile.dataset.images = "3d/";
-  toile.dataset.version = "?v=00ce6b1c30";
+  toile.dataset.version = "?v=64029acb16";
   range();
-  const renonce = (m) => { if (!actif) return; actif = false; jeu = null; habit.disabled = true; delete racine.dataset.trois; avance(-1); app.querySelectorAll(".scene3d,.tenue3d,.credit3d").forEach((x) => (x.classList.contains("scene3d") && garage.append(toile), x.remove())); VeilleursBeta.panne = String(m).slice(0, 120); };
+  const renonce = (m) => { if (!actif) return; actif = false; jeu = null; habit.disabled = true; delete racine.dataset.trois; avance(-1); garage.append(toile); if (app.querySelector(".plein-ecran")) dispatchEvent(new PopStateEvent("popstate")); app.querySelectorAll(".scene3d,.tenue3d,.credit3d").forEach((x) => (x.classList.contains("scene3d") && garage.append(toile), x.remove())); VeilleursBeta.panne = String(m).slice(0, 120); };
+  addEventListener("resize", () => { mesure(); envoie(); });
   toile.addEventListener("webglcontextlost", () => renonce("mémoire graphique perdue"));
   if (!actif) return;
   const charge = document.createElement("script");
-  charge.src = "Build/Web.loader.js?v=00ce6b1c30";
+  charge.src = "Build/Web.loader.js?v=64029acb16";
   charge.onerror = () => renonce("réseau");
   charge.onload = () => createUnityInstance(toile, {
-    dataUrl: "Build/Web.data.unityweb?v=00ce6b1c30", frameworkUrl: "Build/Web.framework.js.unityweb?v=00ce6b1c30", codeUrl: "Build/Web.wasm.unityweb?v=00ce6b1c30",
+    dataUrl: "Build/Web.data.unityweb?v=64029acb16", frameworkUrl: "Build/Web.framework.js.unityweb?v=64029acb16", codeUrl: "Build/Web.wasm.unityweb?v=64029acb16",
     companyName: "Veilleurs", productName: "Veilleurs beta", productVersion: "3",
-    devicePixelRatio: Math.min(devicePixelRatio || 1, 3), // la scène ne couvre que la moitié de l'écran : pleine netteté
+    devicePixelRatio: Math.min(devicePixelRatio || 1, 3, plein ? Math.sqrt(3.2e6 / (Math.min(innerWidth, 500) * innerHeight)) : 3), // pleine netteté, sans dépasser 3,2 millions de points sur les plus grands téléphones
     webglContextAttributes: { alpha: true, premultipliedAlpha: true },
     showBanner: (m, t) => t === "error" && renonce(m),
   }, avance).then((j) => {
